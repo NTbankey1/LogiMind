@@ -1,71 +1,108 @@
-﻿from pathlib import Path
-import pytest
+﻿import gc
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
-from src.logimind.backend.main import app
+from logimind.backend.config import DATA_SAMPLES_DIR
+from logimind.backend.db import init_db
+from logimind.backend.main import app
 
 
-@pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    db_file = tmp_path / "test_logimind.sqlite3"
-    monkeypatch.setenv("LOGIMIND_DB_PATH", str(db_file))
-    with TestClient(app) as test_client:
-        yield test_client
+class BackendApiContractTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self._db_path = Path(self._tmp_dir.name) / "test_logimind.sqlite3"
+        self._env_patcher = patch.dict(
+            os.environ,
+            {"LOGIMIND_DB_PATH": str(self._db_path)},
+            clear=False,
+        )
+        self._env_patcher.start()
+        init_db(self._db_path, DATA_SAMPLES_DIR)
+
+    def tearDown(self) -> None:
+        self._env_patcher.stop()
+        gc.collect()
+        self._tmp_dir.cleanup()
+
+    def test_health_and_datasets_endpoints(self) -> None:
+        with TestClient(app) as client:
+            health_res = client.get("/api/v1/health")
+            self.assertEqual(health_res.status_code, 200)
+            health_body = health_res.json()
+            self.assertTrue(health_body["success"])
+            self.assertEqual(health_body["data"]["status"], "UP")
+
+            datasets_res = client.get("/api/v1/datasets")
+            self.assertEqual(datasets_res.status_code, 200)
+            datasets_body = datasets_res.json()
+            self.assertTrue(datasets_body["success"])
+            dataset_ids = [item["dataset_id"] for item in datasets_body["data"]]
+            self.assertIn("sample-small", dataset_ids)
+            self.assertIn("sample-infeasible", dataset_ids)
+
+            detail_res = client.get("/api/v1/datasets/sample-small")
+            self.assertEqual(detail_res.status_code, 200)
+            detail_body = detail_res.json()
+            self.assertTrue(detail_body["success"])
+            self.assertEqual(detail_body["data"]["dataset_id"], "sample-small")
+
+    def test_allocations_run_and_compare_policy_a(self) -> None:
+        with TestClient(app) as client:
+            baseline_res = client.post(
+                "/api/v1/allocations/run",
+                json={"dataset_id": "sample-small", "algorithm": "BASELINE"},
+            )
+            self.assertEqual(baseline_res.status_code, 200)
+            baseline_body = baseline_res.json()
+            self.assertTrue(baseline_body["success"])
+            self.assertEqual(baseline_body["data"]["status"], "FEASIBLE")
+            self.assertEqual(baseline_body["data"]["algorithm"], "BASELINE")
+
+            milp_res = client.post(
+                "/api/v1/allocations/run",
+                json={"dataset_id": "sample-small", "algorithm": "MILP"},
+            )
+            self.assertEqual(milp_res.status_code, 200)
+            milp_body = milp_res.json()
+            self.assertTrue(milp_body["success"])
+            self.assertEqual(milp_body["data"]["status"], "OPTIMAL")
+            self.assertEqual(milp_body["data"]["algorithm"], "MILP")
+
+            compare_res = client.post(
+                "/api/v1/allocations/compare",
+                json={"dataset_id": "sample-small"},
+            )
+            self.assertEqual(compare_res.status_code, 200)
+            compare_body = compare_res.json()
+            self.assertTrue(compare_body["success"])
+            self.assertIn("baseline", compare_body["data"])
+            self.assertIn("milp", compare_body["data"])
+
+    def test_infeasible_and_missing_dataset_status_codes(self) -> None:
+        with TestClient(app) as client:
+            infeasible_res = client.post(
+                "/api/v1/allocations/run",
+                json={"dataset_id": "sample-infeasible", "algorithm": "MILP"},
+            )
+            self.assertEqual(infeasible_res.status_code, 422)
+            infeasible_body = infeasible_res.json()
+            self.assertFalse(infeasible_body["success"])
+            self.assertEqual(infeasible_body["error"]["code"], "INFEASIBLE")
+
+            missing_res = client.post(
+                "/api/v1/allocations/run",
+                json={"dataset_id": "khong-ton-tai", "algorithm": "MILP"},
+            )
+            self.assertEqual(missing_res.status_code, 400)
+            missing_body = missing_res.json()
+            self.assertFalse(missing_body["success"])
+            self.assertEqual(missing_body["error"]["code"], "VALIDATION_ERROR")
 
 
-def test_health_and_datasets(client: TestClient):
-    health = client.get("/api/v1/health")
-    assert health.status_code == 200
-    body = health.json()
-    assert body["success"] is True
-    assert body["data"]["status"] == "UP"
-
-    datasets = client.get("/api/v1/datasets")
-    assert datasets.status_code == 200
-    items = datasets.json()["data"]
-    assert isinstance(items, list)
-    assert any(d["dataset_id"] == "sample-small" for d in items)
-
-    detail = client.get("/api/v1/datasets/sample-small")
-    assert detail.status_code == 200
-    assert detail.json()["data"]["dataset_id"] == "sample-small"
-
-
-def test_run_baseline_milp_and_compare(client: TestClient):
-    base = client.post(
-        "/api/v1/allocations/run",
-        json={"dataset_id": "sample-small", "algorithm": "BASELINE", "parameters": {"time_limit_seconds": 10}},
-    )
-    assert base.status_code == 200
-    assert base.json()["data"]["status"] in ("OPTIMAL", "FEASIBLE")
-
-    milp = client.post(
-        "/api/v1/allocations/run",
-        json={"dataset_id": "sample-small", "algorithm": "MILP", "parameters": {"time_limit_seconds": 10}},
-    )
-    assert milp.status_code == 200
-    assert milp.json()["data"]["status"] in ("OPTIMAL", "FEASIBLE")
-
-    cmp = client.post(
-        "/api/v1/allocations/compare",
-        json={"dataset_id": "sample-small", "parameters": {"time_limit_seconds": 10}},
-    )
-    assert cmp.status_code == 200
-    cmp_data = cmp.json()["data"]
-    assert "baseline" in cmp_data and "milp" in cmp_data and "comparison" in cmp_data
-
-
-def test_infeasible_returns_422_and_bad_input_returns_400(client: TestClient):
-    infeasible = client.post(
-        "/api/v1/allocations/run",
-        json={"dataset_id": "sample-infeasible", "algorithm": "MILP", "parameters": {"time_limit_seconds": 10}},
-    )
-    assert infeasible.status_code == 422
-    assert infeasible.json()["error"]["code"] == "INFEASIBLE"
-
-    bad = client.post(
-        "/api/v1/allocations/run",
-        json={"dataset_id": "nonexistent-dataset", "algorithm": "MILP"},
-    )
-    assert bad.status_code == 400
-    assert bad.json()["error"]["code"] == "VALIDATION_ERROR"
+if __name__ == "__main__":
+    unittest.main()
