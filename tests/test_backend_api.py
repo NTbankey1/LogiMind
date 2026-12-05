@@ -1,17 +1,21 @@
 ﻿import gc
+import importlib.util
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
+HAS_FASTAPI = importlib.util.find_spec("fastapi") is not None
 
-from logimind.backend.config import DATA_SAMPLES_DIR
-from logimind.backend.db import init_db
-from logimind.backend.main import app
+if HAS_FASTAPI:
+    from fastapi.testclient import TestClient
+    from logimind.backend.config import DATA_SAMPLES_DIR
+    from logimind.backend.db import init_db
+    from logimind.backend.main import app
 
 
+@unittest.skipUnless(HAS_FASTAPI, "fastapi is not installed in this environment")
 class BackendApiContractTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
