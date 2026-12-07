@@ -10,10 +10,10 @@ Ngày hoàn thành: 2026-12-07
 - Không di chuyển file Python/data hiện có để bảo toàn tương thích với `TV3-UPDATE.md` và `tests/test_datasets.py`.
 
 ## 3. Những module đã sửa / thêm mới
-- [pyproject.toml](file:///home/ntbankey/LogiMind/pyproject.toml): Thêm `pythonpath = ["src"]` và các dependency groups `optimization` (`scipy`), `backend` (`fastapi`, `uvicorn`), `dev` (`httpx`, `pytest-cov`).
-- [src/frontend/vite.config.js](file:///home/ntbankey/LogiMind/src/frontend/vite.config.js): Thêm proxy `/api` → `http://127.0.0.1:8000`.
-- [src/frontend/src/services/api.js](file:///home/ntbankey/LogiMind/src/frontend/src/services/api.js): Thêm client gọi `/api/v1/health`, `/api/v1/datasets`, `/api/v1/datasets/{id}`, `/api/v1/allocations/compare`.
-- [src/frontend/src/main.jsx](file:///home/ntbankey/LogiMind/src/frontend/src/main.jsx): Thay toàn bộ dữ liệu & thuật toán giả lập bằng API thật từ Backend, bổ sung loading/error/empty states.
+- [pyproject.toml](../../pyproject.toml): Thêm `pythonpath = ["src"]` và các dependency groups `optimization` (`scipy`), `backend` (`fastapi`, `uvicorn`), `dev` (`httpx`, `pytest-cov`).
+- [src/frontend/vite.config.js](../../src/frontend/vite.config.js): Thêm proxy `/api` → `http://127.0.0.1:8000`.
+- [src/frontend/src/services/api.js](../../src/frontend/src/services/api.js): Thêm client gọi `/api/v1/health`, `/api/v1/datasets`, `/api/v1/datasets/{id}`, `/api/v1/allocations/compare`.
+- [src/frontend/src/main.jsx](../../src/frontend/src/main.jsx): Thay toàn bộ dữ liệu & thuật toán giả lập bằng API thật từ Backend, bổ sung loading/error/empty states.
 
 ## 4. Dependency đã thêm hoặc loại bỏ
 - Thêm vào `pyproject.toml`: `scipy>=1.11.0`, `fastapi>=0.110.0`, `uvicorn>=0.27.0`, `httpx>=0.26.0`, `pytest-cov>=4.0.0`.
@@ -34,7 +34,7 @@ Ngày hoàn thành: 2026-12-07
 ## 8. Test đã chạy & 9. Số lượng Passed / Failed / Skipped
 - `pytest -q`: **86 passed, 0 failed, 0 skipped**.
 - `npm --prefix src/frontend run build`: **Passed** (`vite build`).
-- Chi tiết xem tại [docs/audit/test-results.md](file:///home/ntbankey/LogiMind/docs/audit/test-results.md).
+- Chi tiết xem tại [docs/audit/test-results.md](test-results.md).
 
 ## 10. Kết quả Benchmark
 - Đã chạy `.venv/bin/python -m reports.optimization.benchmark` thành công (exit code 0), kết quả lưu tại `reports/optimization/benchmark_results.json`.
