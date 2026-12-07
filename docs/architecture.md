@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống: LogiMind
 
-> **Trạng thái:** Kiến trúc đề xuất. Hiện đã có schema Policy A chuẩn, mười fixture, validator, generator, bộ kiểm chứng khả thi và bộ 60 test của TV2, cùng prototype cũ `scripts/validate_orders.py`. Package `src/logimind/`, backend, frontend và bộ giải **chưa** được triển khai. Các đường dẫn trong tài liệu mô tả cấu trúc dự kiến.
+> **Trạng thái:** Đã triển khai (PR #17, và phần tích hợp trên PR #18). Repository có schema Policy A, mười fixture, validator, generator, bộ kiểm chứng khả thi, solver Baseline/MILP trong `src/logimind/algorithms/`, backend FastAPI + SQLite trong `src/logimind/backend/`, frontend React + Vite trong `src/frontend/`, cùng prototype cũ `scripts/validate_orders.py`. Tổng cộng 86 test tự động. Các mô tả dưới đây phản ánh cấu trúc hiện có; phần chưa triển khai được ghi rõ (E2E trình duyệt, TypeScript, xác thực người dùng).
 
 ## 1. Triết lý kiến trúc
 

@@ -2,7 +2,7 @@
 
 LogiMind là dự án học thuật xây dựng hệ thống hỗ trợ ra quyết định cho **bài toán phân bổ đơn hàng giữa nhiều kho** (Multi-Warehouse Order Allocation Problem — MWOAP). Hệ thống nhận danh sách đơn hàng, tồn kho theo từng SKU, năng lực xử lý của từng kho và chi phí vận chuyển, sau đó tìm phương án gán mỗi đơn hàng cho đúng một kho với tổng chi phí vận chuyển nhỏ nhất.
 
-Dự án đang ở giai đoạn **xây dựng nền tảng dữ liệu và đặc tả hệ thống**. Phần dữ liệu Policy A của TV2 đã được triển khai và kiểm thử; solver tối ưu, backend API, cơ sở dữ liệu SQLite và frontend vẫn là các thành phần đề xuất, chưa có mã nguồn triển khai.
+Dự án đã có implementation cho toàn bộ chuỗi xử lý: bộ dữ liệu Policy A (TV2), solver Baseline và MILP (TV3), backend FastAPI với SQLite persistence (TV5) và frontend React + Vite (TV4). Bộ test tự động hiện có **86 test** và kết quả benchmark Baseline/MILP được lưu trong [`reports/optimization/`](reports/optimization/). Các giới hạn còn lại (E2E trình duyệt, TypeScript, coverage bắt buộc) được ghi ở mục 16.
 
 > **Chính sách phân bổ hiện hành: Policy A — Strict Non-Split Allocation.**
 >
@@ -186,16 +186,13 @@ Chỉ các tính năng dưới đây có bằng chứng trong repository:
 
 ```mermaid
 flowchart LR
-    subgraph Implemented["Đã triển khai — TV2 data layer"]
+    subgraph Implemented["Đã triển khai"]
         Schema["JSON Schema"]
         Samples["10 fixture chuẩn"]
         Validator["validate_dataset.py"]
         Generator["generate_dataset.py"]
         Checker["check_feasibility.py"]
-        Tests["60 automated tests"]
-    end
-
-    subgraph Planned["Đề xuất — chưa triển khai"]
+        Tests["86 automated tests"]
         FE["React + Vite frontend"]
         API["FastAPI backend"]
         Solver["Baseline / MILP solver"]
@@ -209,24 +206,24 @@ flowchart LR
     Generator --> Samples
     Tests -.-> Validator
     Tests -.-> Checker
-    FE -.-> API
-    API -.-> Solver
-    API -.-> DB
-    Solver -.-> Samples
+    FE --> API
+    API --> Solver
+    API --> DB
+    Solver --> Samples
 ```
 
-**Ghi chú:** các nét đứt là thành phần đề xuất, chưa có implementation. Chỉ data layer TV2 và legacy prototype là chạy được.
+**Ghi chú:** frontend gọi backend qua `/api/v1`, backend điều phối solver và lưu kết quả chạy vào SQLite. Legacy prototype `scripts/validate_orders.py` vẫn là minh họa, không thuộc Policy A.
 
 ### 5.2. Vai trò các thành phần
 
 | Thành phần | Vai trò | Trạng thái |
 | :--- | :--- | :--- |
 | **Data module (TV2)** | Schema, fixture, validator, generator, feasibility checker | Đã triển khai |
-| **Optimization engine (TV3)** | Baseline heuristic, MILP, solver adapter | Chưa triển khai |
-| **Backend API (TV5)** | FastAPI, validation, điều phối solver, persistence | Chưa triển khai |
-| **Database (TV5)** | SQLite lưu dataset/run/allocation | Chưa triển khai |
-| **Frontend (TV4)** | React + Vite, hiển thị kết quả và utilization | Chưa triển khai |
-| **Testing & Integration (TV6)** | Contract, integration, E2E, benchmark report | Mới có TV2 test suite |
+| **Optimization engine (TV3)** | Baseline heuristic, MILP, solver adapter | Đã triển khai, có unit test và benchmark |
+| **Backend API (TV5)** | FastAPI, validation, điều phối solver, persistence | Đã triển khai, có contract test |
+| **Database (TV5)** | SQLite lưu dataset/run/allocation | Đã triển khai |
+| **Frontend (TV4)** | React + Vite, hiển thị kết quả và utilization | Đã triển khai, gọi API thật |
+| **Testing & Integration (TV6)** | Contract, integration, E2E, benchmark report | Có test dataset, solver, API và benchmark; E2E trình duyệt chưa có |
 
 Chi tiết kiến trúc đề xuất: [`docs/architecture.md`](docs/architecture.md).
 
@@ -250,9 +247,9 @@ flowchart TD
     D --> H
 ```
 
-### 6.2. Luồng API đề xuất (chưa triển khai)
+### 6.2. Luồng API đã triển khai
 
-1. Client gửi `dataset_id` hoặc dataset inline đến `POST /api/v1/allocations/run`.
+1. Client gửi `dataset_id` hoặc dataset inline đến `POST /api/v1/allocations/run` (hoặc `POST /api/v1/allocations/compare` để chạy cả Baseline và MILP).
 2. Backend validate dataset theo canonical schema.
 3. Nếu dataset không hợp lệ: trả `400 VALIDATION_ERROR`.
 4. Nếu hợp lệ: gọi solver.
@@ -314,15 +311,15 @@ Mô hình đầy đủ và ví dụ: [`docs/mathematical-model.md`](docs/mathema
 | Ngôn ngữ | Python `>= 3.10` | Data tooling, legacy prototype, test | Đã dùng |
 | Schema | JSON Schema Draft 2020-12 | Đặc tả dataset Policy A | Đã dùng |
 | Validation | `jsonschema>=4.18` | Validator, generator, checker | Đã dùng |
-| Testing | `unittest` (chuẩn), `pytest>=7` (tùy chọn) | 60 tests | Đã dùng |
+| Testing | `unittest` (chuẩn), `pytest>=7` | 86 tests (dataset, solver, API) | Đã dùng |
 | Lint | `ruff>=0.1` (dev extra) | Kiểm tra code style | Đã cấu hình |
 | CI/CD | GitHub Actions | Hygiene + TV2 dataset/feasibility | Đã dùng |
-| Backend | FastAPI | REST API đề xuất | Chưa triển khai |
-| Database | SQLite | Persistence đề xuất | Chưa triển khai |
-| Frontend | React + Vite | Giao diện đề xuất | Chưa triển khai |
-| Optimization | PuLP/CBC hoặc OR-Tools | MILP đề xuất (ADR-001) | Chưa triển khai |
+| Backend | FastAPI | REST API `/api/v1` | Đã triển khai |
+| Database | SQLite | Persistence dataset/run/allocation | Đã triển khai |
+| Frontend | React + Vite | Giao diện quản trị, gọi API thật | Đã triển khai |
+| Optimization | SciPy/HiGHS + greedy baseline | Baseline heuristic và MILP | Đã triển khai |
 
-Các lựa chọn backend/database/solver vẫn ở trạng thái **đề xuất** trong ADR-001/002/003; chỉ ADR-004 (Policy A) là đã được chấp nhận.
+Lựa chọn solver SciPy/HiGHS cần được đối chiếu với ADR-001 (đề xuất PuLP/CBC hoặc OR-Tools) và ghi nhận lại nếu cần; ADR-004 (Policy A) đã được chấp nhận.
 
 ---
 
@@ -365,6 +362,10 @@ LogiMind/
 │   │   ├── repository-cleanup-plan.md
 │   │   ├── task-tracker.md
 │   │   └── test-plan.md
+│   ├── audit/
+│   │   ├── final-audit-report.md
+│   │   ├── initial-audit.md
+│   │   └── test-results.md
 │   ├── reference/project-analysis.docx
 │   ├── api-contract.md
 │   ├── architecture.md
@@ -384,10 +385,22 @@ LogiMind/
 │   ├── generate_dataset.py
 │   ├── validate_dataset.py
 │   └── validate_orders.py
-├── src/README.md
+├── reports/
+│   └── optimization/
+│       ├── benchmark.md
+│       └── benchmark_results.json
+├── src/
+│   ├── README.md
+│   ├── logimind/
+│   │   ├── algorithms/          # baseline, MILP, adapter
+│   │   └── backend/             # FastAPI API, services, SQLite
+│   └── frontend/                # React + Vite app
 ├── tests/
 │   ├── README.md
+│   ├── algorithms/
+│   ├── test_backend_api.py
 │   └── test_datasets.py
+├── LICENSE
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes
@@ -399,7 +412,7 @@ LogiMind/
 └── pyproject.toml
 ```
 
-Các thư mục `src/logimind/`, `frontend/` và `tests/unit|integration|e2e/` **chưa tồn tại** vì chưa có implementation tương ứng. Vị trí dự kiến được ghi trong [`src/README.md`](src/README.md) và [`tests/README.md`](tests/README.md).
+Các thư mục `src/logimind/`, `src/frontend/` và `tests/algorithms/` đã có implementation. Các thư mục `tests/unit|integration|e2e/` vẫn là vị trí dự kiến, ghi trong [`src/README.md`](src/README.md) và [`tests/README.md`](tests/README.md).
 
 ---
 
@@ -410,11 +423,13 @@ Các thư mục `src/logimind/`, `frontend/` và `tests/unit|integration|e2e/` *
 - **Python 3.10 trở lên** (`pyproject.toml` yêu cầu `>=3.10`; CI dùng Python 3.10).
 - **Git**.
 - **`jsonschema>=4.18`** cho validator, generator và feasibility checker.
-- Không cần database, Node.js hay solver bên ngoài cho các thành phần hiện có.
+- **Backend:** `fastapi`, `uvicorn` (extra `backend`) và `scipy` (extra `optimization`).
+- **Frontend:** Node.js + npm trong `src/frontend/`.
+- SQLite có sẵn trong Python; không cần server database bên ngoài.
 
 ### 10.2. Tùy chọn
 
-- `pytest>=7` nếu muốn chạy bằng pytest.
+- `pytest>=7` và `pytest-cov>=4` nếu muốn chạy test/coverage bằng pytest.
 - `ruff>=0.1` nếu muốn lint.
 - Có thể cài tất cả qua extra `dev`.
 
@@ -449,25 +464,33 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 # Cài đầy đủ dev extra (jsonschema, pytest, ruff)
 pip install -e ".[dev]"
 
-# Hoặc chỉ cài tối thiểu để chạy TV2 tools/tests
-pip install jsonschema pytest
+# Hoặc cài thêm backend + solver
+pip install -e ".[dev,backend,optimization]"
+```
+
+Frontend cài dependencies riêng:
+
+```bash
+npm --prefix src/frontend install
 ```
 
 Legacy prototype `scripts/validate_orders.py` chỉ dùng thư viện chuẩn; không cần cài thêm.
 
 ### 11.4. Cấu hình môi trường
 
-Hiện tại các script/data layer **không đọc biến môi trường**. File [`.env.example`](.env.example) chỉ chứa cấu hình đề xuất cho backend/solver trong tương lai:
+Backend đọc các biến sau (xem [`.env.example`](.env.example)):
 
-- `PORT`, `HOST` — backend đề xuất.
-- `DATABASE_URL` — SQLite đề xuất.
-- `SOLVER_TIMEOUT_SECONDS`, `SOLVER_NAME` — solver đề xuất.
+- `PORT`, `HOST` — cổng/địa chỉ khi chạy `uvicorn`.
+- `LOGIMIND_DB_PATH` — đường dẫn SQLite (mặc định `data/logimind_backend.sqlite3`).
+- `LOGIMIND_CORS_ORIGINS` — danh sách origin được phép, phân tách bằng dấu phẩy (mặc định Vite dev/preview trên localhost).
+
+Frontend đọc `VITE_API_BASE_URL` (mặc định `/api/v1`, được Vite proxy tới `http://127.0.0.1:8000`).
 
 Không cần tạo `.env` để chạy các thành phần hiện có. Không commit `.env` thật.
 
 ### 11.5. Database và dữ liệu
 
-- Không cần khởi tạo database; SQLite chưa được triển khai.
+- SQLite được khởi tạo tự động khi backend khởi động, seed dataset từ `data/samples/` và lưu run/allocation.
 - Dữ liệu mẫu đã có sẵn trong `data/samples/` và `data/legacy/`.
 - Không cần tải dữ liệu từ dịch vụ ngoài.
 
@@ -517,15 +540,23 @@ python scripts/validate_orders.py
 
 Script đọc `data/legacy/benchmark_data.json`, tính khoảng cách Euclidean và gán đơn cho kho gần nhất còn đủ năng lực. Đây là prototype minh họa, **không phải Policy A** và không phải solver tối ưu.
 
-### 12.5. Chạy backend/frontend
+### 12.5. Chạy backend và frontend
 
-**Chưa thể chạy** vì chưa có implementation:
+Backend (FastAPI + SQLite):
 
-- Backend FastAPI: chưa có `src/logimind/backend/`.
-- Frontend React: chưa có `frontend/`.
-- SQLite: chưa có schema/migrations.
+```bash
+PYTHONPATH=src uvicorn logimind.backend.main:app --host 127.0.0.1 --port 8000
+```
 
-API contract trong [`docs/api-contract.md`](docs/api-contract.md) là đặc tả để TV5 triển khai, không phải server đang chạy.
+Kiểm tra: `curl http://127.0.0.1:8000/api/v1/health`.
+
+Frontend (React + Vite, proxy `/api` tới backend):
+
+```bash
+npm --prefix src/frontend run dev
+```
+
+Mở `http://localhost:5173`. API contract đầy đủ: [`docs/api-contract.md`](docs/api-contract.md).
 
 ### 12.6. Kiểm tra cú pháp JSON
 
@@ -540,18 +571,13 @@ python -m json.tool data/legacy/benchmark_data.json > /dev/null
 
 ### 13.1. Bộ test hiện có
 
-- File: [`tests/test_datasets.py`](tests/test_datasets.py).
-- Số lượng: **60 tests**.
+- Files: [`tests/test_datasets.py`](tests/test_datasets.py), [`tests/test_backend_api.py`](tests/test_backend_api.py), [`tests/algorithms/`](tests/algorithms/).
+- Số lượng: **86 tests**.
 - Công cụ: `unittest` (chuẩn), tương thích `pytest`.
 - Phạm vi:
-  - Schema và semantic validation.
-  - Duplicate ID, unknown field, inventory thiếu, stock/capacity/cost âm.
-  - `NaN`/`Infinity`, boolean trong trường số.
-  - Policy B fields bị reject.
-  - Generator deterministic và feasible.
-  - Feasibility statuses cho toàn bộ fixture.
-  - Search limit trả `UNKNOWN`, không trả `INFEASIBLE`.
-  - Không mutate input; assignment thỏa stock/capacity/route/cost.
+  - Dataset: schema và semantic validation; duplicate ID, unknown field, inventory thiếu, stock/capacity/cost âm; `NaN`/`Infinity`, boolean trong trường số; Policy B fields bị reject; generator deterministic và feasible; feasibility statuses cho toàn bộ fixture; search limit trả `UNKNOWN`, không trả `INFEASIBLE`.
+  - Solver: ràng buộc Policy A, objective, MILP, edge cases.
+  - API: contract `POST /allocations/run` và `POST /allocations/compare`.
 
 ### 13.2. Chạy test
 
@@ -568,20 +594,17 @@ python -m pytest tests/ -v
 Đã chạy trong quá trình phát triển:
 
 ```text
-python -m unittest discover -s tests
-Ran 60 tests ... OK
+python -m pytest -q
+86 passed
 
-python -m pytest tests/ -q
-60 passed
+python -m unittest discover -s tests
 ```
 
 ### 13.4. Chưa có test cho
 
-- Baseline/MILP solver (TV3).
-- FastAPI/API contract (TV5).
-- SQLite persistence (TV5).
-- Frontend/E2E (TV4/TV6).
-- Benchmark so sánh baseline và MILP.
+- Frontend/E2E trình duyệt (TV4/TV6).
+- Kiểm thử tải và hành vi nhiều request đồng thời.
+- Ngưỡng coverage bắt buộc trong CI.
 
 Không có tuyên bố các phần này đã được kiểm thử.
 
@@ -608,13 +631,18 @@ Không có tuyên bố các phần này đã được kiểm thử.
 
 Validator: **10 datasets validated, 0 validation errors**.
 
-Test suite: **60 tests pass**.
+Test suite: **86 tests pass**.
 
-### 14.2. Chưa có kết quả benchmark
+### 14.2. Kết quả benchmark Baseline và MILP
 
-Repository **chưa có** kết quả so sánh baseline và MILP, thời gian chạy solver, mức giảm chi phí hay benchmark trên dữ liệu lớn. Các số liệu đó chỉ được ghi khi TV3/TV6 thực sự chạy và cung cấp bằng chứng.
+Kết quả chạy trên 10 fixture (3 lần mỗi thuật toán, SciPy/HiGHS, giới hạn 30 giây) được lưu tại [`reports/optimization/benchmark.md`](reports/optimization/benchmark.md) và [`reports/optimization/benchmark_results.json`](reports/optimization/benchmark_results.json). Tóm tắt:
 
-Ví dụ allocation `12.0` ở mục 2.2 là một phương án hợp lệ đã kiểm chứng, không phải kết quả benchmark hay chứng minh tối ưu.
+- `sample_small`: Baseline và MILP cùng chi phí `12.0`.
+- `sample_medium`: MILP giảm chi phí so với Baseline (`192.82` → `172.14`).
+- `sample_large`: Baseline không tìm được nghiệm đầy đủ; MILP tìm được nghiệm tối ưu chi phí `406.02`.
+- `sample_infeasible` và `edge_infeasible_stock`: MILP kết luận `INFEASIBLE`; Baseline chỉ báo `NO_SOLUTION_FOUND`.
+
+Số liệu chi tiết và cách tái lập nằm trong báo cáo benchmark.
 
 ---
 
@@ -626,10 +654,10 @@ Theo [`docs/team-responsibilities.md`](docs/team-responsibilities.md), dự án 
 | :--- | :--- | :--- |
 | **TV1** | Phân tích nghiệp vụ và mô hình toán | Policy A model và requirements đã có |
 | **TV2** | Dữ liệu và test dataset | Schema, fixture, generator, validator, checker, 60 tests |
-| **TV3** | Thuật toán tối ưu | Chưa triển khai |
-| **TV4** | Frontend | Chưa triển khai |
-| **TV5** | Backend và database | Chưa triển khai |
-| **TV6** | Tích hợp, kiểm thử, báo cáo | Có TV2 test suite và CI; integration/E2E chưa có |
+| **TV3** | Thuật toán tối ưu | Baseline/MILP, unit test, benchmark trong `src/logimind/algorithms/` |
+| **TV4** | Frontend | React + Vite trong `src/frontend/`, gọi API thật |
+| **TV5** | Backend và database | FastAPI + SQLite trong `src/logimind/backend/` |
+| **TV6** | Tích hợp, kiểm thử, báo cáo | Có test dataset, solver, API và benchmark; E2E trình duyệt chưa có |
 
 Tên thành viên, GitHub handle và deadline hiện là `TBD` trong tài liệu chính thức; README không tự gán tên hoặc tài khoản.
 
@@ -642,31 +670,31 @@ Tên thành viên, GitHub handle và deadline hiện là `TBD` trong tài liệu
 - Canonical Policy A data contract và data dictionary.
 - 10 fixture chuẩn (4 fixture kích thước + 6 edge case).
 - Validator, generator, feasibility checker.
-- 60 automated tests.
+- Baseline heuristic và MILP solver.
+- FastAPI backend, SQLite persistence và API contract tests.
+- React + Vite frontend gọi API thật.
+- 86 automated tests và báo cáo benchmark Baseline/MILP.
 - CI hygiene + TV2 dataset/feasibility job.
 - ADR-004 và tài liệu Policy A.
 
 ### 16.2. Đang thực hiện
 
+- Đồng bộ tài liệu trạng thái dự án với implementation mới.
+- Bổ sung pytest, lint và frontend build vào CI.
 - Rà soát/ratify Policy A ở cấp team.
-- Đồng bộ API contract, architecture và testing strategy với Policy A.
-- Chuẩn bị bàn giao schema cho TV3/TV5/TV6.
 
 ### 16.3. Chưa triển khai
 
-- Baseline heuristic và MILP solver.
-- FastAPI backend.
-- SQLite schema, migrations, persistence.
-- React + Vite frontend.
-- API contract tests, integration tests, E2E tests.
-- Benchmark report và demo cuối kỳ.
+- E2E trình duyệt tự động (Playwright).
+- TypeScript cho frontend.
+- Ngưỡng coverage và dependency/security scanning trong CI.
+- Xác thực người dùng và giới hạn tải cho API khi triển khai nhiều người dùng.
 
 ### 16.4. Dự kiến
 
-- TV3 triển khai solver theo Policy A.
-- TV5 triển khai API theo [`docs/api-contract.md`](docs/api-contract.md).
-- TV4 hiển thị một kho cho mỗi đơn và utilization theo số đơn.
-- TV6 bổ sung contract/integration/E2E tests và benchmark report.
+- TV6 bổ sung E2E tests, coverage và security scanning.
+- TV5 gia cố CORS, xác thực và giới hạn request khi triển khai công khai.
+- TV4 chuyển dần sang TypeScript và hoàn thiện giao diện.
 
 ---
 
@@ -720,4 +748,4 @@ Nếu chưa có test cho module đang sửa, hãy nêu rõ thay vì tuyên bố 
 
 ## 19. Giấy phép
 
-Repository hiện **chưa có file `LICENSE`** và chưa công bố điều khoản cấp phép. README không tự chọn hoặc áp đặt một giấy phép. Khi nhóm quyết định giấy phép, cần thêm file `LICENSE` tương ứng và cập nhật mục này.
+Repository được cấp phép theo **MIT License** — xem file [`LICENSE`](LICENSE). Khai báo trong [`pyproject.toml`](pyproject.toml) là `license = { text = "MIT" }`.

@@ -1,15 +1,15 @@
 # Trạng thái dự án LogiMind
 
 > **Chủ sở hữu:** Project Lead / TV6
-> **Kiểm chứng lần cuối:** 2026-11-11 (Asia/Ho_Chi_Minh)
-> **Baseline:** `main` tại commit `f7f5862`
+> **Kiểm chứng lần cuối:** 2026-12-07 (Asia/Ho_Chi_Minh)
+> **Baseline:** `main` tại commit `fe2238b` (PR #17 đã merge); các thay đổi tích hợp đang ở nhánh `feat/integration-audit` (PR #18, chưa merge)
 > **Phạm vi:** Các thay đổi chưa commit trong working tree **không** được tính là hạng mục bàn giao. Số liệu GitHub bên dưới được đọc trực tiếp từ repository trong ngày kiểm chứng.
 
 ---
 
 ## 1. Giai đoạn hiện tại
 
-LogiMind đang ở giai đoạn **xây dựng nền tảng dữ liệu, đặc tả hệ thống và prototype**. Repository đã có tài liệu, workflow CI, prototype Python độc lập, lớp dữ liệu Policy A của TV2 (schema, mười fixture, validator, generator, bộ kiểm chứng khả thi và 60 test). Repository **chưa** có engine tối ưu, backend, tầng cơ sở dữ liệu hay frontend được triển khai.
+LogiMind đang ở giai đoạn **tích hợp và hoàn thiện**. `main` đã có engine tối ưu (baseline + MILP), backend FastAPI, SQLite persistence và frontend React + Vite (PR #17). Nhánh `feat/integration-audit` nối frontend với API thật, bổ sung báo cáo audit, sửa contract `compare`, gia cố CORS, thêm LICENSE và mở rộng CI (PR #18, chưa merge). Bộ test hiện có 86 test pass trên nhánh tích hợp.
 
 | Khu vực | Trạng thái hiện tại | Minh chứng |
 | :--- | :--- | :--- |
@@ -17,13 +17,13 @@ LogiMind đang ở giai đoạn **xây dựng nền tảng dữ liệu, đặc t
 | Yêu cầu và mô hình toán học | Đã chọn Policy A; tài liệu đã có | PR #5; [requirements](../requirements.md), [mathematical model](../mathematical-model.md), [ADR-004](../decisions/0004-allocation-policy-a.md) |
 | Kiến trúc và hợp đồng API | Đã căn chỉnh Policy A; chưa có cài đặt | [architecture](../architecture.md), [api-contract](../api-contract.md); ADR-001/002/003 vẫn `PROPOSED` |
 | Lớp dữ liệu | TV2 đã triển khai và merge (PR #11, #13) | [schema](../../data/schema/dataset.schema.json), [data dictionary](../data-dictionary.md), mười fixture trong `data/samples/`; prototype cũ trong `data/legacy/` |
-| Engine tối ưu | Chưa bắt đầu trong `src/` | Chỉ có prototype cũ `scripts/validate_orders.py` |
-| Backend và SQLite | Chưa bắt đầu | Không có mã backend hoặc migration |
-| Frontend | Chưa bắt đầu | Không có mã frontend hoặc package manifest |
-| Kiểm thử tự động | TV2 đã triển khai và merge | [tests/test_datasets.py](../../tests/test_datasets.py), 60 test pass; xem [tests/README.md](../../tests/README.md) |
-| CI | Hai job: vệ sinh repository và dataset/feasibility của TV2 | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
+| Engine tối ưu | Đã triển khai trên `main` (PR #17) | `src/logimind/algorithms/` (baseline, MILP, adapter); benchmark trong `reports/optimization/` |
+| Backend và SQLite | Đã triển khai trên `main` (PR #17) | `src/logimind/backend/` (FastAPI, services, SQLite); [api-contract](../api-contract.md) |
+| Frontend | Đã triển khai trên `main`; tích hợp API thật trên nhánh PR #18 | `src/frontend/` (React + Vite, `services/api.js`) |
+| Kiểm thử tự động | 86 test trên nhánh tích hợp (dataset, solver, API) | [tests/](../../tests/); xem [tests/README.md](../../tests/README.md) |
+| CI | Bốn job: vệ sinh repository, dataset/feasibility TV2, pytest toàn bộ, build frontend (pytest/build thêm trên PR #18) | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
 | Theo dõi nhiệm vụ | Chưa thiết lập | 0 GitHub Issue, 0 milestone |
-| Tích hợp | Chưa bắt đầu | Chưa có giao diện module nào được cài đặt |
+| Tích hợp | Đang thực hiện trên nhánh PR #18 | Frontend gọi `/api/v1` qua Vite proxy; contract `compare` đã đồng bộ |
 
 ---
 
@@ -36,23 +36,23 @@ Quyền sở hữu vai trò theo [team-responsibilities](../team-responsibilitie
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **TV1** | Yêu cầu nghiệp vụ và mô hình toán học | `docs/requirements.md` và `docs/mathematical-model.md` với tập hợp, tham số, ràng buộc, pseudocode baseline và ví dụ Policy A | Nhóm xác nhận Policy A; chốt các câu hỏi tham số/lưu trữ còn lại và sign-off với TV2/TV3/TV5 | **In Progress** | PR #5 (merge 2026-11-02): <https://github.com/NTbankey1/LogiMind/pull/5>; [model §3](../mathematical-model.md); [requirements §3](../requirements.md) |
 | **TV2** | Bộ dữ liệu và kiểm thử dữ liệu | [Schema](../../data/schema/dataset.schema.json) và [từ điển dữ liệu](../data-dictionary.md) Policy A; mười fixture benchmark/edge case; generator tất định, validator và bộ kiểm chứng khả thi; [test tự động](../../tests/test_datasets.py); job CI TV2 | Bổ sung fixture cho kịch bản mới khi cần | **Completed** | PR #11 và #13 (đã merge); [data/README.md](../../data/README.md); [scripts/README.md](../../scripts/README.md); [ADR-004](../decisions/0004-allocation-policy-a.md) |
-| **TV3** | Thuật toán tối ưu | Không có trong vị trí được giao. Prototype cũ `scripts/validate_orders.py` (kho gần nhất, công suất tổng) không gắn với TV3. | Package baseline, mô hình MILP, adapter bộ giải, chỉ số, unit test, báo cáo benchmark trong `src/logimind/algorithms/` | **Not Started** | `src/` chỉ có [README](../../src/README.md); [integration-guide](../integration-guide.md) mô tả adapter dự kiến |
-| **TV4** | Frontend | Không có | Ứng dụng UI, so sánh chi phí, mức sử dụng công suất, trạng thái lỗi, tích hợp API, luồng E2E | **Not Started** | Không có file frontend hoặc package manifest |
-| **TV5** | Backend và cơ sở dữ liệu | Không có | Dịch vụ FastAPI, schema/migration SQLite, endpoint, kiểm tra dữ liệu, xử lý timeout, integration test | **Not Started** | `src/` chỉ có README; ADR-002 và ADR-003 vẫn `PROPOSED` ([ADR index](../decisions/README.md)) |
-| **TV6** | Tích hợp, kiểm thử tổng thể, báo cáo | [testing-strategy](../testing-strategy.md); [integration-guide](../integration-guide.md); workflow CI; bộ 60 test và job dataset/feasibility của TV2; bộ tài liệu quản lý dự án này | Test ứng dụng TV3/TV5; test hợp đồng/tích hợp/E2E; required status check; quy trình bug tracking; báo cáo benchmark; báo cáo/demo cuối kỳ | **In Progress** (tài liệu + test TV2) | [.github/workflows/ci.yml](../../.github/workflows/ci.yml); [tests/test_datasets.py](../../tests/test_datasets.py); [testing-strategy §4](../testing-strategy.md) |
+| **TV3** | Thuật toán tối ưu | Baseline heuristic, mô hình MILP, adapter SciPy/HiGHS, unit test và benchmark trong `src/logimind/algorithms/`; đã merge qua PR #17 | Rà soát ADR-001 cho solver đang dùng; bổ sung benchmark quy mô lớn | **Completed** (trên `main`) | [algorithms](../../src/logimind/algorithms/); [benchmark](../../reports/optimization/benchmark.md); PR #17 |
+| **TV4** | Frontend | Ứng dụng React + Vite trong `src/frontend/`, gọi API thật; đồng bộ contract `compare` trên PR #18 | TypeScript, E2E trình duyệt | **In Progress** | `src/frontend/`; [main.jsx](../../src/frontend/src/main.jsx), [api.js](../../src/frontend/src/services/api.js) |
+| **TV5** | Backend và cơ sở dữ liệu | FastAPI `/api/v1`, SQLite schema/migration, seed dataset, lưu run/allocation, contract test; CORS cấu hình được trên PR #18 | Xác thực người dùng, giới hạn request khi triển khai công khai; ratify ADR-002/003 | **Completed** (trên `main`) | [backend](../../src/logimind/backend/); [tests/test_backend_api.py](../../tests/test_backend_api.py) |
+| **TV6** | Tích hợp, kiểm thử tổng thể, báo cáo | [testing-strategy](../testing-strategy.md); [integration-guide](../integration-guide.md); CI; 86 test (dataset, solver, API); benchmark; báo cáo audit PR #18 | E2E trình duyệt, coverage bắt buộc, dependency/security scanning, required status check, quy trình bug tracking | **In Progress** (tích hợp + audit) | [.github/workflows/ci.yml](../../.github/workflows/ci.yml); [tests/](../../tests/); [docs/audit/](../audit/) |
 
 ### Sự thật đã kiểm chứng và điều chưa xác định
 
 **Đã kiểm chứng**
 
-- `main` không có cài đặt `src/logimind/algorithms`, `src/logimind/backend` hay `frontend`; chỉ có README tạm.
-- `tests/` chứa bộ test TV2; `scripts/` chứa prototype cũ cùng validator, generator và bộ kiểm chứng khả thi của TV2.
-- `pyproject.toml` tồn tại (cấu hình build, extra `data`/`dev`, cấu hình pytest và ruff).
-- `.gitignore` bỏ qua `.env`, `*.db`, `*.sqlite`, `*.sqlite3`, `data/raw/`, `data/processed/` và các thư mục cache.
-- CI có hai job: vệ sinh repository (JSON, smoke prototype, liên kết Markdown, file thiết yếu) và TV2 dataset/feasibility (validator, 60 test, trạng thái kỳ vọng, tính tất định của generator).
-- Tại thời điểm kiểm chứng: **60 test pass**, **10/10 fixture hợp lệ với 0 lỗi**, **0 liên kết nội bộ hỏng**.
-- GitHub có **13 PR**: #1, #2, #4, #5, #6, #7, #9, #10, #11, #12, #13 đã merge; #3 và #8 đã đóng. **0 Issue** và **0 milestone**.
-- PR #11 và #13 đã merge lớp dữ liệu Policy A và căn chỉnh tài liệu.
+- `main` (commit `fe2238b`) đã có `src/logimind/algorithms/`, `src/logimind/backend/` và `src/frontend/` (PR #17).
+- `tests/` chứa test dataset, test solver và contract test backend; `scripts/` chứa prototype cũ cùng validator, generator và bộ kiểm chứng khả thi của TV2.
+- `pyproject.toml` tồn tại (cấu hình build, extra `data`/`optimization`/`backend`/`dev`, cấu hình pytest và ruff).
+- `.gitignore` bỏ qua `.env`, `*.db`, `*.sqlite`, `*.sqlite3`, `data/raw/`, `data/processed/`, `node_modules/` và các thư mục cache.
+- Trên nhánh PR #18, CI có bốn job: vệ sinh repository (JSON, smoke prototype, liên kết Markdown, file thiết yếu), TV2 dataset/feasibility, pytest toàn bộ, và build frontend Vite. Trên `main` mới có hai job đầu.
+- Tại thời điểm kiểm chứng trên nhánh PR #18: **86 test pass**, **10/10 fixture hợp lệ với 0 lỗi**, **0 liên kết nội bộ hỏng**, **frontend build thành công**.
+- GitHub có **17 PR** đã merge tới #17; PR #18 đang mở. **0 Issue** và **0 milestone**.
+- PR #11 và #13 đã merge lớp dữ liệu Policy A; PR #17 đã merge solver, backend và frontend.
 
 **Chưa xác định từ repository**
 
@@ -148,7 +148,7 @@ Thang mức độ: **Critical** chặn toàn bộ tích hợp; **High** chặn m
 | Pull Requests | 13 tổng: #1, #2, #4, #5, #6, #7, #9, #10, #11, #12, #13 đã merge; #3, #8 đã đóng |
 | Nhánh chính | `main` tại `f7f5862` |
 | CI | Hai job: `repository-hygiene` và `tv2-datasets` |
-| Test tự động | `python -m unittest discover -s tests`: **60 test pass** |
+| Test tự động | `python -m pytest -q`: **86 test pass** (trên nhánh PR #18) |
 | Kiểm tra fixture | `python scripts/validate_dataset.py data/samples/`: **10 dataset hợp lệ, 0 lỗi** |
 | Liên kết Markdown nội bộ | **0 liên kết hỏng** trên 33 file |
 | Module mã nguồn | `src/` chỉ có README tạm; `tests/` có bộ TV2; `scripts/` có prototype cũ và công cụ TV2 |

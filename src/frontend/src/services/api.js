@@ -37,7 +37,7 @@ export function runCompareAllocation(datasetId, timeLimitSeconds = 30) {
     method: 'POST',
     body: JSON.stringify({
       dataset_id: datasetId,
-      time_limit_seconds: timeLimitSeconds,
+      parameters: { time_limit_seconds: timeLimitSeconds },
     }),
   });
 }

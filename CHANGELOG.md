@@ -32,6 +32,10 @@ dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Mười fixture chuẩn và edge case trong `data/samples/`, kèm generator tất định, validator và bộ kiểm chứng khả thi vét cạn.
   - 60 test tự động và job CI kiểm tra dataset/feasibility của TV2.
   - ADR-004 lựa chọn Policy A.
+- Solver Baseline/MILP, backend FastAPI + SQLite và frontend React + Vite (PR #17).
+- Báo cáo audit và kết quả test trong `docs/audit/` (PR #18).
+- File `LICENSE` MIT, khớp khai báo trong `pyproject.toml`.
+- Hai job CI mới: chạy toàn bộ pytest và build frontend Vite (PR #18).
 
 ### Thay đổi
 
@@ -45,6 +49,10 @@ dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Cập nhật README, CLAUDE.md, CONTRIBUTING.md, liên kết tài liệu, đường dẫn kiến trúc và CI theo cấu trúc mới.
 - Thêm bước CI chạy thử prototype phân bổ cũ.
 - Việt hóa tài liệu hướng dẫn và quản lý dự án; chuẩn hóa thuật ngữ theo [`docs/glossary.md`](docs/glossary.md).
+- Đồng bộ frontend với contract `/allocations/compare`: dùng `shipping_cost`, `assigned_orders`, `summary` và `allocations`; gửi `parameters.time_limit_seconds`.
+- `POST /api/v1/allocations/compare` trả thêm `summary`, `allocations`, `warehouse_utilization` cho từng thuật toán và được ghi trong `docs/api-contract.md`.
+- Gia cố CORS: bỏ `allow_origins=["*"]`, dùng danh sách origin cấu hình qua `LOGIMIND_CORS_ORIGINS`.
+- Cập nhật README, `.env.example` và trạng thái dự án theo implementation thực tế (86 test, backend/frontend đã chạy được).
 
 ---
 

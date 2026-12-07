@@ -299,16 +299,30 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
     "dataset_id": "sample-small",
     "policy": "A",
     "baseline": {
+      "run_id": "run-0123456789ab",
       "status": "FEASIBLE",
+      "termination_reason": "COMPLETED",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
-      "solve_time_seconds": 0.01
+      "solve_time_seconds": 0.01,
+      "summary": { "assigned_orders": 3, "shipping_cost": 12.0, "solve_time_seconds": 0.01 },
+      "allocations": [
+        { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
+      ],
+      "warehouse_utilization": []
     },
     "milp": {
+      "run_id": "run-ba9876543210",
       "status": "OPTIMAL",
+      "termination_reason": "COMPLETED",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
-      "solve_time_seconds": 0.12
+      "solve_time_seconds": 0.12,
+      "summary": { "assigned_orders": 3, "shipping_cost": 12.0, "solve_time_seconds": 0.12 },
+      "allocations": [
+        { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
+      ],
+      "warehouse_utilization": []
     },
     "comparison": {
       "cost_savings_absolute": 0.0,
@@ -318,6 +332,11 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
   "timestamp": "2026-11-11T08:00:00Z"
 }
 ```
+
+Each side also mirrors the run payload: `summary`, `allocations`, and
+`warehouse_utilization` carry the same shapes returned by
+`POST /api/v1/allocations/run` for that algorithm, so clients can render the
+per-order assignment without a second solver call.
 
 When baseline cannot find a complete allocation, it returns `status:
 "NO_SOLUTION_FOUND"` (or `INFEASIBLE` only with proof). Comparison metrics are

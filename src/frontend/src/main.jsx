@@ -123,7 +123,7 @@ function App() {
           time: new Date().toLocaleTimeString('vi-VN'),
           baselineStatus: res?.baseline?.status,
           milpStatus: res?.milp?.status,
-          milpCost: res?.milp?.total_shipping_cost,
+          milpCost: res?.milp?.shipping_cost,
         },
         ...prev,
       ]);
@@ -166,7 +166,7 @@ function App() {
     ['Lịch sử', History],
   ];
 
-  const assignedCount = milpData?.summary?.assigned_orders ?? 0;
+  const assignedCount = milpData?.assigned_orders ?? milpData?.summary?.assigned_orders ?? 0;
   const unassignedCount = milpData
     ? (milpData.summary?.unassigned_orders ?? Math.max(0, orders.length - assignedCount))
     : orders.length;
@@ -454,7 +454,7 @@ function App() {
 }
 
 function Metrics({ r, totalOrders, totalWarehouses }) {
-  const assigned = r?.summary?.assigned_orders ?? 0;
+  const assigned = r?.assigned_orders ?? r?.summary?.assigned_orders ?? 0;
   const percent = totalOrders ? Math.round((assigned / totalOrders) * 100) : 0;
   const usedWh = new Set((r?.allocations || []).map((a) => a.warehouse_id)).size;
   return (
@@ -474,7 +474,7 @@ function Metrics({ r, totalOrders, totalWarehouses }) {
       </div>
       <div>
         <small>Tổng chi phí vận chuyển</small>
-        <b>{fmt(r?.total_shipping_cost)}</b>
+        <b>{fmt(r?.shipping_cost)}</b>
       </div>
       <div>
         <small>Kho sử dụng</small>
@@ -487,9 +487,9 @@ function Metrics({ r, totalOrders, totalWarehouses }) {
 }
 
 function Compare({ base, milp, totalOrders }) {
-  const a = base?.total_shipping_cost;
-  const b = milp?.total_shipping_cost;
-  const saved = a && b ? ((a - b) / a) * 100 : null;
+  const a = base?.shipping_cost;
+  const b = milp?.shipping_cost;
+  const saved = a != null && b != null && a > 0 ? ((a - b) / a) * 100 : null;
   return (
     <div className="comparetable">
       <div className="compare-row compare-header">
@@ -517,10 +517,10 @@ function Compare({ base, milp, totalOrders }) {
       <div className="compare-row">
         <span>Đơn được đáp ứng</span>
         <b>
-          {base?.summary?.assigned_orders ?? 0}/{totalOrders}
+          {base?.assigned_orders ?? base?.summary?.assigned_orders ?? 0}/{totalOrders}
         </b>
         <b>
-          {milp?.summary?.assigned_orders ?? 0}/{totalOrders}
+          {milp?.assigned_orders ?? milp?.summary?.assigned_orders ?? 0}/{totalOrders}
         </b>
       </div>
     </div>

@@ -112,6 +112,9 @@ def compare_algorithms(dataset: dict[str, Any], parameters: dict[str, Any]) -> d
             "shipping_cost": base_summary.get("shipping_cost"),
             "assigned_orders": base_summary.get("assigned_orders"),
             "solve_time_seconds": base_summary.get("solve_time_seconds"),
+            "summary": base_summary,
+            "allocations": base_run.get("allocations", []),
+            "warehouse_utilization": base_run.get("warehouse_utilization", []),
         },
         "milp": {
             "run_id": milp_run["run_id"],
@@ -120,6 +123,9 @@ def compare_algorithms(dataset: dict[str, Any], parameters: dict[str, Any]) -> d
             "shipping_cost": milp_summary.get("shipping_cost"),
             "assigned_orders": milp_summary.get("assigned_orders"),
             "solve_time_seconds": milp_summary.get("solve_time_seconds"),
+            "summary": milp_summary,
+            "allocations": milp_run.get("allocations", []),
+            "warehouse_utilization": milp_run.get("warehouse_utilization", []),
         },
         "comparison": comparison,
     }

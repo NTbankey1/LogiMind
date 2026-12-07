@@ -159,3 +159,44 @@ jobs:
             --output /tmp/generated_b.json
           cmp /tmp/generated_a.json /tmp/generated_b.json
           python scripts/validate_dataset.py /tmp/generated_a.json
+
+  python-tests:
+    name: Python Tests & Backend Contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,backend,optimization]"
+
+      - name: Run full pytest suite
+        run: |
+          python -m pytest -q
+
+  frontend-build:
+    name: Frontend Build (Vite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix src/frontend
+
+      - name: Build frontend
+        run: npm --prefix src/frontend run build
