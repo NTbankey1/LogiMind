@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogiMind UI Demo</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: Inter, system-ui, sans-serif; margin: 0; padding: 32px; background: #f5f7fb; color: #18253b; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  p.sub { margin: 0 0 28px; color: #66748a; }
+  h2 { font-size: 15px; margin: 28px 0 10px; }
+  figure { margin: 0 0 26px; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; padding: 12px; }
+  figure img, figure video { width: 100%; height: auto; border-radius: 8px; display: block; }
+  figcaption { font-size: 12px; color: #66748a; padding: 8px 2px 0; }
+  .video { max-width: 1100px; }
+</style>
+</head>
+<body>
+  <h1>LogiMind — UI Demo</h1>
+  <p class="sub">Kiểm tra trình duyệt thật trên http://127.0.0.1:5173 (backend http://127.0.0.1:8010).</p>
+
+  <div class="video">
+    <h2>Video demo (toàn bộ luồng)</h2>
+    <figure>
+      <video src="demo.mp4" controls preload="metadata"></video>
+      <figcaption>Dashboard → Quản lý kho → Đơn hàng → Tối ưu (sample-medium) → Báo cáo → Lịch sử → infeasible → mobile.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Ảnh từng màn hình (desktop 1440×900)</h2>
+  <figure><img src="01-dashboard.png" alt="Dashboard"><figcaption>01 — Dashboard</figcaption></figure>
+  <figure><img src="02-warehouses.png" alt="Quản lý kho"><figcaption>02 — Quản lý kho</figcaption></figure>
+  <figure><img src="03-orders.png" alt="Đơn hàng"><figcaption>03 — Đơn hàng</figcaption></figure>
+  <figure><img src="04-optimize-before.png" alt="Tối ưu trước khi chạy"><figcaption>04 — Tối ưu phân bổ (trước khi chạy)</figcaption></figure>
+  <figure><img src="05-optimize-result.png" alt="Kết quả tối ưu"><figcaption>05 — Kết quả sample-medium: Baseline 193 ₫ vs MILP 172 ₫ (−10.7%)</figcaption></figure>
+  <figure><img src="06-allocations-table.png" alt="Bảng phân bổ"><figcaption>06 — Chi tiết phân bổ MILP (20 đơn → kho)</figcaption></figure>
+  <figure><img src="07-reports.png" alt="Báo cáo"><figcaption>07 — Báo cáo</figcaption></figure>
+  <figure><img src="08-history.png" alt="Lịch sử"><figcaption>08 — Lịch sử chạy</figcaption></figure>
+  <figure><img src="09-optimize-infeasible.png" alt="Chọn dataset infeasible"><figcaption>09 — Chọn dataset infeasible</figcaption></figure>
+  <figure><img src="10-infeasible-result.png" alt="Kết quả infeasible"><figcaption>10 — Infeasible: Baseline NO_SOLUTION_FOUND, MILP INFEASIBLE</figcaption></figure>
+
+  <h2>Ảnh mobile (390×844)</h2>
+  <figure><img src="11-mobile-optimize.png" alt="Mobile tối ưu"><figcaption>11 — Mobile: Tối ưu phân bổ</figcaption></figure>
+  <figure><img src="12-mobile-dashboard.png" alt="Mobile dashboard"><figcaption>12 — Mobile: Dashboard</figcaption></figure>
+
+  <p class="sub">Báo cáo kiểm tra tự động: <a href="ui-check-report.json">ui-check-report.json</a></p>
+</body>
+</html>
