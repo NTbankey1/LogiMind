@@ -86,6 +86,13 @@ class BackendApiContractTests(unittest.TestCase):
             self.assertTrue(compare_body["success"])
             self.assertIn("baseline", compare_body["data"])
             self.assertIn("milp", compare_body["data"])
+            for side in ("baseline", "milp"):
+                side_data = compare_body["data"][side]
+                self.assertIn("summary", side_data)
+                self.assertIsInstance(side_data["allocations"], list)
+                self.assertIsInstance(side_data["warehouse_utilization"], list)
+            milp_allocations = compare_body["data"]["milp"]["allocations"]
+            self.assertEqual(len(milp_allocations), len(milp_body["data"]["allocations"]))
 
     def test_infeasible_and_missing_dataset_status_codes(self) -> None:
         with TestClient(app) as client:
