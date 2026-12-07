@@ -41,6 +41,7 @@ Ngày hoàn thành: 2026-12-07
 
 ## 11. Tình trạng kết nối Frontend ↔ Backend
 - **Đã kết nối** qua `src/frontend/src/services/api.js` và Vite proxy `/api` → `http://127.0.0.1:8000`.
+- Ảnh và video demo giao diện: [ui-demo/](ui-demo/README.md).
 
 ## 12. Tình trạng Backend ↔ Optimization
 - **Hoạt động**: `src/logimind/backend/services.py` gọi trực tiếp `logimind.algorithms.optimize` (đã xác nhận qua `tests/test_backend_api.py`).
