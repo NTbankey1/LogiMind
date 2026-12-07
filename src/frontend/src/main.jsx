@@ -1,54 +1,717 @@
-import React, {useMemo, useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import {LayoutDashboard, Warehouse, ShoppingCart, GitBranch, Map, ChartNoAxesCombined, History, Settings, Search, Bell, ArrowUpRight, ArrowDownRight, Play, RefreshCw, Package, Truck, CheckCircle2, AlertTriangle, ChevronRight, CircleHelp, Menu} from 'lucide-react';
-import {ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell} from 'recharts';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  LayoutDashboard,
+  Warehouse,
+  ShoppingCart,
+  GitBranch,
+  ChartNoAxesCombined,
+  History,
+  Search,
+  Bell,
+  Play,
+  RefreshCw,
+  Package,
+  Truck,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronRight,
+  CircleHelp,
+  Menu,
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+} from 'recharts';
 import './style.css';
+import {
+  fetchDatasets,
+  fetchDatasetDetail,
+  fetchHealth,
+  runCompareAllocation,
+} from './services/api';
 
-const warehouses=[
- {id:'HCM',name:'Kho TP. Hồ Chí Minh',city:'TP. Hồ Chí Minh',capacity:160,inventory:{Laptop:45,Mouse:90,Keyboard:60},lat:10.82,lng:106.63},
- {id:'DN',name:'Kho Đà Nẵng',city:'Đà Nẵng',capacity:110,inventory:{Laptop:28,Mouse:55,Keyboard:35},lat:16.05,lng:108.21},
- {id:'HN',name:'Kho Hà Nội',city:'Hà Nội',capacity:140,inventory:{Laptop:40,Mouse:75,Keyboard:45},lat:21.03,lng:105.85}
-];
-const orders=[
- {id:'SO-1042',customer:'Nguyễn Minh Anh',city:'TP. Hồ Chí Minh',items:{Laptop:1,Mouse:2},priority:'Cao'},
- {id:'SO-1043',customer:'Trần Quốc Bảo',city:'Hà Nội',items:{Laptop:2,Keyboard:1},priority:'Thường'},
- {id:'SO-1044',customer:'Lê Hoàng Yến',city:'Đà Nẵng',items:{Mouse:4,Keyboard:1},priority:'Thường'},
- {id:'SO-1045',customer:'Phạm Gia Huy',city:'TP. Hồ Chí Minh',items:{Laptop:1,Keyboard:2},priority:'Cao'},
- {id:'SO-1046',customer:'Võ Thu Hà',city:'Hà Nội',items:{Mouse:3,Laptop:1},priority:'Thường'},
- {id:'SO-1047',customer:'Đỗ Thanh Tùng',city:'Đà Nẵng',items:{Laptop:1,Mouse:2,Keyboard:1},priority:'Thường'},
- {id:'SO-1048',customer:'Bùi Khánh Linh',city:'TP. Hồ Chí Minh',items:{Keyboard:3,Mouse:2},priority:'Thường'},
- {id:'SO-1049',customer:'Hoàng Đức',city:'Hà Nội',items:{Laptop:1,Keyboard:2},priority:'Cao'},
- {id:'SO-1050',customer:'Mai Phương',city:'Đà Nẵng',items:{Laptop:2,Mouse:1},priority:'Thường'},
- {id:'SO-1051',customer:'Dương Anh',city:'TP. Hồ Chí Minh',items:{Mouse:5,Keyboard:1},priority:'Thường'}
-];
-const distance={HCM:{HCM:8,DN:620,HN:1700},DN:{HCM:620,DN:7,HN:760},HN:{HCM:1700,DN:760,HN:8}};
-const cityToWH={'TP. Hồ Chí Minh':'HCM','Đà Nẵng':'DN','Hà Nội':'HN'};
-const fmt=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n))+' ₫';
-const cost=(wh,order)=>distance[wh.id][cityToWH[order.city]]*900+18000;
-function allocate(strategy){let stock=warehouses.map(w=>({...w,inventory:{...w.inventory},used:0}));let assigned=[],missed=[];
- let sorted=strategy==='smart'?[...orders].sort((a,b)=> (b.priority==='Cao')-(a.priority==='Cao')):orders;
- for(let o of sorted){let options=stock.filter(w=>w.used+Object.values(o.items).reduce((a,b)=>a+b,0)<=w.capacity&&Object.entries(o.items).every(([k,v])=>w.inventory[k]>=v));
- if(!options.length){missed.push(o);continue;}
- options.sort((a,b)=>strategy==='baseline'?distance[a.id][cityToWH[o.city]]-distance[b.id][cityToWH[o.city]]:(cost(a,o)+a.used*80)-(cost(b,o)+b.used*80));
- let w=options[0];Object.entries(o.items).forEach(([k,v])=>w.inventory[k]-=v);w.used+=Object.values(o.items).reduce((a,b)=>a+b,0);assigned.push({order:o,warehouse:w,cost:cost(w,o)});
- }return {assigned,missed,stock};}
-function App(){const [page,setPage]=useState('Dashboard');const [run,setRun]=useState(false);const [query,setQuery]=useState('');const [mobile,setMobile]=useState(false);const results=useMemo(()=>run?{base:allocate('baseline'),smart:allocate('smart')}:null,[run]);
- const nav=[['Dashboard',LayoutDashboard],['Quản lý kho',Warehouse],['Đơn hàng',ShoppingCart],['Tối ưu phân bổ',GitBranch],['Mạng lưới kho',Map],['Báo cáo',ChartNoAxesCombined],['Lịch sử',History]];
- const stats=[{label:'Tổng đơn hàng',value:orders.length,sub:'Đơn hàng trong kỳ',icon:ShoppingCart},{label:'Số kho vận hành',value:warehouses.length,sub:'Kho đang hoạt động',icon:Warehouse},{label:'Tổng SKU',value:3,sub:'Danh mục sản phẩm mẫu',icon:Package},{label:'Đơn chờ phân bổ',value:run?results.smart.missed.length:orders.length,sub:run?'Sau lần mô phỏng':'Chưa chạy mô phỏng',icon:Truck}];
- const filtered=orders.filter(o=>o.id.toLowerCase().includes(query.toLowerCase())||o.customer.toLowerCase().includes(query.toLowerCase()));
- return <div className="app"><aside className={`sidebar ${mobile?'open':''}`}><div className="brand"><div className="brand-icon"><GitBranch size={23}/></div><div><strong>SmartAlloc</strong><small>LOGISTICS OPTIMIZER</small></div></div><div className="nav-label">WORKSPACE</div>{nav.map(([name,Icon])=><button key={name} className={`navitem ${page===name?'active':''}`} onClick={()=>{setPage(name);setMobile(false)}}><Icon size={18}/><span>{name}</span>{name==='Tối ưu phân bổ'&&<span className="navdot"/>}</button>)}<div className="side-bottom"><button className="navitem"><Settings size={18}/>Cài đặt</button><div className="profile"><div className="avatar">SA</div><div><b>Nhóm Smart Logistics</b><small>Project workspace</small></div></div></div></aside>
- <main className="main"><header className="topbar"><button className="mobilebtn" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="crumb">Workspace <ChevronRight size={14}/> <b>{page}</b></div><div className="top-actions"><div className="status"><span/>Dữ liệu mô phỏng</div><button className="iconbtn"><Bell size={18}/></button><div className="avatar topavatar">SA</div></div></header>
- <div className="content"><div className="pagehead"><div><div className="eyebrow">SMART LOGISTICS · TỐI ƯU TOÀN CỤC</div><h1>{page==='Dashboard'?'Tổng quan vận hành':page}</h1><p>{page==='Tối ưu phân bổ'?'Phân bổ đơn hàng giữa các kho dựa trên chi phí, tồn kho và năng lực xử lý.':'Theo dõi dữ liệu và hiệu quả phân bổ đơn hàng trên mạng lưới kho.'}</p></div><button className="primary" onClick={()=>{setPage('Tối ưu phân bổ');setRun(false)}}><GitBranch size={17}/> Phân bổ đơn hàng</button></div>
- {page==='Tối ưu phân bổ'?<><div className="opt-banner"><div className="banner-icon"><GitBranch size={22}/></div><div><b>Mô phỏng phân bổ đơn hàng</b><p>So sánh quy tắc baseline với heuristic SmartAlloc trên cùng bộ dữ liệu thử nghiệm.</p></div><button className="primary runbtn" onClick={()=>setRun(true)}><Play size={17} fill="currentColor"/> Chạy tối ưu</button></div><div className="grid2 compare"><div className="panel"><div className="panelhead"><div><h3>Baseline</h3><small>Kho gần nhất còn đủ hàng · FIFO</small></div><span className="tag gray">Benchmark</span></div>{run?<Metrics r={results.base}/>:<div className="empty"><CircleHelp/><span>Chạy mô phỏng để xem kết quả baseline</span></div>}</div><div className="panel smartpanel"><div className="panelhead"><div><h3>SmartAlloc</h3><small>Heuristic chi phí · năng lực · tồn kho</small></div><span className="tag blue">Đề xuất</span></div>{run?<Metrics r={results.smart}/>:<div className="empty"><GitBranch/><span>Chạy mô phỏng để xem phương án đề xuất</span></div>}</div></div>{run&&<><div className="panel"><div className="panelhead"><div><h3>So sánh kết quả</h3><small>Các chỉ số được tính từ dữ liệu mô phỏng hiện tại</small></div><button className="outline" onClick={()=>setRun(false)}><RefreshCw size={15}/> Reset</button></div><Compare base={results.base} smart={results.smart}/></div><div className="panel"><div className="panelhead"><div><h3>Chi tiết phân bổ SmartAlloc</h3><small>Kho được gán cho từng đơn hàng</small></div></div><Assignments data={results.smart.assigned}/></div></>}</>:page==='Quản lý kho'?<Warehouses/>:page==='Đơn hàng'?<Orders filtered={filtered} query={query} setQuery={setQuery}/>:page==='Mạng lưới kho'?<Network/>:page==='Báo cáo'?<Reports run={run} results={results}/>:page==='Lịch sử'?<HistoryPage run={run}/>:<><div className="stats">{stats.map((s,i)=><div className="stat" key={i}><div className="stat-top"><span>{s.label}</span><div className="stat-icon"><s.icon size={18}/></div></div><strong>{s.value}</strong><small>{s.sub}</small></div>)}</div><div className="grid2"><div className="panel"><div className="panelhead"><div><h3>Đơn hàng theo khu vực</h3><small>Phân bố đơn hàng trong kỳ</small></div><span className="tag gray">Demo</span></div><Regional/></div><div className="panel"><div className="panelhead"><div><h3>Trạng thái đơn hàng</h3><small>Tổng quan tập đơn mô phỏng</small></div></div><div className="donutwrap"><ResponsiveContainer width="100%" height={220}><PieChart><Pie data={[{name:'Chờ phân bổ',value:run?results.smart.missed.length:orders.length},{name:'Đã phân bổ',value:run?results.smart.assigned.length:0}]} dataKey="value" innerRadius={60} outerRadius={82} paddingAngle={4}><Cell fill="#dbeafe"/><Cell fill="#2563eb"/></Pie><Tooltip/></PieChart></ResponsiveContainer><div className="donutlegend"><span><i className="dot bluebg"/>Đã phân bổ {run?results.smart.assigned.length:0}</span><span><i className="dot pale"/>Chờ phân bổ {run?results.smart.missed.length:orders.length}</span></div></div></div></div><div className="panel"><div className="panelhead"><div><h3>Hiệu suất mạng lưới kho</h3><small>Thông tin năng lực kho · dữ liệu minh họa</small></div><button className="outline" onClick={()=>setPage('Quản lý kho')}>Xem danh sách kho <ChevronRight size={15}/></button></div><WarehouseBars/></div><div className="panel"><div className="panelhead"><div><h3>Đơn hàng gần đây</h3><small>Đơn hàng trong dữ liệu mẫu</small></div><button className="outline" onClick={()=>setPage('Đơn hàng')}>Tất cả đơn <ChevronRight size={15}/></button></div><Orders filtered={orders.slice(0,5)} query={query} setQuery={setQuery} compact/></div></>}
- <footer>SmartAlloc <span>·</span> Prototype học thuật — dữ liệu mô phỏng, không phải dữ liệu vận hành thực tế.</footer></div></main></div>}
-function Metrics({r}){let total=r.assigned.reduce((s,a)=>s+a.cost,0),percent=orders.length?Math.round(r.assigned.length/orders.length*100):0;return <div className="metricgrid"><div><small>Đơn được phân bổ</small><b>{r.assigned.length}/{orders.length}</b><div className="progress"><i style={{width:percent+'%'}}/></div></div><div><small>Tổng chi phí ước tính</small><b>{fmt(total)}</b></div><div><small>Đơn chưa đáp ứng</small><b className={r.missed.length?'warning':''}>{r.missed.length}</b></div><div><small>Kho sử dụng</small><b>{r.stock.filter(w=>w.used>0).length}/{warehouses.length}</b></div></div>}
-function Compare({base,smart}){let a=base.assigned.reduce((s,x)=>s+x.cost,0),b=smart.assigned.reduce((s,x)=>s+x.cost,0),saved=a?((a-b)/a*100):0;return <div className="comparetable"><div className="compare-row compare-header"><span>Chỉ số</span><span>Baseline</span><span>SmartAlloc</span></div><div className="compare-row"><span>Tổng chi phí</span><b>{fmt(a)}</b><b>{fmt(b)} {b<=a&&<span className="saving">{saved>=0?`−${saved.toFixed(1)}%`:`+${Math.abs(saved).toFixed(1)}%`}</span>}</b></div><div className="compare-row"><span>Đơn được đáp ứng</span><b>{base.assigned.length}/{orders.length}</b><b>{smart.assigned.length}/{orders.length}</b></div><div className="compare-row"><span>Đơn chưa đáp ứng</span><b>{base.missed.length}</b><b>{smart.missed.length}</b></div><div className="compare-row"><span>Kho có sử dụng</span><b>{base.stock.filter(w=>w.used>0).length}</b><b>{smart.stock.filter(w=>w.used>0).length}</b></div></div>}
-function Assignments({data}){return <div className="tablewrap"><table><thead><tr><th>Đơn hàng</th><th>Khách hàng</th><th>Khu vực</th><th>Kho phân bổ</th><th>Chi phí</th><th>Trạng thái</th></tr></thead><tbody>{data.map(x=><tr key={x.order.id}><td><b>{x.order.id}</b></td><td>{x.order.customer}</td><td>{x.order.city}</td><td><span className="tag blue">{x.warehouse.name}</span></td><td>{fmt(x.cost)}</td><td><span className="tag green"><CheckCircle2 size={13}/>Đã phân bổ</span></td></tr>)}</tbody></table></div>}
-function Warehouses(){return <div className="panel"><div className="panelhead"><div><h3>Danh sách kho</h3><small>3 kho giả lập trong mạng lưới</small></div></div><div className="warehousecards">{warehouses.map(w=><div className="whcard" key={w.id}><div className="whicon"><Warehouse/></div><b>{w.name}</b><small>{w.city}</small><div className="capacity"><span>Năng lực xử lý</span><b>{w.capacity} đơn / kỳ</b></div><div className="stocklist">{Object.entries(w.inventory).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</div><span className="tag green">Đang hoạt động</span></div>)}</div></div>}
-function Orders({filtered,query,setQuery,compact}){return <><div className="tabletools">{!compact&&<div className="search"><Search size={16}/><input placeholder="Tìm mã đơn hoặc khách hàng..." value={query} onChange={e=>setQuery(e.target.value)}/></div>}</div><div className="tablewrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Khu vực</th><th>Sản phẩm</th><th>Ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>{filtered.map(o=><tr key={o.id}><td><b>{o.id}</b></td><td>{o.customer}</td><td>{o.city}</td><td>{Object.entries(o.items).map(([k,v])=>`${k} ×${v}`).join(', ')}</td><td>{o.priority==='Cao'?<span className="tag amber">Cao</span>:<span className="tag gray">Thường</span>}</td><td><span className="tag gray">Chờ phân bổ</span></td></tr>)}</tbody></table></div></>}
-function Regional(){let data=[{name:'TP.HCM',value:orders.filter(o=>o.city==='TP. Hồ Chí Minh').length},{name:'Đà Nẵng',value:orders.filter(o=>o.city==='Đà Nẵng').length},{name:'Hà Nội',value:orders.filter(o=>o.city==='Hà Nội').length}];return <ResponsiveContainer width="100%" height={245}><BarChart data={data} margin={{top:12,right:12,left:-16,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="name"/><YAxis allowDecimals={false}/><Tooltip/><Bar dataKey="value" fill="#2563eb" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>}
-function WarehouseBars(){let data=warehouses.map(w=>({name:w.id,capacity:w.capacity,used:w.used||0}));return <ResponsiveContainer width="100%" height={240}><BarChart data={data} margin={{top:12,right:20,left:0,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="name"/><YAxis/><Tooltip/><Bar dataKey="capacity" name="Năng lực" fill="#dbeafe" radius={[5,5,0,0]}/><Bar dataKey="used" name="Đã sử dụng" fill="#2563eb" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer>}
-function Network(){return <div className="panel"><div className="panelhead"><div><h3>Mạng lưới kho mô phỏng</h3><small>Biểu diễn vị trí tương đối, không phải bản đồ tỷ lệ</small></div></div><div className="network"><div className="networkline"/><div className="node nodehn"><Warehouse/><b>Hà Nội</b><small>HN · 140 đơn/kỳ</small></div><div className="node nodedn"><Warehouse/><b>Đà Nẵng</b><small>DN · 110 đơn/kỳ</small></div><div className="node nodehcm"><Warehouse/><b>TP.HCM</b><small>HCM · 160 đơn/kỳ</small></div></div><p className="note">Mạng lưới được minh họa trên giao diện để demo. Khoảng cách và chi phí dùng trong thuật toán là dữ liệu giả lập.</p></div>}
-function Reports({run,results}){return <div className="panel"><div className="panelhead"><div><h3>Báo cáo hiệu quả phân bổ</h3><small>{run?'So sánh kết quả lần chạy gần nhất':'Chưa có kết quả mô phỏng'}</small></div></div>{run?<Compare base={results.base} smart={results.smart}/>:<div className="empty">Hãy chạy mô phỏng ở trang Tối ưu phân bổ để tạo báo cáo.</div>}</div>}
-function HistoryPage({run}){return <div className="panel"><div className="panelhead"><div><h3>Lịch sử chạy mô phỏng</h3><small>Lưu lịch sử ở phiên prototype này</small></div></div>{run?<div className="historyrow"><span className="tag green"><CheckCircle2/>Đã chạy</span><b>SmartAlloc · bộ đơn mẫu</b><small>Phiên hiện tại · kết quả đang hiển thị</small></div>:<div className="empty"><History/><span>Chưa có lịch sử. Hãy chạy mô phỏng phân bổ.</span></div>}</div>}
-createRoot(document.getElementById('root')).render(<App/>);
+const fmt = (n) =>
+  n === null || n === undefined
+    ? '—'
+    : `${new Intl.NumberFormat('vi-VN').format(Math.round(n))} ₫`;
+
+function App() {
+  const [page, setPage] = useState('Dashboard');
+  const [mobile, setMobile] = useState(false);
+  const [query, setQuery] = useState('');
+
+  const [backendOk, setBackendOk] = useState(null);
+  const [datasets, setDatasets] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [dataset, setDataset] = useState(null);
+  const [loadingData, setLoadingData] = useState(true);
+  const [dataError, setDataError] = useState('');
+
+  const [running, setRunning] = useState(false);
+  const [runError, setRunError] = useState('');
+  const [compareResult, setCompareResult] = useState(null);
+  const [historyList, setHistoryList] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      setLoadingData(true);
+      setDataError('');
+      try {
+        await fetchHealth();
+        if (active) setBackendOk(true);
+        const list = await fetchDatasets();
+        if (!active) return;
+        const items = Array.isArray(list) ? list : [];
+        setDatasets(items);
+        const preferred =
+          items.find((d) => d.dataset_id === 'sample_small') || items[0];
+        if (preferred) {
+          setSelectedId(preferred.dataset_id);
+        }
+      } catch (err) {
+        if (!active) return;
+        setBackendOk(false);
+        setDataError(err.message || 'Không thể kết nối Backend API');
+      } finally {
+        if (active) setLoadingData(false);
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    setCompareResult(null);
+    setRunError('');
+    fetchDatasetDetail(selectedId)
+      .then((detail) => {
+        if (active) setDataset(detail);
+      })
+      .catch((err) => {
+        if (active) setDataError(err.message || 'Không tải được chi tiết dataset');
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedId]);
+
+  async function handleRunOptimization() {
+    if (!selectedId) return;
+    setRunning(true);
+    setRunError('');
+    try {
+      const res = await runCompareAllocation(selectedId, 30);
+      setCompareResult(res);
+      setHistoryList((prev) => [
+        {
+          id: `${selectedId}-${Date.now()}`,
+          datasetId: selectedId,
+          time: new Date().toLocaleTimeString('vi-VN'),
+          baselineStatus: res?.baseline?.status,
+          milpStatus: res?.milp?.status,
+          milpCost: res?.milp?.total_shipping_cost,
+        },
+        ...prev,
+      ]);
+    } catch (err) {
+      setRunError(err.message || 'Lỗi khi chạy tối ưu');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  const warehouses = dataset?.warehouses || [];
+  const orders = dataset?.orders || [];
+  const milpData = compareResult?.milp || null;
+  const baselineData = compareResult?.baseline || null;
+
+  const skuCount = useMemo(() => {
+    const skus = new Set();
+    warehouses.forEach((w) =>
+      Object.keys(w.inventory || {}).forEach((k) => skus.add(k))
+    );
+    return skus.size;
+  }, [warehouses]);
+
+  const filteredOrders = useMemo(
+    () =>
+      orders.filter((o) =>
+        String(o.order_id || '')
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      ),
+    [orders, query]
+  );
+
+  const nav = [
+    ['Dashboard', LayoutDashboard],
+    ['Quản lý kho', Warehouse],
+    ['Đơn hàng', ShoppingCart],
+    ['Tối ưu phân bổ', GitBranch],
+    ['Báo cáo', ChartNoAxesCombined],
+    ['Lịch sử', History],
+  ];
+
+  const assignedCount = milpData?.summary?.assigned_orders ?? 0;
+  const unassignedCount = milpData
+    ? (milpData.summary?.unassigned_orders ?? Math.max(0, orders.length - assignedCount))
+    : orders.length;
+
+  const stats = [
+    { label: 'Tổng đơn hàng', value: orders.length, sub: selectedId || 'Chưa chọn dataset', icon: ShoppingCart },
+    { label: 'Số kho vận hành', value: warehouses.length, sub: 'Kho trong dataset', icon: Warehouse },
+    { label: 'Tổng SKU', value: skuCount, sub: 'Danh mục sản phẩm', icon: Package },
+    {
+      label: 'Đơn chưa phân bổ (MILP)',
+      value: unassignedCount,
+      sub: milpData ? `Trạng thái: ${milpData.status}` : 'Chưa chạy tối ưu',
+      icon: Truck,
+    },
+  ];
+
+  return (
+    <div className="app">
+      <aside className={`sidebar ${mobile ? 'open' : ''}`}>
+        <div className="brand">
+          <div className="brand-icon">
+            <GitBranch size={23} />
+          </div>
+          <div>
+            <strong>LogiMind</strong>
+            <small>LOGISTICS OPTIMIZER</small>
+          </div>
+        </div>
+        <div className="nav-label">WORKSPACE</div>
+        {nav.map(([name, Icon]) => (
+          <button
+            key={name}
+            className={`navitem ${page === name ? 'active' : ''}`}
+            onClick={() => {
+              setPage(name);
+              setMobile(false);
+            }}
+          >
+            <Icon size={18} />
+            <span>{name}</span>
+            {name === 'Tối ưu phân bổ' && <span className="navdot" />}
+          </button>
+        ))}
+        <div className="side-bottom">
+          <div className="profile">
+            <div className="avatar">LM</div>
+            <div>
+              <b>LogiMind Team</b>
+              <small>Policy A · FastAPI</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <button className="mobilebtn" onClick={() => setMobile(!mobile)}>
+            <Menu />
+          </button>
+          <div className="crumb">
+            Workspace <ChevronRight size={14} /> <b>{page}</b>
+          </div>
+          <div className="top-actions">
+            {datasets.length > 0 && (
+              <select
+                value={selectedId}
+                onChange={(e) => setSelectedId(e.target.value)}
+                aria-label="Chọn dataset"
+              >
+                {datasets.map((d) => (
+                  <option key={d.dataset_id} value={d.dataset_id}>
+                    {d.dataset_id} ({d.num_orders} đơn / {d.num_warehouses} kho)
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="status">
+              <span />
+              {backendOk === true
+                ? 'Backend API Connected'
+                : backendOk === false
+                ? 'Backend Disconnected'
+                : 'Đang kiểm tra API...'}
+            </div>
+            <button className="iconbtn" aria-label="Thông báo">
+              <Bell size={18} />
+            </button>
+          </div>
+        </header>
+
+        <div className="content">
+          {dataError && (
+            <div className="panel" style={{ borderColor: '#ef4444', marginBottom: 16 }}>
+              <AlertTriangle size={18} color="#ef4444" />{' '}
+              <b>Lỗi kết nối Backend:</b> {dataError}
+            </div>
+          )}
+
+          <div className="pagehead">
+            <div>
+              <div className="eyebrow">LOGIMIND · POLICY A OPTIMIZATION</div>
+              <h1>{page === 'Dashboard' ? 'Tổng quan vận hành' : page}</h1>
+              <p>
+                Phân bổ đơn hàng giữa các kho bằng thuật toán Greedy Baseline và MILP qua FastAPI.
+              </p>
+            </div>
+            <button
+              className="primary"
+              onClick={() => setPage('Tối ưu phân bổ')}
+            >
+              <GitBranch size={17} /> Tối ưu phân bổ
+            </button>
+          </div>
+
+          {loadingData ? (
+            <div className="panel">Đang tải dữ liệu từ Backend API...</div>
+          ) : page === 'Tối ưu phân bổ' ? (
+            <>
+              <div className="opt-banner">
+                <div className="banner-icon">
+                  <GitBranch size={22} />
+                </div>
+                <div>
+                  <b>Chạy tối ưu phân bổ ({selectedId})</b>
+                  <p>
+                    Gọi trực tiếp Backend `/api/v1/allocations/compare` để so sánh Baseline và MILP.
+                  </p>
+                </div>
+                <button
+                  className="primary runbtn"
+                  disabled={running || !selectedId}
+                  onClick={handleRunOptimization}
+                >
+                  <Play size={17} fill="currentColor" />{' '}
+                  {running ? 'Đang chạy...' : 'Chạy tối ưu'}
+                </button>
+              </div>
+
+              {runError && (
+                <div className="panel" style={{ borderColor: '#ef4444', marginBottom: 16 }}>
+                  <AlertTriangle size={18} color="#ef4444" /> <b>Kết quả:</b> {runError}
+                </div>
+              )}
+
+              <div className="grid2 compare">
+                <div className="panel">
+                  <div className="panelhead">
+                    <div>
+                      <h3>Baseline (Greedy)</h3>
+                      <small>Thuật toán tham lam chuẩn đối chiếu</small>
+                    </div>
+                    <span className="tag gray">Benchmark</span>
+                  </div>
+                  {baselineData ? (
+                    <Metrics r={baselineData} totalOrders={orders.length} totalWarehouses={warehouses.length} />
+                  ) : (
+                    <div className="empty">
+                      <CircleHelp />
+                      <span>Nhấn "Chạy tối ưu" để xem kết quả Baseline</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="panel smartpanel">
+                  <div className="panelhead">
+                    <div>
+                      <h3>MILP (HiGHS)</h3>
+                      <small>Nghiệm tối ưu toán học Policy A</small>
+                    </div>
+                    <span className="tag blue">Optimal / MILP</span>
+                  </div>
+                  {milpData ? (
+                    <Metrics r={milpData} totalOrders={orders.length} totalWarehouses={warehouses.length} />
+                  ) : (
+                    <div className="empty">
+                      <GitBranch />
+                      <span>Nhấn "Chạy tối ưu" để xem kết quả MILP</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {compareResult && (
+                <>
+                  <div className="panel">
+                    <div className="panelhead">
+                      <div>
+                        <h3>So sánh kết quả</h3>
+                        <small>Dữ liệu trả về từ Backend & SQLite</small>
+                      </div>
+                      <button
+                        className="outline"
+                        onClick={() => setCompareResult(null)}
+                      >
+                        <RefreshCw size={15} /> Reset
+                      </button>
+                    </div>
+                    <Compare base={baselineData} milp={milpData} totalOrders={orders.length} />
+                  </div>
+                  <div className="panel">
+                    <div className="panelhead">
+                      <div>
+                        <h3>Chi tiết phân bổ MILP</h3>
+                        <small>Kho được gán cho từng đơn hàng</small>
+                      </div>
+                    </div>
+                    <Assignments data={milpData?.allocations || []} />
+                  </div>
+                </>
+              )}
+            </>
+          ) : page === 'Quản lý kho' ? (
+            <Warehouses warehouses={warehouses} />
+          ) : page === 'Đơn hàng' ? (
+            <Orders filtered={filteredOrders} query={query} setQuery={setQuery} />
+          ) : page === 'Báo cáo' ? (
+            <Reports compareResult={compareResult} totalOrders={orders.length} />
+          ) : page === 'Lịch sử' ? (
+            <HistoryPage historyList={historyList} />
+          ) : (
+            <>
+              <div className="stats">
+                {stats.map((s, i) => (
+                  <div className="stat" key={i}>
+                    <div className="stat-top">
+                      <span>{s.label}</span>
+                      <div className="stat-icon">
+                        <s.icon size={18} />
+                      </div>
+                    </div>
+                    <strong>{s.value}</strong>
+                    <small>{s.sub}</small>
+                  </div>
+                ))}
+              </div>
+              <div className="grid2">
+                <div className="panel">
+                  <div className="panelhead">
+                    <div>
+                      <h3>Trạng thái đơn hàng</h3>
+                      <small>Theo kết quả MILP gần nhất</small>
+                    </div>
+                  </div>
+                  <div className="donutwrap">
+                    <ResponsiveContainer width="100%" height={220}>
+                      <PieChart>
+                        <Pie
+                          data={[
+                            { name: 'Chưa phân bổ', value: unassignedCount },
+                            { name: 'Đã phân bổ', value: assignedCount },
+                          ]}
+                          dataKey="value"
+                          innerRadius={60}
+                          outerRadius={82}
+                          paddingAngle={4}
+                        >
+                          <Cell fill="#dbeafe" />
+                          <Cell fill="#2563eb" />
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="panel">
+                  <div className="panelhead">
+                    <div>
+                      <h3>Năng lực xử lý kho</h3>
+                      <small>Capacity (đơn) từ dataset {selectedId}</small>
+                    </div>
+                  </div>
+                  <WarehouseBars warehouses={warehouses} />
+                </div>
+              </div>
+            </>
+          )}
+
+          <footer>
+            LogiMind <span>·</span> Smart Logistics MWOAP — Connected to FastAPI Backend
+          </footer>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Metrics({ r, totalOrders, totalWarehouses }) {
+  const assigned = r?.summary?.assigned_orders ?? 0;
+  const percent = totalOrders ? Math.round((assigned / totalOrders) * 100) : 0;
+  const usedWh = new Set((r?.allocations || []).map((a) => a.warehouse_id)).size;
+  return (
+    <div className="metricgrid">
+      <div>
+        <small>Trạng thái</small>
+        <b>{r?.status || '—'}</b>
+      </div>
+      <div>
+        <small>Đơn được phân bổ</small>
+        <b>
+          {assigned}/{totalOrders}
+        </b>
+        <div className="progress">
+          <i style={{ width: `${percent}%` }} />
+        </div>
+      </div>
+      <div>
+        <small>Tổng chi phí vận chuyển</small>
+        <b>{fmt(r?.total_shipping_cost)}</b>
+      </div>
+      <div>
+        <small>Kho sử dụng</small>
+        <b>
+          {usedWh}/{totalWarehouses}
+        </b>
+      </div>
+    </div>
+  );
+}
+
+function Compare({ base, milp, totalOrders }) {
+  const a = base?.total_shipping_cost;
+  const b = milp?.total_shipping_cost;
+  const saved = a && b ? ((a - b) / a) * 100 : null;
+  return (
+    <div className="comparetable">
+      <div className="compare-row compare-header">
+        <span>Chỉ số</span>
+        <span>Baseline</span>
+        <span>MILP</span>
+      </div>
+      <div className="compare-row">
+        <span>Trạng thái</span>
+        <b>{base?.status || '—'}</b>
+        <b>{milp?.status || '—'}</b>
+      </div>
+      <div className="compare-row">
+        <span>Tổng chi phí</span>
+        <b>{fmt(a)}</b>
+        <b>
+          {fmt(b)}{' '}
+          {saved !== null && (
+            <span className="saving">
+              {saved >= 0 ? `−${saved.toFixed(1)}%` : `+${Math.abs(saved).toFixed(1)}%`}
+            </span>
+          )}
+        </b>
+      </div>
+      <div className="compare-row">
+        <span>Đơn được đáp ứng</span>
+        <b>
+          {base?.summary?.assigned_orders ?? 0}/{totalOrders}
+        </b>
+        <b>
+          {milp?.summary?.assigned_orders ?? 0}/{totalOrders}
+        </b>
+      </div>
+    </div>
+  );
+}
+
+function Assignments({ data }) {
+  if (!data.length) {
+    return <div className="empty">Không có phân bổ nào được tạo.</div>;
+  }
+  return (
+    <div className="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Đơn hàng</th>
+            <th>Kho phân bổ</th>
+            <th>Chi phí</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((x) => (
+            <tr key={x.order_id}>
+              <td>
+                <b>{x.order_id}</b>
+              </td>
+              <td>
+                <span className="tag blue">{x.warehouse_id}</span>
+              </td>
+              <td>{fmt(x.shipping_cost)}</td>
+              <td>
+                <span className="tag green">
+                  <CheckCircle2 size={13} /> Đã phân bổ
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Warehouses({ warehouses }) {
+  return (
+    <div className="panel">
+      <div className="panelhead">
+        <div>
+          <h3>Danh sách kho</h3>
+          <small>{warehouses.length} kho trong dataset hiện tại</small>
+        </div>
+      </div>
+      <div className="warehousecards">
+        {warehouses.map((w) => (
+          <div className="whcard" key={w.warehouse_id}>
+            <div className="whicon">
+              <Warehouse />
+            </div>
+            <b>{w.warehouse_id}</b>
+            <div className="capacity">
+              <span>Năng lực xử lý</span>
+              <b>{w.capacity_orders} đơn / kỳ</b>
+            </div>
+            <div className="stocklist">
+              {Object.entries(w.inventory || {}).map(([k, v]) => (
+                <div key={k}>
+                  <span>{k}</span>
+                  <b>{v}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Orders({ filtered, query, setQuery }) {
+  return (
+    <>
+      <div className="tabletools">
+        <div className="search">
+          <Search size={16} />
+          <input
+            placeholder="Tìm mã đơn hàng..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Sản phẩm (SKU)</th>
+              <th>Số kho khả dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((o) => (
+              <tr key={o.order_id}>
+                <td>
+                  <b>{o.order_id}</b>
+                </td>
+                <td>
+                  {Object.entries(o.items || {})
+                    .map(([k, v]) => `${k} ×${v}`)
+                    .join(', ')}
+                </td>
+                <td>{Object.keys(o.shipping_costs || {}).length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function WarehouseBars({ warehouses }) {
+  const data = warehouses.map((w) => ({
+    name: w.warehouse_id,
+    capacity: w.capacity_orders,
+  }));
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={data} margin={{ top: 12, right: 20, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+        <XAxis dataKey="name" />
+        <YAxis />
+        <Tooltip />
+        <Bar dataKey="capacity" name="Năng lực" fill="#2563eb" radius={[5, 5, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+function Reports({ compareResult, totalOrders }) {
+  return (
+    <div className="panel">
+      <div className="panelhead">
+        <div>
+          <h3>Báo cáo hiệu quả phân bổ</h3>
+          <small>{compareResult ? 'Kết quả so sánh gần nhất' : 'Chưa có kết quả'}</small>
+        </div>
+      </div>
+      {compareResult ? (
+        <Compare
+          base={compareResult.baseline}
+          milp={compareResult.milp}
+          totalOrders={totalOrders}
+        />
+      ) : (
+        <div className="empty">Hãy chạy tối ưu ở trang Tối ưu phân bổ để tạo báo cáo.</div>
+      )}
+    </div>
+  );
+}
+
+function HistoryPage({ historyList }) {
+  return (
+    <div className="panel">
+      <div className="panelhead">
+        <div>
+          <h3>Lịch sử chạy tối ưu</h3>
+          <small>Các phiên chạy trong trình duyệt hiện tại</small>
+        </div>
+      </div>
+      {historyList.length ? (
+        historyList.map((h) => (
+          <div className="historyrow" key={h.id}>
+            <span className="tag green">
+              <CheckCircle2 /> {h.milpStatus}
+            </span>
+            <b>{h.datasetId}</b>
+            <small>
+              {h.time} · MILP: {fmt(h.milpCost)}
+            </small>
+          </div>
+        ))
+      ) : (
+        <div className="empty">
+          <History />
+          <span>Chưa có lịch sử. Hãy chạy tối ưu phân bổ.</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);
