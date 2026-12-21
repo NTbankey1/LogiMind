@@ -4,6 +4,8 @@
 > **Status:** Canonical
 > **Machine-readable schema:** [`data/schema/dataset.schema.json`](../data/schema/dataset.schema.json)
 > **Policy decision:** [ADR-004: Adoption of Policy A](decisions/0004-allocation-policy-a.md)
+> **Dataset origins and licenses:** [`docs/data-sources.md`](data-sources.md)
+> **Data usage rules:** [`docs/data-usage-policy.md`](data-usage-policy.md)
 
 This document is the single authoritative description of the LogiMind benchmark
 dataset contract. Any other dataset description in the repository is either a
@@ -211,10 +213,18 @@ optimization work owned by TV3 on medium and large instances.
 
 - `schema_version` is a literal string. Any change to required fields, types, or
   semantics requires a new version value and a new schema file revision.
-- Within version `"1.0"`, `metadata` accepts only `generator` (string) and `seed`
-  (integer); unknown fields are rejected at every object level, including
-  `metadata`. Dataset files must be updated, revalidated, and rechecked for
-  feasibility when the version changes. Never silently reinterpret an old file.
+- Within version `"1.0"`, `metadata` accepts optional `generator` (string),
+  `seed` (integer), and backward-compatible optional provenance fields added for
+  real-world transformations: `source`, `source_url`, `source_license`,
+  `downloaded_at`, `data_period`, `is_synthetic`, `is_derived`,
+  `transformation_version`, `inventory_snapshot_at` (string or null), `currency`,
+  `unit_system`, `scenario_type`, `assumptions` (array of strings), `limitations`
+  (array of strings), `field_provenance` (object with optional `observed`,
+  `derived`, `simulated`, `assumed` arrays of strings), and `subset_rule`.
+  Unknown fields are rejected at every object level, including `metadata`.
+  Existing datasets with only `generator`/`seed` remain valid. Dataset files must
+  be updated, revalidated, and rechecked for feasibility when the version changes.
+  Never silently reinterpret an old file.
 
 ---
 
@@ -230,7 +240,12 @@ optimization work owned by TV3 on medium and large instances.
 
 2. For hand-built or edge cases, copy the structure in §2 and keep inventory
    complete for every warehouse.
-3. Record provenance in `metadata` (`generator`, `seed`, or `note`).
+3. Record provenance in `metadata` (`generator`, `seed`, and where applicable the
+   provenance fields documented in §8). Real-world derived fixtures belong under
+   `data/real_world/`, not `data/samples/`, so the ten curated samples remain a
+   fixed regression catalogue. Every source (URL, license, hash, observed vs
+   derived/simulated/assumed classification) must also be registered in
+   [`docs/data-sources.md`](data-sources.md).
 4. Validate: `python scripts/validate_dataset.py <file>`.
 5. Check feasibility: `python scripts/check_feasibility.py <file> --json`.
 6. If infeasible, document the proving reason in `description` and confirm the

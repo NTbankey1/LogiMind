@@ -1,0 +1,386 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "real_olist_infeasible",
+  "name": "Olist controlled infeasible scenario (capacity n-1)",
+  "description": "First 12 observed Olist single-seller orders with two seller-node warehouses whose total capacity is one less than the order count. Infeasible under Policy A by capacity proof.",
+  "policy": "A",
+  "metadata": {
+    "generator": "logimind.data.real_world.olist_pipeline",
+    "source": "Brazilian E-Commerce Public Dataset by Olist",
+    "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+    "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+    "downloaded_at": "2026-12-22",
+    "data_period": "2017-02-23/2017-05-19",
+    "is_synthetic": true,
+    "is_derived": true,
+    "transformation_version": "1.0.0",
+    "inventory_snapshot_at": null,
+    "currency": "BRL",
+    "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+    "scenario_type": "controlled_infeasible",
+    "assumptions": [
+      "Two virtual seller-node warehouses have total capacity = order_count - 1, proving Policy A infeasibility regardless of inventory or cost.",
+      "Inventory is total observed demand copied to each node; shipping costs use the derived state-pair/weight proxy formula."
+    ],
+    "limitations": [
+      "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+      "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+      "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+      "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+      "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+      "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+      "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+      "Infeasibility is deliberately constructed for status testing, not observed."
+    ],
+    "field_provenance": {
+      "observed": [
+        "orders[].order_id",
+        "orders[].items",
+        "skus[]"
+      ],
+      "derived": [
+        "warehouses[]",
+        "warehouses[].inventory",
+        "warehouses[].capacity_orders",
+        "orders[].shipping_costs"
+      ],
+      "simulated": [],
+      "assumed": [
+        "seller_id as fulfillment-node proxy"
+      ]
+    },
+    "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id."
+  },
+  "skus": [
+    {
+      "sku_id": "OL-SKU-096e14458100c2b6d10f72d69f80cf34",
+      "name": "Olist toys [096e14458100c2b6d10f72d69f80cf34]"
+    },
+    {
+      "sku_id": "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f",
+      "name": "Olist toys [0dcbc0d012d42719216ea7dff6b90a6f]"
+    },
+    {
+      "sku_id": "OL-SKU-0f3288619c16188d156acc3ba91f36ab",
+      "name": "Olist sports_leisure [0f3288619c16188d156acc3ba91f36ab]"
+    },
+    {
+      "sku_id": "OL-SKU-130482add9fd75ccb6c57ba007694a2d",
+      "name": "Olist computers_accessories [130482add9fd75ccb6c57ba007694a2d]"
+    },
+    {
+      "sku_id": "OL-SKU-1357d7d30c1609c50ad43a42a204286c",
+      "name": "Olist furniture_decor [1357d7d30c1609c50ad43a42a204286c]"
+    },
+    {
+      "sku_id": "OL-SKU-154e7e31ebfa092203795c972e5804a6",
+      "name": "Olist health_beauty [154e7e31ebfa092203795c972e5804a6]"
+    },
+    {
+      "sku_id": "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6",
+      "name": "Olist auto [159ec57903b1ef5807cc73ebf66d12c6]"
+    },
+    {
+      "sku_id": "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d",
+      "name": "Olist computers_accessories [1612209b0b37fbe80e1e8e1b7d19ca1d]"
+    },
+    {
+      "sku_id": "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d",
+      "name": "Olist toys [21a95b5525c6d658ff4e5e1b50f7c02d]"
+    },
+    {
+      "sku_id": "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6",
+      "name": "Olist perfumery [22c5ddc22ea8cae84fc9917def682dc6]"
+    },
+    {
+      "sku_id": "OL-SKU-2b4609f8948be18874494203496bc318",
+      "name": "Olist health_beauty [2b4609f8948be18874494203496bc318]"
+    },
+    {
+      "sku_id": "OL-SKU-2d4086091519b04cd687a38e33dc276c",
+      "name": "Olist computers_accessories [2d4086091519b04cd687a38e33dc276c]"
+    },
+    {
+      "sku_id": "OL-SKU-33d26f298db59a201858e0248d9cee6c",
+      "name": "Olist toys [33d26f298db59a201858e0248d9cee6c]"
+    },
+    {
+      "sku_id": "OL-SKU-3a05a947f28cf46d789adedc107d7595",
+      "name": "Olist sports_leisure [3a05a947f28cf46d789adedc107d7595]"
+    },
+    {
+      "sku_id": "OL-SKU-3d36ef6c6d553500f4240920658689e3",
+      "name": "Olist toys [3d36ef6c6d553500f4240920658689e3]"
+    },
+    {
+      "sku_id": "OL-SKU-4af813a3e5bc89370ef80fe126542076",
+      "name": "Olist toys [4af813a3e5bc89370ef80fe126542076]"
+    },
+    {
+      "sku_id": "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d",
+      "name": "Olist computers_accessories [4b456247c6fd6370f0c01903b0c6d67d]"
+    },
+    {
+      "sku_id": "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03",
+      "name": "Olist garden_tools [52c80cedd4e90108bf4fa6a206ef6b03]"
+    },
+    {
+      "sku_id": "OL-SKU-7642ddbf174d9a97119510f56be6c201",
+      "name": "Olist toys [7642ddbf174d9a97119510f56be6c201]"
+    },
+    {
+      "sku_id": "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf",
+      "name": "Olist health_beauty [7c1bd920dbdf22470b68bde975dd3ccf]"
+    },
+    {
+      "sku_id": "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab",
+      "name": "Olist toys [8c0c3a8ad1d1896e7d9d66921a4b66ab]"
+    },
+    {
+      "sku_id": "OL-SKU-8c591ab0ca519558779df02023177f44",
+      "name": "Olist garden_tools [8c591ab0ca519558779df02023177f44]"
+    },
+    {
+      "sku_id": "OL-SKU-982565327a800a467fffeac070672ea6",
+      "name": "Olist electronics [982565327a800a467fffeac070672ea6]"
+    },
+    {
+      "sku_id": "OL-SKU-bbaef2eadf31fe3ea6702077398be06c",
+      "name": "Olist perfumery [bbaef2eadf31fe3ea6702077398be06c]"
+    },
+    {
+      "sku_id": "OL-SKU-bd7cd34fc6d02e730221b11edc354aae",
+      "name": "Olist toys [bd7cd34fc6d02e730221b11edc354aae]"
+    },
+    {
+      "sku_id": "OL-SKU-bf35317e81a1e1477a2256328bce9e9f",
+      "name": "Olist perfumery [bf35317e81a1e1477a2256328bce9e9f]"
+    },
+    {
+      "sku_id": "OL-SKU-c4baedd846ed09b85f78a781b522f126",
+      "name": "Olist garden_tools [c4baedd846ed09b85f78a781b522f126]"
+    },
+    {
+      "sku_id": "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9",
+      "name": "Olist computers_accessories [c629f814c92825a1e5ec157ce8a25bd9]"
+    },
+    {
+      "sku_id": "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4",
+      "name": "Olist computers_accessories [d1c427060a0f73f6b889a5c7c61f2ac4]"
+    },
+    {
+      "sku_id": "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925",
+      "name": "Olist toys [dc404a1496a08f9f5540c8b5d4b92925]"
+    },
+    {
+      "sku_id": "OL-SKU-de845f191115e91fadc9624c144488c7",
+      "name": "Olist computers_accessories [de845f191115e91fadc9624c144488c7]"
+    },
+    {
+      "sku_id": "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76",
+      "name": "Olist computers_accessories [f7e0fa615b386bc9a8b9eb52bc1fff76]"
+    }
+  ],
+  "warehouses": [
+    {
+      "warehouse_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "name": "Olist seller 46dc3b2c (rio de janeiro/RJ) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 5,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 0,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 0,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 0,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 0,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 0,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 0,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 0,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 0
+      }
+    },
+    {
+      "warehouse_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "name": "Olist seller 87142160 (porto alegre/RS) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 6,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 0,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 0,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 0,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 0,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 0,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 0,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 0,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 0
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "OL-0476f6eca64ad7ce1bef51f7308871bd",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.9,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 11.86
+      }
+    },
+    {
+      "order_id": "OL-063a0b076f63cb908176d8c1cc6ec049",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87
+      }
+    },
+    {
+      "order_id": "OL-0679f01b97036fd74d1ee72a23c45426",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87
+      }
+    },
+    {
+      "order_id": "OL-0a1a904fb2f51218c9c7ce314190de36",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.78,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63
+      }
+    },
+    {
+      "order_id": "OL-0a7cf771945fa809fa47399a1ba0eeaa",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 10.13,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 20.06
+      }
+    },
+    {
+      "order_id": "OL-0ba9cadd4c71572ad9f78e7d3967b323",
+      "items": {
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59
+      }
+    },
+    {
+      "order_id": "OL-0d6bfb2c384abf1053a600d79eb2dcfd",
+      "items": {
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15
+      }
+    },
+    {
+      "order_id": "OL-0ef67bb260101172d979ae466918b301",
+      "items": {
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.6,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 23.03
+      }
+    },
+    {
+      "order_id": "OL-103355b1bc5b63508c20e2b7eeb58961",
+      "items": {
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 26.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 47.2
+      }
+    },
+    {
+      "order_id": "OL-104cba315a10ebccef0e851792083040",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47
+      }
+    },
+    {
+      "order_id": "OL-141ce9b3c6022301d7fbb3d545e2d2fe",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15
+      }
+    },
+    {
+      "order_id": "OL-15a167665d926699daaa439f546054a3",
+      "items": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 20.87,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 37.62
+      }
+    }
+  ]
+}

@@ -50,6 +50,106 @@
         },
         "seed": {
           "type": "integer"
+        },
+        "source": {
+          "type": "string",
+          "description": "Original data source or generator name."
+        },
+        "source_url": {
+          "type": "string",
+          "description": "Official source URL."
+        },
+        "source_license": {
+          "type": "string",
+          "description": "License or terms governing the source."
+        },
+        "downloaded_at": {
+          "type": "string",
+          "description": "Acquisition date (YYYY-MM-DD)."
+        },
+        "data_period": {
+          "type": "string",
+          "description": "Observed source or selected data period."
+        },
+        "is_synthetic": {
+          "type": "boolean",
+          "description": "Whether the dataset contains simulated primary data."
+        },
+        "is_derived": {
+          "type": "boolean",
+          "description": "Whether any values are computed/derived from observations."
+        },
+        "transformation_version": {
+          "type": "string",
+          "description": "Version of the transformation pipeline."
+        },
+        "inventory_snapshot_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Inventory snapshot timestamp, or null when not observed."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code for monetary values."
+        },
+        "unit_system": {
+          "type": "string",
+          "description": "Units used for quantities and capacity."
+        },
+        "scenario_type": {
+          "type": "string",
+          "description": "Scenario classification (observed, derived, simulated, infeasible)."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Explicit modeling or data assumptions."
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Known data limitations."
+        },
+        "field_provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "observed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "simulated": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assumed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Canonical fields grouped by provenance class."
+        },
+        "subset_rule": {
+          "type": "string",
+          "description": "Deterministic rule used to select the subset."
         }
       },
       "additionalProperties": false

@@ -1,0 +1,240 @@
+{
+  "methodology": {
+    "transformation_version": "1.0.0",
+    "repeats": 3,
+    "time_limit_seconds": 30.0,
+    "policy": "A",
+    "solver": "SciPy milp / HiGHS",
+    "cost_currency": "BRL: observed aggregated single-seller freight in Scenario A; observed actual route and derived alternatives in Scenario B; simulated in Scenario C; derived in Scenario D"
+  },
+  "scenarios": [
+    {
+      "dataset_id": "real_olist_observed",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "baseline": {
+        "algorithm": "BASELINE",
+        "status": "FEASIBLE",
+        "termination_reason": "HEURISTIC_COMPLETE",
+        "complete_feasible": true,
+        "cost": 2936.19,
+        "assigned_orders": 120,
+        "total_orders": 120,
+        "unassigned_orders": 0,
+        "runtime_median_seconds": 0.000553,
+        "runtime_min_seconds": 0.000548,
+        "runtime_max_seconds": 0.000597,
+        "mip_gap": null,
+        "capacity_utilization_mean_pct": 100.0,
+        "capacity_utilization_max_pct": 100.0,
+        "inventory_utilization_pct": 100.0,
+        "allocated_units": 126,
+        "independent_verification": "PASSED (120 orders, cost 2936.19)",
+        "repeats": 3
+      },
+      "milp": {
+        "algorithm": "MILP",
+        "status": "OPTIMAL",
+        "termination_reason": "OPTIMALITY_PROVEN",
+        "complete_feasible": true,
+        "cost": 2936.19,
+        "assigned_orders": 120,
+        "total_orders": 120,
+        "unassigned_orders": 0,
+        "runtime_median_seconds": 0.058026,
+        "runtime_min_seconds": 0.054366,
+        "runtime_max_seconds": 0.063854,
+        "mip_gap": 0.0,
+        "capacity_utilization_mean_pct": 100.0,
+        "capacity_utilization_max_pct": 100.0,
+        "inventory_utilization_pct": 100.0,
+        "allocated_units": 126,
+        "independent_verification": "PASSED (120 orders, cost 2936.19)",
+        "repeats": 3
+      },
+      "comparison": {
+        "dataset_id": "real_olist_observed",
+        "comparable": true,
+        "baseline_cost": 2936.19,
+        "milp_cost": 2936.19,
+        "cost_savings_absolute": 0.0,
+        "cost_savings_pct": 0.0,
+        "note": "Computed because both algorithms produced complete feasible allocations"
+      }
+    },
+    {
+      "dataset_id": "real_olist_derived",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "baseline": {
+        "algorithm": "BASELINE",
+        "status": "NO_SOLUTION_FOUND",
+        "termination_reason": "BASELINE_FAILED",
+        "complete_feasible": false,
+        "cost": null,
+        "assigned_orders": 0,
+        "total_orders": 120,
+        "unassigned_orders": 120,
+        "runtime_median_seconds": 0.000818,
+        "runtime_min_seconds": 0.000813,
+        "runtime_max_seconds": 0.000844,
+        "mip_gap": null,
+        "capacity_utilization_mean_pct": null,
+        "capacity_utilization_max_pct": null,
+        "inventory_utilization_pct": null,
+        "allocated_units": null,
+        "independent_verification": "not_applicable",
+        "repeats": 3
+      },
+      "milp": {
+        "algorithm": "MILP",
+        "status": "OPTIMAL",
+        "termination_reason": "OPTIMALITY_PROVEN",
+        "complete_feasible": true,
+        "cost": 2371.2,
+        "assigned_orders": 120,
+        "total_orders": 120,
+        "unassigned_orders": 0,
+        "runtime_median_seconds": 0.157149,
+        "runtime_min_seconds": 0.153104,
+        "runtime_max_seconds": 0.203078,
+        "mip_gap": 0.0,
+        "capacity_utilization_mean_pct": 90.91,
+        "capacity_utilization_max_pct": 100.0,
+        "inventory_utilization_pct": 65.62,
+        "allocated_units": 126,
+        "independent_verification": "PASSED (120 orders, cost 2371.20)",
+        "repeats": 3
+      },
+      "comparison": {
+        "dataset_id": "real_olist_derived",
+        "comparable": false,
+        "baseline_cost": null,
+        "milp_cost": 2371.2,
+        "cost_savings_absolute": null,
+        "cost_savings_pct": null,
+        "note": "Not calculated: at least one algorithm did not produce a complete feasible allocation (Baseline=NO_SOLUTION_FOUND, MILP=OPTIMAL)."
+      }
+    },
+    {
+      "dataset_id": "real_olist_simulated",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "baseline": {
+        "algorithm": "BASELINE",
+        "status": "NO_SOLUTION_FOUND",
+        "termination_reason": "BASELINE_FAILED",
+        "complete_feasible": false,
+        "cost": null,
+        "assigned_orders": 0,
+        "total_orders": 120,
+        "unassigned_orders": 120,
+        "runtime_median_seconds": 0.000927,
+        "runtime_min_seconds": 0.000924,
+        "runtime_max_seconds": 0.000942,
+        "mip_gap": null,
+        "capacity_utilization_mean_pct": null,
+        "capacity_utilization_max_pct": null,
+        "inventory_utilization_pct": null,
+        "allocated_units": null,
+        "independent_verification": "not_applicable",
+        "repeats": 3
+      },
+      "milp": {
+        "algorithm": "MILP",
+        "status": "OPTIMAL",
+        "termination_reason": "OPTIMALITY_PROVEN",
+        "complete_feasible": true,
+        "cost": 660.81,
+        "assigned_orders": 120,
+        "total_orders": 120,
+        "unassigned_orders": 0,
+        "runtime_median_seconds": 0.160617,
+        "runtime_min_seconds": 0.139773,
+        "runtime_max_seconds": 0.189168,
+        "mip_gap": 0.0,
+        "capacity_utilization_mean_pct": 93.04,
+        "capacity_utilization_max_pct": 100.0,
+        "inventory_utilization_pct": 45.49,
+        "allocated_units": 126,
+        "independent_verification": "PASSED (120 orders, cost 660.81)",
+        "repeats": 3
+      },
+      "comparison": {
+        "dataset_id": "real_olist_simulated",
+        "comparable": false,
+        "baseline_cost": null,
+        "milp_cost": 660.81,
+        "cost_savings_absolute": null,
+        "cost_savings_pct": null,
+        "note": "Not calculated: at least one algorithm did not produce a complete feasible allocation (Baseline=NO_SOLUTION_FOUND, MILP=OPTIMAL)."
+      }
+    },
+    {
+      "dataset_id": "real_olist_infeasible",
+      "dimensions": {
+        "warehouses": 2,
+        "orders": 12,
+        "skus": 32
+      },
+      "baseline": {
+        "algorithm": "BASELINE",
+        "status": "NO_SOLUTION_FOUND",
+        "termination_reason": "BASELINE_FAILED",
+        "complete_feasible": false,
+        "cost": null,
+        "assigned_orders": 0,
+        "total_orders": 12,
+        "unassigned_orders": 12,
+        "runtime_median_seconds": 7.6e-05,
+        "runtime_min_seconds": 7.1e-05,
+        "runtime_max_seconds": 0.000102,
+        "mip_gap": null,
+        "capacity_utilization_mean_pct": null,
+        "capacity_utilization_max_pct": null,
+        "inventory_utilization_pct": null,
+        "allocated_units": null,
+        "independent_verification": "not_applicable",
+        "repeats": 3
+      },
+      "milp": {
+        "algorithm": "MILP",
+        "status": "INFEASIBLE",
+        "termination_reason": "INFEASIBILITY_PROVEN",
+        "complete_feasible": false,
+        "cost": null,
+        "assigned_orders": 0,
+        "total_orders": 12,
+        "unassigned_orders": 12,
+        "runtime_median_seconds": 0.004757,
+        "runtime_min_seconds": 0.004663,
+        "runtime_max_seconds": 0.007127,
+        "mip_gap": null,
+        "capacity_utilization_mean_pct": null,
+        "capacity_utilization_max_pct": null,
+        "inventory_utilization_pct": null,
+        "allocated_units": null,
+        "independent_verification": "not_applicable",
+        "repeats": 3
+      },
+      "comparison": {
+        "dataset_id": "real_olist_infeasible",
+        "comparable": false,
+        "baseline_cost": null,
+        "milp_cost": null,
+        "cost_savings_absolute": null,
+        "cost_savings_pct": null,
+        "note": "Not calculated: at least one algorithm did not produce a complete feasible allocation (Baseline=NO_SOLUTION_FOUND, MILP=INFEASIBLE)."
+      }
+    }
+  ]
+}
