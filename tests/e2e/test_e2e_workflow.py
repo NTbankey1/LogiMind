@@ -18,7 +18,7 @@ HAS_FASTAPI = importlib.util.find_spec("fastapi") is not None
 if HAS_FASTAPI:
     from fastapi.testclient import TestClient
 
-    from logimind.backend.config import DATA_SAMPLES_DIR
+    from logimind.backend.config import DATA_REAL_WORLD_DIRS, DATA_SAMPLES_DIR
     from logimind.backend.db import init_db
     from logimind.backend.main import app
 
@@ -39,7 +39,7 @@ class EndToEndWorkflowTests(unittest.TestCase):
             os.environ, {"LOGIMIND_DB_PATH": str(self._db_path)}, clear=False
         )
         self._env_patcher.start()
-        init_db(self._db_path, DATA_SAMPLES_DIR)
+        init_db(self._db_path, DATA_SAMPLES_DIR, extra_dataset_dirs=DATA_REAL_WORLD_DIRS)
 
     def tearDown(self) -> None:
         self._env_patcher.stop()

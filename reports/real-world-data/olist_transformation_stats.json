@@ -1,0 +1,869 @@
+{
+  "transformation_version": "1.0.0",
+  "source": {
+    "dataset_name": "Brazilian E-Commerce Public Dataset by Olist",
+    "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+    "mirror_url": "https://huggingface.co/datasets/aviahYadler/Olist_Ecommerce_Dataset",
+    "license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+    "attribution": "Brazilian E-Commerce Public Dataset by Olist (Kaggle: olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0. Acquired via the Hugging Face mirror aviahYadler/Olist_Ecommerce_Dataset; file hashes recorded in manifest.",
+    "downloaded_at": "2026-12-22",
+    "original_filenames": [
+      "olist_customers_dataset.csv",
+      "olist_order_items_dataset.csv",
+      "olist_orders_dataset.csv",
+      "olist_products_dataset.csv",
+      "olist_sellers_dataset.csv",
+      "product_category_name_translation.csv"
+    ],
+    "files": [
+      {
+        "filename": "olist_orders_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_orders_dataset.csv",
+        "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+        "size_bytes": 17654914
+      },
+      {
+        "filename": "olist_order_items_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_order_items_dataset.csv",
+        "sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+        "size_bytes": 15438671
+      },
+      {
+        "filename": "olist_products_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_products_dataset.csv",
+        "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+        "size_bytes": 2379446
+      },
+      {
+        "filename": "olist_sellers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_sellers_dataset.csv",
+        "sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+        "size_bytes": 174703
+      },
+      {
+        "filename": "olist_customers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_customers_dataset.csv",
+        "sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+        "size_bytes": 9033957
+      },
+      {
+        "filename": "product_category_name_translation.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/product_category_name_translation.csv",
+        "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278",
+        "size_bytes": 2613
+      }
+    ],
+    "data_period": "2016-09-04 21:15:19/2018-10-17 17:30:18 (raw purchase timestamps, delivered and other statuses)",
+    "selected_data_period": "2017-01-17 16:59:30/2017-06-12 17:53:24",
+    "storage_note": "Raw CSV files are local under data/raw/ (git-ignored) and not redistributed here. Canonical derived Olist files under data/real_world/olist/ carry CC BY-NC-SA 4.0 metadata and attribution.",
+    "acquisition_note": "Direct Kaggle download required login/browser limits in this environment; acquired from the public Hugging Face mirror aviahYadler/Olist_Ecommerce_Dataset. Row counts match the documented Olist tables (orders 99,441; items 112,650; products 32,951; sellers 3,095; customers 99,441; category translations 71). SHA-256 hashes are recorded for the mirror copies; independent verification against Kaggle was not possible without authenticated access.",
+    "known_limitations": [
+      "No warehouse/facility inventory snapshots or warehouse order capacity.",
+      "Multi-seller orders exist (1,278) and are excluded from the Policy A allocation subset because Policy A forbids split allocation.",
+      "Freight_value is an item-level observed BRL charge; whole-order freight is summed only for single-seller orders.",
+      "Customer/seller city and zip are not exported; only coarse customer/seller state codes are used for derived route-cost modeling.",
+      "Product weight/dimensions have 2 missing product rows in the raw file; selected orders with missing weight are counted and handled explicitly."
+    ],
+    "manual_download_procedure": "If mirror access is unavailable: sign in to Kaggle legitimately, open https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce, download the archive, extract the original CSV files into data/raw/olist_brazilian_ecommerce/, verify hashes against this manifest if the original files are used, and rerun `python -m logimind.data.real_world.olist_pipeline`."
+  },
+  "quality_stats": {
+    "source_files": {
+      "olist_orders_dataset.csv": {
+        "filename": "olist_orders_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_orders_dataset.csv",
+        "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+        "size_bytes": 17654914
+      },
+      "olist_order_items_dataset.csv": {
+        "filename": "olist_order_items_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_order_items_dataset.csv",
+        "sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+        "size_bytes": 15438671
+      },
+      "olist_products_dataset.csv": {
+        "filename": "olist_products_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_products_dataset.csv",
+        "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+        "size_bytes": 2379446
+      },
+      "olist_sellers_dataset.csv": {
+        "filename": "olist_sellers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_sellers_dataset.csv",
+        "sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+        "size_bytes": 174703
+      },
+      "olist_customers_dataset.csv": {
+        "filename": "olist_customers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_customers_dataset.csv",
+        "sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+        "size_bytes": 9033957
+      },
+      "product_category_name_translation.csv": {
+        "filename": "product_category_name_translation.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/product_category_name_translation.csv",
+        "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278",
+        "size_bytes": 2613
+      }
+    },
+    "headers": {
+      "olist_orders_dataset.csv": [
+        "order_id",
+        "customer_id",
+        "order_status",
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date"
+      ],
+      "olist_order_items_dataset.csv": [
+        "order_id",
+        "order_item_id",
+        "product_id",
+        "seller_id",
+        "shipping_limit_date",
+        "price",
+        "freight_value"
+      ],
+      "olist_products_dataset.csv": [
+        "product_id",
+        "product_category_name",
+        "product_name_lenght",
+        "product_description_lenght",
+        "product_photos_qty",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm"
+      ],
+      "olist_sellers_dataset.csv": [
+        "seller_id",
+        "seller_zip_code_prefix",
+        "seller_city",
+        "seller_state"
+      ],
+      "olist_customers_dataset.csv": [
+        "customer_id",
+        "customer_unique_id",
+        "customer_zip_code_prefix",
+        "customer_city",
+        "customer_state"
+      ],
+      "product_category_name_translation.csv": [
+        "product_category_name",
+        "product_category_name_english"
+      ]
+    },
+    "raw_row_counts": {
+      "olist_orders_dataset.csv": 99441,
+      "olist_order_items_dataset.csv": 112650,
+      "olist_products_dataset.csv": 32951,
+      "olist_sellers_dataset.csv": 3095,
+      "olist_customers_dataset.csv": 99441,
+      "product_category_name_translation.csv": 71
+    },
+    "missing_values": {
+      "olist_orders_dataset.csv": {
+        "order_id": 0,
+        "customer_id": 0,
+        "order_status": 0,
+        "order_purchase_timestamp": 0,
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965,
+        "order_estimated_delivery_date": 0
+      },
+      "olist_order_items_dataset.csv": {
+        "order_id": 0,
+        "order_item_id": 0,
+        "product_id": 0,
+        "seller_id": 0,
+        "shipping_limit_date": 0,
+        "price": 0,
+        "freight_value": 0
+      },
+      "olist_products_dataset.csv": {
+        "product_id": 0,
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "olist_sellers_dataset.csv": {
+        "seller_id": 0,
+        "seller_zip_code_prefix": 0,
+        "seller_city": 0,
+        "seller_state": 0
+      },
+      "olist_customers_dataset.csv": {
+        "customer_id": 0,
+        "customer_unique_id": 0,
+        "customer_zip_code_prefix": 0,
+        "customer_city": 0,
+        "customer_state": 0
+      },
+      "product_category_name_translation.csv": {
+        "product_category_name": 0,
+        "product_category_name_english": 0
+      }
+    },
+    "order_status_counts": {
+      "approved": 2,
+      "canceled": 625,
+      "created": 5,
+      "delivered": 96478,
+      "invoiced": 314,
+      "processing": 301,
+      "shipped": 1107,
+      "unavailable": 609
+    },
+    "purchase_timestamp_min": "2016-09-04 21:15:19",
+    "purchase_timestamp_max": "2018-10-17 17:30:18",
+    "unique_orders": 99441,
+    "unique_products": 32951,
+    "unique_sellers": 3095,
+    "unique_customers": 99441,
+    "orders_with_valid_items": 98666,
+    "single_seller_orders": 97388,
+    "multi_seller_orders": 1278,
+    "multi_seller_pct": 1.2953,
+    "item_rejections": {},
+    "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id.",
+    "candidate_orders_after_filters": 2081,
+    "eligible_orders_with_top_skus": 1918,
+    "selected_orders": 120,
+    "selected_skus": 32,
+    "selected_sellers": 4,
+    "selected_item_rows": 126,
+    "selected_units": 126,
+    "selected_freight_brl_total": 2936.19,
+    "selected_freight_brl_min": 9.69,
+    "selected_freight_brl_median": 21.11,
+    "selected_freight_brl_max": 89.46,
+    "selected_merchandise_brl_total": 15724.46,
+    "selected_weight_g_total": 309345,
+    "selected_weight_g_missing_orders": 0,
+    "selected_mean_order_weight_g": 2577.88,
+    "selected_period_start": "2017-01-17 16:59:30",
+    "selected_period_end": "2017-06-12 17:53:24",
+    "selected_customer_states_top": [
+      [
+        "RJ",
+        30
+      ],
+      [
+        "SP",
+        30
+      ],
+      [
+        "MG",
+        12
+      ],
+      [
+        "SC",
+        9
+      ],
+      [
+        "MA",
+        6
+      ],
+      [
+        "PR",
+        5
+      ],
+      [
+        "RS",
+        5
+      ],
+      [
+        "BA",
+        4
+      ],
+      [
+        "PA",
+        4
+      ],
+      [
+        "GO",
+        3
+      ]
+    ],
+    "selected_seller_states": {
+      "MG": 30,
+      "RJ": 30,
+      "RS": 30,
+      "SP": 30
+    },
+    "selected_mean_actual_delivery_days": 12.22,
+    "selected_mean_estimated_delivery_days": 27.87,
+    "selected_delivered_late_orders": 2,
+    "freight_model_pair_count": 335,
+    "freight_model_pair_observations": 42950
+  },
+  "datasets": [
+    {
+      "file": "real_olist_observed.json",
+      "dataset_id": "real_olist_observed",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "metadata": {
+        "generator": "logimind.data.real_world.olist_pipeline",
+        "source": "Brazilian E-Commerce Public Dataset by Olist",
+        "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+        "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+        "downloaded_at": "2026-12-22",
+        "data_period": "2017-01-17/2017-06-12",
+        "is_synthetic": false,
+        "is_derived": false,
+        "transformation_version": "1.0.0",
+        "inventory_snapshot_at": null,
+        "currency": "BRL",
+        "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+        "scenario_type": "observed_data_subset",
+        "assumptions": [
+          "Observed seller_id is used as a fulfillment-node proxy; it is not an Olist warehouse or observed facility capacity.",
+          "Only the actual seller route is included because counterfactual seller-to-order freight is not observed; omitted seller keys mean unavailable routes.",
+          "Inventory equals observed selected SKU demand per actual seller and capacity equals that seller's selected order count solely to satisfy canonical schema.",
+          "Each Olist order_item row is treated as one unit; quantity is the count of rows for that product."
+        ],
+        "limitations": [
+          "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+          "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+          "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+          "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+          "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+          "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+          "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+          "Scenario A has a single available route per order, so it verifies observed freight/order flow rather than multi-seller optimization."
+        ],
+        "field_provenance": {
+          "observed": [
+            "orders[].order_id (source order_id)",
+            "orders[].items (product_id rows aggregated)",
+            "skus[] (product_id/category)",
+            "orders[].shipping_costs actual-seller value (sum of observed freight_value)",
+            "warehouses[].warehouse_id (observed seller_id)"
+          ],
+          "derived": [
+            "orders[].items quantities (count of order_item rows)",
+            "orders[].shipping_costs (sum of item freight_value per single-seller order)",
+            "warehouses[].capacity_orders",
+            "warehouses[].inventory"
+          ],
+          "simulated": [],
+          "assumed": [
+            "seller_id as fulfillment-node proxy",
+            "only actual-seller route available"
+          ]
+        },
+        "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id."
+      },
+      "analysis": {
+        "structural_and_business_valid": true,
+        "validation_errors": [],
+        "necessary_conditions": {
+          "capacity_necessary_ok": true,
+          "inventory_necessary_ok": true,
+          "every_order_has_route": true,
+          "total_capacity": 120,
+          "total_orders": 120,
+          "demand_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 2,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 14,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 2,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 8,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 3,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 1,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 3,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 3,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 4,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 5,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 11,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 16,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 4,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 7,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 3,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 6,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 7,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 5,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 1,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 6
+          },
+          "supply_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 2,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 14,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 2,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 8,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 3,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 1,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 3,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 3,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 4,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 5,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 11,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 16,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 4,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 7,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 3,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 6,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 7,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 5,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 1,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 6
+          }
+        },
+        "oracle_status": "NOT_ENUMERATED_LARGE",
+        "oracle_message": "Exhaustive oracle skipped for large multi-warehouse dataset; necessary conditions recorded and solver run is in experiment results."
+      }
+    },
+    {
+      "file": "real_olist_derived.json",
+      "dataset_id": "real_olist_derived",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "metadata": {
+        "generator": "logimind.data.real_world.olist_pipeline",
+        "source": "Brazilian E-Commerce Public Dataset by Olist",
+        "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+        "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+        "downloaded_at": "2026-12-22",
+        "data_period": "2017-01-17/2017-06-12",
+        "is_synthetic": false,
+        "is_derived": true,
+        "transformation_version": "1.0.0",
+        "inventory_snapshot_at": null,
+        "currency": "BRL",
+        "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+        "scenario_type": "derived_data",
+        "assumptions": [
+          "Four observed Olist sellers are fulfillment-node proxies, not observed warehouses.",
+          "Orders are assigned round-robin by sorted order_id to derive stock/capacity with 10% inventory and 10% capacity ceiling buffers.",
+          "Actual-seller shipping cost is the observed summed order-item freight_value in BRL; alternative seller costs are derived as state-pair mean observed freight (fallback customer-state mean, then global mean), multiplied by the order's observed total product weight divided by mean selected order weight (clamped 0.5..2.0), rounded to 2 decimals and min 1.0 BRL.",
+          "Every alternative route is available; missing routes are not inferred."
+        ],
+        "limitations": [
+          "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+          "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+          "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+          "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+          "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+          "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+          "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+          "Alternative seller route costs are a derived proxy, not observed quotes; results must not be read as real marketplace cost savings."
+        ],
+        "field_provenance": {
+          "observed": [
+            "orders[].order_id",
+            "orders[].items",
+            "skus[]",
+            "orders[].shipping_costs[actual seller] (observed summed freight_value)",
+            "warehouses[].warehouse_id (observed seller_id)"
+          ],
+          "derived": [
+            "orders[].shipping_costs[other sellers] (state-pair average + weight factor)",
+            "orders[].items quantities (count of order_item rows)",
+            "warehouses[].inventory",
+            "warehouses[].capacity_orders"
+          ],
+          "simulated": [],
+          "assumed": [
+            "seller_id as fulfillment-node proxy"
+          ]
+        },
+        "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id."
+      },
+      "analysis": {
+        "structural_and_business_valid": true,
+        "validation_errors": [],
+        "necessary_conditions": {
+          "capacity_necessary_ok": true,
+          "inventory_necessary_ok": true,
+          "every_order_has_route": true,
+          "total_capacity": 132,
+          "total_orders": 120,
+          "demand_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 2,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 14,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 2,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 8,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 3,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 1,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 3,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 3,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 4,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 5,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 11,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 16,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 4,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 7,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 3,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 6,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 7,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 5,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 1,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 6
+          },
+          "supply_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 4,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 3,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 2,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 2,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 2,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 18,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 3,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 11,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 2,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 5,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 2,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 5,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 2,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 2,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 6,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 4,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 2,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 7,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 8,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 14,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 4,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 20,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 7,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 2,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 10,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 5,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 9,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 2,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 10,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 8,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 2,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 9
+          }
+        },
+        "oracle_status": "NOT_ENUMERATED_LARGE",
+        "oracle_message": "Exhaustive oracle skipped for large multi-warehouse dataset; necessary conditions recorded and solver run is in experiment results."
+      }
+    },
+    {
+      "file": "real_olist_simulated.json",
+      "dataset_id": "real_olist_simulated",
+      "dimensions": {
+        "warehouses": 4,
+        "orders": 120,
+        "skus": 32
+      },
+      "metadata": {
+        "generator": "logimind.data.real_world.olist_pipeline",
+        "source": "Brazilian E-Commerce Public Dataset by Olist",
+        "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+        "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+        "downloaded_at": "2026-12-22",
+        "data_period": "2017-01-17/2017-06-12",
+        "is_synthetic": true,
+        "is_derived": true,
+        "transformation_version": "1.0.0",
+        "inventory_snapshot_at": null,
+        "currency": "BRL",
+        "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+        "scenario_type": "operational_simulation",
+        "assumptions": [
+          "Python random.Random(20261223) selects a hidden feasible warehouse assignment for each order.",
+          "Capacity = assigned order count + UniformInteger(0, max(1, n//20)); inventory = assigned SKU demand + UniformInteger(0,5) when positive.",
+          "Shipping cost = max(1.0, 0.012 * observed merchandise BRL * (1 + 0.10 * warehouse_index) + 0.60 * observed total product weight kg + Uniform(0,8)) BRL; non-hidden routes omitted with probability 10%."
+        ],
+        "limitations": [
+          "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+          "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+          "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+          "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+          "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+          "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+          "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+          "All facility capacity, inventory, route availability, and cost fields are simulated; this scenario does not represent real seller logistics."
+        ],
+        "field_provenance": {
+          "observed": [
+            "orders[].order_id",
+            "orders[].items",
+            "skus[]",
+            "source merchandise value and product weight used as simulation covariates"
+          ],
+          "derived": [],
+          "simulated": [
+            "warehouses[].inventory",
+            "warehouses[].capacity_orders",
+            "orders[].shipping_costs"
+          ],
+          "assumed": [
+            "seller_id as fulfillment-node proxy"
+          ]
+        },
+        "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id.",
+        "seed": 20261223
+      },
+      "analysis": {
+        "structural_and_business_valid": true,
+        "validation_errors": [],
+        "necessary_conditions": {
+          "capacity_necessary_ok": true,
+          "inventory_necessary_ok": true,
+          "every_order_has_route": true,
+          "total_capacity": 129,
+          "total_orders": 120,
+          "demand_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 2,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 14,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 2,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 8,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 3,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 1,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 3,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 3,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 4,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 5,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 11,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 16,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 4,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 7,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 3,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 6,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 7,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 5,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 1,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 6
+          },
+          "supply_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 3,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 6,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 4,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 2,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 4,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 20,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 5,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 20,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 2,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 6,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 5,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 5,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 5,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 3,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 9,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 7,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 4,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 11,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 13,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 23,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 25,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 10,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 5,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 13,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 4,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 14,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 6,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 15,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 7,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 1,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 18
+          }
+        },
+        "oracle_status": "NOT_ENUMERATED_LARGE",
+        "oracle_message": "Exhaustive oracle skipped for large multi-warehouse dataset; necessary conditions recorded and solver run is in experiment results."
+      }
+    },
+    {
+      "file": "real_olist_infeasible.json",
+      "dataset_id": "real_olist_infeasible",
+      "dimensions": {
+        "warehouses": 2,
+        "orders": 12,
+        "skus": 32
+      },
+      "metadata": {
+        "generator": "logimind.data.real_world.olist_pipeline",
+        "source": "Brazilian E-Commerce Public Dataset by Olist",
+        "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+        "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+        "downloaded_at": "2026-12-22",
+        "data_period": "2017-02-23/2017-05-19",
+        "is_synthetic": true,
+        "is_derived": true,
+        "transformation_version": "1.0.0",
+        "inventory_snapshot_at": null,
+        "currency": "BRL",
+        "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+        "scenario_type": "controlled_infeasible",
+        "assumptions": [
+          "Two virtual seller-node warehouses have total capacity = order_count - 1, proving Policy A infeasibility regardless of inventory or cost.",
+          "Inventory is total observed demand copied to each node; shipping costs use the derived state-pair/weight proxy formula."
+        ],
+        "limitations": [
+          "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+          "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+          "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+          "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+          "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+          "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+          "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+          "Infeasibility is deliberately constructed for status testing, not observed."
+        ],
+        "field_provenance": {
+          "observed": [
+            "orders[].order_id",
+            "orders[].items",
+            "skus[]"
+          ],
+          "derived": [
+            "warehouses[]",
+            "warehouses[].inventory",
+            "warehouses[].capacity_orders",
+            "orders[].shipping_costs"
+          ],
+          "simulated": [],
+          "assumed": [
+            "seller_id as fulfillment-node proxy"
+          ]
+        },
+        "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id."
+      },
+      "analysis": {
+        "structural_and_business_valid": true,
+        "validation_errors": [],
+        "necessary_conditions": {
+          "capacity_necessary_ok": false,
+          "inventory_necessary_ok": true,
+          "every_order_has_route": true,
+          "total_capacity": 11,
+          "total_orders": 12,
+          "demand_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 0,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 0,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 0,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 0,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 2,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 1,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 0,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 0,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 0,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 0
+          },
+          "supply_by_sku": {
+            "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+            "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+            "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+            "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+            "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+            "OL-SKU-154e7e31ebfa092203795c972e5804a6": 2,
+            "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 2,
+            "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 2,
+            "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+            "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 2,
+            "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+            "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+            "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+            "OL-SKU-3a05a947f28cf46d789adedc107d7595": 2,
+            "OL-SKU-3d36ef6c6d553500f4240920658689e3": 0,
+            "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+            "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 2,
+            "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 0,
+            "OL-SKU-7642ddbf174d9a97119510f56be6c201": 0,
+            "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 0,
+            "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+            "OL-SKU-8c591ab0ca519558779df02023177f44": 4,
+            "OL-SKU-982565327a800a467fffeac070672ea6": 2,
+            "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+            "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 2,
+            "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+            "OL-SKU-c4baedd846ed09b85f78a781b522f126": 0,
+            "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+            "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 0,
+            "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 0,
+            "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+            "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 0
+          }
+        },
+        "oracle_status": "INFEASIBLE",
+        "oracle_states_explored": 1,
+        "oracle_message": "Total warehouse capacity (11) < total orders (12)."
+      }
+    }
+  ]
+}

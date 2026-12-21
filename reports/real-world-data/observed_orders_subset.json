@@ -1,0 +1,1454 @@
+{
+  "source": "UCI Online Retail",
+  "source_url": "https://archive.ics.uci.edu/dataset/352/online+retail",
+  "source_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+  "transformation_version": "1.0.0",
+  "subset_rule": "November 2011 invoices with 1-3 distinct product SKUs and total quantity <= 50; top 100 SKUs by invoice count; first 200 invoices ordered by timestamp then InvoiceNo.",
+  "quality_stats": {
+    "analysis_window_start": "2011-11-01T00:00:00",
+    "analysis_window_end": "2011-12-01T00:00:00",
+    "subset_rule": "November 2011 invoices with 1-3 distinct product SKUs and total quantity <= 50; top 100 SKUs by invoice count; first 200 invoices ordered by timestamp then InvoiceNo.",
+    "raw_rows": 541909,
+    "missing_values": {
+      "Description": 1454,
+      "CustomerID": 135080
+    },
+    "line_rejections": {
+      "non_product_stock_code": 2379,
+      "cancellation_invoice": 9288,
+      "non_positive_unit_price": 1181,
+      "non_positive_quantity": 1336
+    },
+    "clean_rows_total": 527725,
+    "clean_rows_in_window": 83091,
+    "unique_invoices_total": 19773,
+    "unique_product_codes_total": 3900,
+    "duplicate_order_sku_extra_rows_total": 10469,
+    "duplicate_order_sku_extra_rows_in_window": 2713,
+    "missing_description_clean_rows_total": 0,
+    "missing_customer_id_rows_total": 135080,
+    "min_datetime": "2010-12-01T08:26:00",
+    "max_datetime": "2011-12-09T12:50:00",
+    "top_countries_by_rows": [
+      [
+        "United Kingdom",
+        483971
+      ],
+      [
+        "Germany",
+        8658
+      ],
+      [
+        "France",
+        8100
+      ],
+      [
+        "EIRE",
+        7779
+      ],
+      [
+        "Spain",
+        2422
+      ],
+      [
+        "Netherlands",
+        2322
+      ],
+      [
+        "Switzerland",
+        1935
+      ],
+      [
+        "Belgium",
+        1935
+      ],
+      [
+        "Portugal",
+        1464
+      ],
+      [
+        "Australia",
+        1181
+      ]
+    ],
+    "window_invoices": 2751,
+    "candidate_invoices_after_order_size_filter": 247,
+    "eligible_invoices_with_top_skus": 112,
+    "selected_orders": 112,
+    "selected_skus": 85,
+    "selected_total_line_items": 157,
+    "selected_total_units": 2005,
+    "selected_units_min": 1,
+    "selected_units_max": 50,
+    "selected_merchandise_value_gbp_total": 6875.16,
+    "selected_period_start": "2011-11-01T15:48:00",
+    "selected_period_end": "2011-11-30T14:21:00",
+    "selected_skus_missing_description": 0
+  },
+  "sku_catalogue": {
+    "OR-15036": "ASSORTED COLOURS SILK FAN",
+    "OR-20668": "DISCO BALL CHRISTMAS DECORATION",
+    "OR-20686": "DOLLY MIXTURE CHILDREN'S UMBRELLA",
+    "OR-20726": "LUNCH BAG WOODLAND",
+    "OR-20728": "LUNCH BAG CARS BLUE",
+    "OR-20914": "SET/5 RED RETROSPOT LID GLASS BOWLS",
+    "OR-20936": "FORKED CACTUS CANDLE",
+    "OR-20975": "12 PENCILS SMALL TUBE RED RETROSPOT",
+    "OR-21014": "SWISS CHALET TREE DECORATION",
+    "OR-21070": "VINTAGE BILLBOARD MUG",
+    "OR-21080": "SET/20 RED RETROSPOT PAPER NAPKINS",
+    "OR-21086": "SET/6 RED SPOTTY PAPER CUPS",
+    "OR-21094": "SET/6 RED SPOTTY PAPER PLATES",
+    "OR-21116": "OWL DOORSTOP",
+    "OR-21166": "COOK WITH WINE METAL SIGN",
+    "OR-21181": "PLEASE ONE PERSON METAL SIGN",
+    "OR-21238": "RED RETROSPOT CUP",
+    "OR-21242": "RED RETROSPOT PLATE",
+    "OR-21258": "VICTORIAN SEWING BOX LARGE",
+    "OR-21326": "AGED GLASS SILVER T-LIGHT HOLDER",
+    "OR-21463": "MIRRORED DISCO BALL",
+    "OR-21464": "DISCO BALL ROTATOR BATTERY OPERATED",
+    "OR-21479": "WHITE SKULL HOT WATER BOTTLE",
+    "OR-21484": "CHICK GREY HOT WATER BOTTLE",
+    "OR-21485": "RETROSPOT HEART HOT WATER BOTTLE",
+    "OR-21523": "DOORMAT FANCY FONT HOME SWEET HOME",
+    "OR-21638": "ASSORTED TUTTI FRUTTI NOTEBOOK",
+    "OR-21733": "RED HANGING HEART T-LIGHT HOLDER",
+    "OR-21770": "OPEN CLOSED METAL SIGN",
+    "OR-21822": "GLITTER CHRISTMAS TREE WITH BELLS",
+    "OR-21843": "RED RETROSPOT CAKE STAND",
+    "OR-21876": "POTTERING MUG",
+    "OR-22061": "LARGE CAKE STAND  HANGING STRAWBERY",
+    "OR-22086": "PAPER CHAIN KIT 50'S CHRISTMAS",
+    "OR-22111": "SCOTTIE DOG HOT WATER BOTTLE",
+    "OR-22112": "CHOCOLATE HOT WATER BOTTLE",
+    "OR-22114": "HOT WATER BOTTLE TEA AND SYMPATHY",
+    "OR-22138": "BAKING SET 9 PIECE RETROSPOT",
+    "OR-22178": "VICTORIAN GLASS HANGING T-LIGHT",
+    "OR-22236": "CAKE STAND 3 TIER MAGIC GARDEN",
+    "OR-22465": "HANGING METAL STAR LANTERN",
+    "OR-22470": "HEART OF WICKER LARGE",
+    "OR-22483": "RED GINGHAM TEDDY BEAR",
+    "OR-22720": "SET OF 3 CAKE TINS PANTRY DESIGN",
+    "OR-22722": "SET OF 6 SPICE TINS PANTRY DESIGN",
+    "OR-22776": "SWEETHEART 3 TIER CAKE STAND",
+    "OR-22791": "T-LIGHT GLASS FLUTED ANTIQUE",
+    "OR-22826": "LOVE SEAT ANTIQUE WHITE METAL",
+    "OR-22847": "BREAD BIN DINER STYLE IVORY",
+    "OR-22910": "PAPER CHAIN KIT VINTAGE CHRISTMAS",
+    "OR-22947": "WOODEN ADVENT CALENDAR RED",
+    "OR-23084": "RABBIT NIGHT LIGHT",
+    "OR-23165": "LARGE CERAMIC TOP STORAGE JAR",
+    "OR-23166": "MEDIUM CERAMIC TOP STORAGE JAR",
+    "OR-23167": "SMALL CERAMIC TOP STORAGE JAR",
+    "OR-23203": "JUMBO BAG VINTAGE DOILY",
+    "OR-23227": "FILIGREE HEART BUTTERFLY WHITE",
+    "OR-23283": "DOORMAT VINTAGE LEAF",
+    "OR-23313": "VINTAGE CHRISTMAS BUNTING",
+    "OR-23322": "LARGE WHITE HEART OF WICKER",
+    "OR-23344": "JUMBO BAG 50'S CHRISTMAS",
+    "OR-23356": "LOVE HOT WATER BOTTLE",
+    "OR-23382": "BOX OF 6 CHRISTMAS CAKE DECORATIONS",
+    "OR-23404": "HOME SWEET HOME BLACKBOARD",
+    "OR-23444": "Next Day Carriage",
+    "OR-23480": "MINI LIGHTS WOODLAND MUSHROOMS",
+    "OR-23489": "VINTAGE BELLS GARLAND",
+    "OR-23493": "VINTAGE DOILY TRAVEL SEWING KIT",
+    "OR-23497": "CLASSIC CHROME BICYCLE BELL",
+    "OR-23498": "CLASSIC BICYCLE CLIPS",
+    "OR-23503": "PLAYING CARDS KEEP CALM & CARRY ON",
+    "OR-23531": "WALL ART BIG LOVE",
+    "OR-23552": "BICYCLE PUNCTURE REPAIR KIT",
+    "OR-23553": "LANDMARK FRAME CAMDEN TOWN",
+    "OR-23569": "TRADTIONAL ALPHABET STAMP SET",
+    "OR-23570": "TRADITIONAL PICK UP STICKS GAME",
+    "OR-23581": "JUMBO BAG PAISLEY PARK",
+    "OR-23582": "VINTAGE DOILY JUMBO BAG RED",
+    "OR-23583": "LUNCH BAG PAISLEY PARK",
+    "OR-23681": "LUNCH BAG RED VINTAGE DOILY",
+    "OR-23702": "High Resolution Image",
+    "OR-46000S": "POLYESTER FILLER PAD 40x40cm",
+    "OR-79321": "CHILLI LIGHTS",
+    "OR-84029E": "RED WOOLLY HOTTIE WHITE HEART.",
+    "OR-84946": "ANTIQUE SILVER T-LIGHT GLASS"
+  },
+  "orders": [
+    {
+      "order_id": "INV-573912",
+      "source_invoice_no": "573912",
+      "items": {
+        "OR-84946": 30
+      },
+      "order_datetime": "2011-11-01T15:48:00",
+      "merchandise_value_gbp": 37.5,
+      "total_quantity": 30,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-573933",
+      "source_invoice_no": "573933",
+      "items": {
+        "OR-22826": 1
+      },
+      "order_datetime": "2011-11-02T10:33:00",
+      "merchandise_value_gbp": 85.0,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574022",
+      "source_invoice_no": "574022",
+      "items": {
+        "OR-23084": 48
+      },
+      "order_datetime": "2011-11-02T12:20:00",
+      "merchandise_value_gbp": 85.92,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574041",
+      "source_invoice_no": "574041",
+      "items": {
+        "OR-15036": 24
+      },
+      "order_datetime": "2011-11-02T13:05:00",
+      "merchandise_value_gbp": 19.92,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574161",
+      "source_invoice_no": "574161",
+      "items": {
+        "OR-23203": 1,
+        "OR-23582": 2
+      },
+      "order_datetime": "2011-11-03T11:34:00",
+      "merchandise_value_gbp": 6.24,
+      "total_quantity": 3,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-574175",
+      "source_invoice_no": "574175",
+      "items": {
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "order_datetime": "2011-11-03T11:47:00",
+      "merchandise_value_gbp": 41.6,
+      "total_quantity": 20,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-574246",
+      "source_invoice_no": "574246",
+      "items": {
+        "OR-23382": 12
+      },
+      "order_datetime": "2011-11-03T12:49:00",
+      "merchandise_value_gbp": 45.0,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574274",
+      "source_invoice_no": "574274",
+      "items": {
+        "OR-22791": 24
+      },
+      "order_datetime": "2011-11-03T14:33:00",
+      "merchandise_value_gbp": 30.0,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574282",
+      "source_invoice_no": "574282",
+      "items": {
+        "OR-23356": 15,
+        "OR-23444": 1,
+        "OR-84029E": 5
+      },
+      "order_datetime": "2011-11-03T14:52:00",
+      "merchandise_value_gbp": 125.5,
+      "total_quantity": 21,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-574467",
+      "source_invoice_no": "574467",
+      "items": {
+        "OR-23582": 20
+      },
+      "order_datetime": "2011-11-04T11:53:00",
+      "merchandise_value_gbp": 41.6,
+      "total_quantity": 20,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574519",
+      "source_invoice_no": "574519",
+      "items": {
+        "OR-23283": 1
+      },
+      "order_datetime": "2011-11-04T13:43:00",
+      "merchandise_value_gbp": 8.25,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574549",
+      "source_invoice_no": "574549",
+      "items": {
+        "OR-46000S": 1
+      },
+      "order_datetime": "2011-11-04T15:14:00",
+      "merchandise_value_gbp": 1.45,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574576",
+      "source_invoice_no": "574576",
+      "items": {
+        "OR-46000S": 6
+      },
+      "order_datetime": "2011-11-04T17:07:00",
+      "merchandise_value_gbp": 8.7,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574668",
+      "source_invoice_no": "574668",
+      "items": {
+        "OR-23569": 6
+      },
+      "order_datetime": "2011-11-06T12:12:00",
+      "merchandise_value_gbp": 29.7,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574688",
+      "source_invoice_no": "574688",
+      "items": {
+        "OR-46000S": 4
+      },
+      "order_datetime": "2011-11-06T13:06:00",
+      "merchandise_value_gbp": 5.8,
+      "total_quantity": 4,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574708",
+      "source_invoice_no": "574708",
+      "items": {
+        "OR-23283": 10
+      },
+      "order_datetime": "2011-11-06T14:14:00",
+      "merchandise_value_gbp": 70.8,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574724",
+      "source_invoice_no": "574724",
+      "items": {
+        "OR-23313": 20
+      },
+      "order_datetime": "2011-11-06T14:47:00",
+      "merchandise_value_gbp": 99.0,
+      "total_quantity": 20,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574751",
+      "source_invoice_no": "574751",
+      "items": {
+        "OR-22720": 3,
+        "OR-23227": 24
+      },
+      "order_datetime": "2011-11-07T09:13:00",
+      "merchandise_value_gbp": 44.85,
+      "total_quantity": 27,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-574752",
+      "source_invoice_no": "574752",
+      "items": {
+        "OR-21166": 12
+      },
+      "order_datetime": "2011-11-07T09:14:00",
+      "merchandise_value_gbp": 24.96,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574879",
+      "source_invoice_no": "574879",
+      "items": {
+        "OR-21258": 4,
+        "OR-22236": 2
+      },
+      "order_datetime": "2011-11-07T13:22:00",
+      "merchandise_value_gbp": 76.5,
+      "total_quantity": 6,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-574884",
+      "source_invoice_no": "574884",
+      "items": {
+        "OR-22112": 48
+      },
+      "order_datetime": "2011-11-07T13:57:00",
+      "merchandise_value_gbp": 204.0,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-574913",
+      "source_invoice_no": "574913",
+      "items": {
+        "OR-21484": 12,
+        "OR-21485": 6,
+        "OR-22114": 4
+      },
+      "order_datetime": "2011-11-07T16:00:00",
+      "merchandise_value_gbp": 97.7,
+      "total_quantity": 22,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-575053",
+      "source_invoice_no": "575053",
+      "items": {
+        "OR-23480": 4,
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "order_datetime": "2011-11-08T12:18:00",
+      "merchandise_value_gbp": 56.6,
+      "total_quantity": 24,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-575061",
+      "source_invoice_no": "575061",
+      "items": {
+        "OR-22111": 2,
+        "OR-22112": 24
+      },
+      "order_datetime": "2011-11-08T12:29:00",
+      "merchandise_value_gbp": 111.9,
+      "total_quantity": 26,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-575134",
+      "source_invoice_no": "575134",
+      "items": {
+        "OR-21733": 12,
+        "OR-22111": 4,
+        "OR-84029E": 10
+      },
+      "order_datetime": "2011-11-08T14:49:00",
+      "merchandise_value_gbp": 97.7,
+      "total_quantity": 26,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-575182",
+      "source_invoice_no": "575182",
+      "items": {
+        "OR-23583": 10,
+        "OR-23681": 10
+      },
+      "order_datetime": "2011-11-09T08:24:00",
+      "merchandise_value_gbp": 33.0,
+      "total_quantity": 20,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-575196",
+      "source_invoice_no": "575196",
+      "items": {
+        "OR-23344": 40
+      },
+      "order_datetime": "2011-11-09T09:41:00",
+      "merchandise_value_gbp": 83.2,
+      "total_quantity": 40,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575198",
+      "source_invoice_no": "575198",
+      "items": {
+        "OR-22086": 12,
+        "OR-23480": 4,
+        "OR-23531": 3
+      },
+      "order_datetime": "2011-11-09T09:47:00",
+      "merchandise_value_gbp": 71.25,
+      "total_quantity": 19,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-575200",
+      "source_invoice_no": "575200",
+      "items": {
+        "OR-23084": 6
+      },
+      "order_datetime": "2011-11-09T09:50:00",
+      "merchandise_value_gbp": 12.48,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575203",
+      "source_invoice_no": "575203",
+      "items": {
+        "OR-23084": 24
+      },
+      "order_datetime": "2011-11-09T10:14:00",
+      "merchandise_value_gbp": 42.96,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575205",
+      "source_invoice_no": "575205",
+      "items": {
+        "OR-79321": 48
+      },
+      "order_datetime": "2011-11-09T10:18:00",
+      "merchandise_value_gbp": 237.6,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575208",
+      "source_invoice_no": "575208",
+      "items": {
+        "OR-20975": 24
+      },
+      "order_datetime": "2011-11-09T10:27:00",
+      "merchandise_value_gbp": 15.6,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575332",
+      "source_invoice_no": "575332",
+      "items": {
+        "OR-23084": 48
+      },
+      "order_datetime": "2011-11-09T13:53:00",
+      "merchandise_value_gbp": 85.92,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575356",
+      "source_invoice_no": "575356",
+      "items": {
+        "OR-22111": 5,
+        "OR-22112": 5
+      },
+      "order_datetime": "2011-11-09T14:58:00",
+      "merchandise_value_gbp": 49.5,
+      "total_quantity": 10,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-575415",
+      "source_invoice_no": "575415",
+      "items": {
+        "OR-23313": 50
+      },
+      "order_datetime": "2011-11-09T15:51:00",
+      "merchandise_value_gbp": 207.5,
+      "total_quantity": 50,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575497",
+      "source_invoice_no": "575497",
+      "items": {
+        "OR-23489": 12
+      },
+      "order_datetime": "2011-11-10T09:10:00",
+      "merchandise_value_gbp": 34.68,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575658",
+      "source_invoice_no": "575658",
+      "items": {
+        "OR-23084": 12
+      },
+      "order_datetime": "2011-11-10T14:31:00",
+      "merchandise_value_gbp": 24.96,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575675",
+      "source_invoice_no": "575675",
+      "items": {
+        "OR-23493": 1
+      },
+      "order_datetime": "2011-11-10T15:07:00",
+      "merchandise_value_gbp": 1.95,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575830",
+      "source_invoice_no": "575830",
+      "items": {
+        "OR-22847": 1
+      },
+      "order_datetime": "2011-11-11T11:34:00",
+      "merchandise_value_gbp": 16.95,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575869",
+      "source_invoice_no": "575869",
+      "items": {
+        "OR-22722": 4
+      },
+      "order_datetime": "2011-11-11T12:45:00",
+      "merchandise_value_gbp": 15.8,
+      "total_quantity": 4,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575910",
+      "source_invoice_no": "575910",
+      "items": {
+        "OR-23702": 2
+      },
+      "order_datetime": "2011-11-11T16:05:00",
+      "merchandise_value_gbp": 3.0,
+      "total_quantity": 2,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-575974",
+      "source_invoice_no": "575974",
+      "items": {
+        "OR-22722": 8
+      },
+      "order_datetime": "2011-11-13T13:05:00",
+      "merchandise_value_gbp": 31.6,
+      "total_quantity": 8,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576084",
+      "source_invoice_no": "576084",
+      "items": {
+        "OR-23503": 12
+      },
+      "order_datetime": "2011-11-14T08:27:00",
+      "merchandise_value_gbp": 15.0,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576111",
+      "source_invoice_no": "576111",
+      "items": {
+        "OR-20686": 24
+      },
+      "order_datetime": "2011-11-14T10:33:00",
+      "merchandise_value_gbp": 78.0,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576225",
+      "source_invoice_no": "576225",
+      "items": {
+        "OR-20726": 30
+      },
+      "order_datetime": "2011-11-14T13:10:00",
+      "merchandise_value_gbp": 49.5,
+      "total_quantity": 30,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576358",
+      "source_invoice_no": "576358",
+      "items": {
+        "OR-23489": 6
+      },
+      "order_datetime": "2011-11-14T16:58:00",
+      "merchandise_value_gbp": 17.34,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576382",
+      "source_invoice_no": "576382",
+      "items": {
+        "OR-20914": 6,
+        "OR-22111": 3
+      },
+      "order_datetime": "2011-11-15T09:30:00",
+      "merchandise_value_gbp": 32.55,
+      "total_quantity": 9,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-576385",
+      "source_invoice_no": "576385",
+      "items": {
+        "OR-21770": 7
+      },
+      "order_datetime": "2011-11-15T09:41:00",
+      "merchandise_value_gbp": 34.65,
+      "total_quantity": 7,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576395",
+      "source_invoice_no": "576395",
+      "items": {
+        "OR-21463": 6,
+        "OR-21464": 6
+      },
+      "order_datetime": "2011-11-15T10:38:00",
+      "merchandise_value_gbp": 61.2,
+      "total_quantity": 12,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-576539",
+      "source_invoice_no": "576539",
+      "items": {
+        "OR-22776": 1,
+        "OR-23313": 25
+      },
+      "order_datetime": "2011-11-15T12:43:00",
+      "merchandise_value_gbp": 133.7,
+      "total_quantity": 26,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-576588",
+      "source_invoice_no": "576588",
+      "items": {
+        "OR-23165": 1,
+        "OR-23166": 2,
+        "OR-23167": 2
+      },
+      "order_datetime": "2011-11-15T14:27:00",
+      "merchandise_value_gbp": 5.81,
+      "total_quantity": 5,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-576612",
+      "source_invoice_no": "576612",
+      "items": {
+        "OR-22910": 2
+      },
+      "order_datetime": "2011-11-15T16:30:00",
+      "merchandise_value_gbp": 5.9,
+      "total_quantity": 2,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576659",
+      "source_invoice_no": "576659",
+      "items": {
+        "OR-23702": 1
+      },
+      "order_datetime": "2011-11-16T11:09:00",
+      "merchandise_value_gbp": 21.0,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576691",
+      "source_invoice_no": "576691",
+      "items": {
+        "OR-23356": 48
+      },
+      "order_datetime": "2011-11-16T12:21:00",
+      "merchandise_value_gbp": 237.6,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576782",
+      "source_invoice_no": "576782",
+      "items": {
+        "OR-22826": 4
+      },
+      "order_datetime": "2011-11-16T13:36:00",
+      "merchandise_value_gbp": 340.0,
+      "total_quantity": 4,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576790",
+      "source_invoice_no": "576790",
+      "items": {
+        "OR-22776": 5
+      },
+      "order_datetime": "2011-11-16T13:59:00",
+      "merchandise_value_gbp": 49.75,
+      "total_quantity": 5,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576826",
+      "source_invoice_no": "576826",
+      "items": {
+        "OR-23497": 24,
+        "OR-23570": 12
+      },
+      "order_datetime": "2011-11-16T14:28:00",
+      "merchandise_value_gbp": 49.8,
+      "total_quantity": 36,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-576849",
+      "source_invoice_no": "576849",
+      "items": {
+        "OR-22720": 2,
+        "OR-23227": 3,
+        "OR-23404": 2
+      },
+      "order_datetime": "2011-11-16T15:39:00",
+      "merchandise_value_gbp": 23.55,
+      "total_quantity": 7,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-576877",
+      "source_invoice_no": "576877",
+      "items": {
+        "OR-21014": 24
+      },
+      "order_datetime": "2011-11-16T16:43:00",
+      "merchandise_value_gbp": 6.96,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-576915",
+      "source_invoice_no": "576915",
+      "items": {
+        "OR-23165": 6,
+        "OR-23166": 6,
+        "OR-23167": 10
+      },
+      "order_datetime": "2011-11-17T10:21:00",
+      "merchandise_value_gbp": 25.7,
+      "total_quantity": 22,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-576958",
+      "source_invoice_no": "576958",
+      "items": {
+        "OR-46000S": 9
+      },
+      "order_datetime": "2011-11-17T11:48:00",
+      "merchandise_value_gbp": 13.05,
+      "total_quantity": 9,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577100",
+      "source_invoice_no": "577100",
+      "items": {
+        "OR-22086": 20
+      },
+      "order_datetime": "2011-11-17T16:51:00",
+      "merchandise_value_gbp": 59.0,
+      "total_quantity": 20,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577129",
+      "source_invoice_no": "577129",
+      "items": {
+        "OR-22178": 24
+      },
+      "order_datetime": "2011-11-17T19:52:00",
+      "merchandise_value_gbp": 46.8,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577138",
+      "source_invoice_no": "577138",
+      "items": {
+        "OR-20936": 6
+      },
+      "order_datetime": "2011-11-18T09:03:00",
+      "merchandise_value_gbp": 17.7,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577140",
+      "source_invoice_no": "577140",
+      "items": {
+        "OR-23382": 4,
+        "OR-23569": 4,
+        "OR-23581": 10
+      },
+      "order_datetime": "2011-11-18T09:10:00",
+      "merchandise_value_gbp": 55.6,
+      "total_quantity": 18,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-577166",
+      "source_invoice_no": "577166",
+      "items": {
+        "OR-22910": 40
+      },
+      "order_datetime": "2011-11-18T10:37:00",
+      "merchandise_value_gbp": 102.0,
+      "total_quantity": 40,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577177",
+      "source_invoice_no": "577177",
+      "items": {
+        "OR-23084": 2
+      },
+      "order_datetime": "2011-11-18T11:10:00",
+      "merchandise_value_gbp": 4.16,
+      "total_quantity": 2,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577179",
+      "source_invoice_no": "577179",
+      "items": {
+        "OR-21116": 12,
+        "OR-21523": 4
+      },
+      "order_datetime": "2011-11-18T11:20:00",
+      "merchandise_value_gbp": 92.4,
+      "total_quantity": 16,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-577382",
+      "source_invoice_no": "577382",
+      "items": {
+        "OR-21080": 2,
+        "OR-21086": 6,
+        "OR-21094": 8
+      },
+      "order_datetime": "2011-11-18T16:48:00",
+      "merchandise_value_gbp": 12.4,
+      "total_quantity": 16,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-577510",
+      "source_invoice_no": "577510",
+      "items": {
+        "OR-21876": 12
+      },
+      "order_datetime": "2011-11-20T12:46:00",
+      "merchandise_value_gbp": 19.8,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577553",
+      "source_invoice_no": "577553",
+      "items": {
+        "OR-22178": 36
+      },
+      "order_datetime": "2011-11-20T15:30:00",
+      "merchandise_value_gbp": 70.2,
+      "total_quantity": 36,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577607",
+      "source_invoice_no": "577607",
+      "items": {
+        "OR-22947": 12
+      },
+      "order_datetime": "2011-11-21T09:21:00",
+      "merchandise_value_gbp": 95.4,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577780",
+      "source_invoice_no": "577780",
+      "items": {
+        "OR-22483": 1
+      },
+      "order_datetime": "2011-11-21T16:14:00",
+      "merchandise_value_gbp": 2.95,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577792",
+      "source_invoice_no": "577792",
+      "items": {
+        "OR-22112": 3,
+        "OR-22114": 4
+      },
+      "order_datetime": "2011-11-21T16:36:00",
+      "merchandise_value_gbp": 31.85,
+      "total_quantity": 7,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-577802",
+      "source_invoice_no": "577802",
+      "items": {
+        "OR-22910": 10
+      },
+      "order_datetime": "2011-11-21T17:10:00",
+      "merchandise_value_gbp": 29.5,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577840",
+      "source_invoice_no": "577840",
+      "items": {
+        "OR-21238": 16,
+        "OR-21242": 16
+      },
+      "order_datetime": "2011-11-22T10:34:00",
+      "merchandise_value_gbp": 40.64,
+      "total_quantity": 32,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-577843",
+      "source_invoice_no": "577843",
+      "items": {
+        "OR-79321": 48
+      },
+      "order_datetime": "2011-11-22T10:39:00",
+      "merchandise_value_gbp": 237.6,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-577848",
+      "source_invoice_no": "577848",
+      "items": {
+        "OR-22138": 9
+      },
+      "order_datetime": "2011-11-22T10:59:00",
+      "merchandise_value_gbp": 44.55,
+      "total_quantity": 9,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578012",
+      "source_invoice_no": "578012",
+      "items": {
+        "OR-22138": 12
+      },
+      "order_datetime": "2011-11-22T12:54:00",
+      "merchandise_value_gbp": 59.4,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578042",
+      "source_invoice_no": "578042",
+      "items": {
+        "OR-22826": 6
+      },
+      "order_datetime": "2011-11-22T14:25:00",
+      "merchandise_value_gbp": 510.0,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578064",
+      "source_invoice_no": "578064",
+      "items": {
+        "OR-23344": 50
+      },
+      "order_datetime": "2011-11-22T15:37:00",
+      "merchandise_value_gbp": 104.0,
+      "total_quantity": 50,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578070",
+      "source_invoice_no": "578070",
+      "items": {
+        "OR-23681": 10
+      },
+      "order_datetime": "2011-11-22T15:50:00",
+      "merchandise_value_gbp": 16.5,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578096",
+      "source_invoice_no": "578096",
+      "items": {
+        "OR-22086": 20,
+        "OR-23084": 12
+      },
+      "order_datetime": "2011-11-22T17:26:00",
+      "merchandise_value_gbp": 83.96,
+      "total_quantity": 32,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-578150",
+      "source_invoice_no": "578150",
+      "items": {
+        "OR-23583": 10
+      },
+      "order_datetime": "2011-11-23T11:18:00",
+      "merchandise_value_gbp": 16.5,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578152",
+      "source_invoice_no": "578152",
+      "items": {
+        "OR-21843": 12
+      },
+      "order_datetime": "2011-11-23T11:21:00",
+      "merchandise_value_gbp": 131.4,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578154",
+      "source_invoice_no": "578154",
+      "items": {
+        "OR-20728": 1
+      },
+      "order_datetime": "2011-11-23T11:30:00",
+      "merchandise_value_gbp": 1.65,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578192",
+      "source_invoice_no": "578192",
+      "items": {
+        "OR-22061": 12
+      },
+      "order_datetime": "2011-11-23T11:42:00",
+      "merchandise_value_gbp": 102.0,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578232",
+      "source_invoice_no": "578232",
+      "items": {
+        "OR-22826": 1
+      },
+      "order_datetime": "2011-11-23T12:13:00",
+      "merchandise_value_gbp": 85.0,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578291",
+      "source_invoice_no": "578291",
+      "items": {
+        "OR-22086": 12,
+        "OR-23493": 10
+      },
+      "order_datetime": "2011-11-23T14:18:00",
+      "merchandise_value_gbp": 54.9,
+      "total_quantity": 22,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-578311",
+      "source_invoice_no": "578311",
+      "items": {
+        "OR-23581": 10
+      },
+      "order_datetime": "2011-11-23T16:22:00",
+      "merchandise_value_gbp": 20.8,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578451",
+      "source_invoice_no": "578451",
+      "items": {
+        "OR-22465": 48
+      },
+      "order_datetime": "2011-11-24T12:27:00",
+      "merchandise_value_gbp": 69.6,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578684",
+      "source_invoice_no": "578684",
+      "items": {
+        "OR-22470": 6,
+        "OR-23322": 6
+      },
+      "order_datetime": "2011-11-25T08:59:00",
+      "merchandise_value_gbp": 35.4,
+      "total_quantity": 12,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-578708",
+      "source_invoice_no": "578708",
+      "items": {
+        "OR-23344": 20,
+        "OR-23444": 1
+      },
+      "order_datetime": "2011-11-25T11:21:00",
+      "merchandise_value_gbp": 56.6,
+      "total_quantity": 21,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-578745",
+      "source_invoice_no": "578745",
+      "items": {
+        "OR-21638": 18
+      },
+      "order_datetime": "2011-11-25T11:36:00",
+      "merchandise_value_gbp": 37.8,
+      "total_quantity": 18,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578823",
+      "source_invoice_no": "578823",
+      "items": {
+        "OR-23553": 6
+      },
+      "order_datetime": "2011-11-25T14:00:00",
+      "merchandise_value_gbp": 75.0,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578847",
+      "source_invoice_no": "578847",
+      "items": {
+        "OR-21479": 1
+      },
+      "order_datetime": "2011-11-25T17:31:00",
+      "merchandise_value_gbp": 4.25,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-578857",
+      "source_invoice_no": "578857",
+      "items": {
+        "OR-23497": 12,
+        "OR-23582": 10
+      },
+      "order_datetime": "2011-11-27T11:18:00",
+      "merchandise_value_gbp": 38.2,
+      "total_quantity": 22,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-578938",
+      "source_invoice_no": "578938",
+      "items": {
+        "OR-21181": 12
+      },
+      "order_datetime": "2011-11-27T13:07:00",
+      "merchandise_value_gbp": 25.2,
+      "total_quantity": 12,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579015",
+      "source_invoice_no": "579015",
+      "items": {
+        "OR-23084": 24
+      },
+      "order_datetime": "2011-11-28T09:54:00",
+      "merchandise_value_gbp": 42.96,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579107",
+      "source_invoice_no": "579107",
+      "items": {
+        "OR-23681": 10
+      },
+      "order_datetime": "2011-11-28T11:43:00",
+      "merchandise_value_gbp": 16.5,
+      "total_quantity": 10,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579109",
+      "source_invoice_no": "579109",
+      "items": {
+        "OR-23497": 12,
+        "OR-23498": 12
+      },
+      "order_datetime": "2011-11-28T11:45:00",
+      "merchandise_value_gbp": 34.8,
+      "total_quantity": 24,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-579263",
+      "source_invoice_no": "579263",
+      "items": {
+        "OR-23498": 12,
+        "OR-23552": 6
+      },
+      "order_datetime": "2011-11-29T09:14:00",
+      "merchandise_value_gbp": 29.88,
+      "total_quantity": 18,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-579265",
+      "source_invoice_no": "579265",
+      "items": {
+        "OR-21326": 24,
+        "OR-23084": 24
+      },
+      "order_datetime": "2011-11-29T09:15:00",
+      "merchandise_value_gbp": 58.56,
+      "total_quantity": 48,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-579289",
+      "source_invoice_no": "579289",
+      "items": {
+        "OR-23497": 1,
+        "OR-23498": 1,
+        "OR-23552": 2
+      },
+      "order_datetime": "2011-11-29T11:11:00",
+      "merchandise_value_gbp": 7.06,
+      "total_quantity": 4,
+      "sku_count": 3
+    },
+    {
+      "order_id": "INV-579365",
+      "source_invoice_no": "579365",
+      "items": {
+        "OR-23084": 6
+      },
+      "order_datetime": "2011-11-29T11:54:00",
+      "merchandise_value_gbp": 12.48,
+      "total_quantity": 6,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579409",
+      "source_invoice_no": "579409",
+      "items": {
+        "OR-23531": 1
+      },
+      "order_datetime": "2011-11-29T12:38:00",
+      "merchandise_value_gbp": 6.95,
+      "total_quantity": 1,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579436",
+      "source_invoice_no": "579436",
+      "items": {
+        "OR-21822": 48
+      },
+      "order_datetime": "2011-11-29T13:21:00",
+      "merchandise_value_gbp": 37.92,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579451",
+      "source_invoice_no": "579451",
+      "items": {
+        "OR-79321": 48
+      },
+      "order_datetime": "2011-11-29T13:59:00",
+      "merchandise_value_gbp": 237.6,
+      "total_quantity": 48,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579452",
+      "source_invoice_no": "579452",
+      "items": {
+        "OR-23531": 36
+      },
+      "order_datetime": "2011-11-29T14:00:00",
+      "merchandise_value_gbp": 225.0,
+      "total_quantity": 36,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579494",
+      "source_invoice_no": "579494",
+      "items": {
+        "OR-21070": 24
+      },
+      "order_datetime": "2011-11-29T15:33:00",
+      "merchandise_value_gbp": 30.0,
+      "total_quantity": 24,
+      "sku_count": 1
+    },
+    {
+      "order_id": "INV-579543",
+      "source_invoice_no": "579543",
+      "items": {
+        "OR-23084": 2,
+        "OR-23553": 1
+      },
+      "order_datetime": "2011-11-30T10:14:00",
+      "merchandise_value_gbp": 16.66,
+      "total_quantity": 3,
+      "sku_count": 2
+    },
+    {
+      "order_id": "INV-579725",
+      "source_invoice_no": "579725",
+      "items": {
+        "OR-20668": 24
+      },
+      "order_datetime": "2011-11-30T14:21:00",
+      "merchandise_value_gbp": 2.88,
+      "total_quantity": 24,
+      "sku_count": 1
+    }
+  ]
+}

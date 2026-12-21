@@ -25,7 +25,7 @@ jobs:
       - name: Validate JSON Sample Fixtures
         run: |
           echo "Validating sample benchmark JSON fixtures..."
-          for file in $(find data/samples data/legacy -name "*.json"); do
+          for file in $(find data/samples data/legacy data/real_world -name "*.json"); do
             echo "Checking $file"
             python -m json.tool "$file" > /dev/null
           done
@@ -179,14 +179,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,backend,optimization]"
 
-      - name: Lint source and new tests with ruff
+      - name: Lint source, scripts, and tests with ruff
         run: |
-          python -m ruff check src
-          python -m ruff check tests/algorithms/test_policy_a_edge_cases.py tests/integration tests/e2e
+          python -m ruff check src scripts tests
 
-      - name: Run full pytest suite
+      - name: Run full pytest suite with coverage gate
         run: |
-          python -m pytest -q
+          python -m pytest -q --cov=logimind --cov=scripts --cov-fail-under=75
 
   frontend-build:
     name: Frontend Build (Vite)
@@ -205,5 +204,44 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --prefix src/frontend
 
-      - name: Build frontend
+      - name: Run frontend unit/component tests with coverage
+        run: npm --prefix src/frontend run test:coverage
+
+      - name: Build frontend (typecheck + Vite)
         run: npm --prefix src/frontend run build
+
+  frontend-e2e:
+    name: Frontend Browser E2E (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[data,backend,optimization]"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: src/frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: src/frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E
+        working-directory: src/frontend
+        run: npm run test:e2e

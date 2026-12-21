@@ -1,6 +1,8 @@
 import pytest
-from logimind.algorithms.result import verify
+
 from logimind.algorithms import optimize
+from logimind.algorithms.result import verify
+
 
 def test_capacity(tv1):
     with pytest.raises(ValueError): verify(tv1,{'A':'K1','B':'K1','C':'K1'})

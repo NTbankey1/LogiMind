@@ -5,6 +5,21 @@ for LogiMind, overseen by **TV2 (Data & Test Dataset)**. The authoritative field
 definitions are in [`docs/data-dictionary.md`](../docs/data-dictionary.md);
 Policy A is described in [`docs/mathematical-model.md`](../docs/mathematical-model.md).
 
+## Data sources at a glance
+
+The authoritative source register is [`docs/data-sources.md`](../docs/data-sources.md)
+(URLs, licenses, hashes, privacy notes, observed vs derived/simulated/assumed).
+Mandatory usage rules are in [`docs/data-usage-policy.md`](../docs/data-usage-policy.md)
+and third-party license/attribution notices are in
+[`THIRD_PARTY_DATA_NOTICES.md`](../THIRD_PARTY_DATA_NOTICES.md).
+
+| Data | Source note | License |
+| :--- | :--- | :--- |
+| `samples/*.json` | Synthetic, repository-authored/generated fixtures — **not real company data** | Repository MIT |
+| `legacy/benchmark_data.json` | Synthetic legacy demo, **not Policy A** | Repository MIT |
+| `real_world/real_online_retail_*.json` | UCI Online Retail (dataset 352, DOI `10.24432/C5BW33`), raw local at `data/raw/uci_online_retail/` | CC BY 4.0 |
+| `real_world/olist/real_olist_*.json` | Olist Brazilian E-Commerce, acquired via Hugging Face mirror `aviahYadler/Olist_Ecommerce_Dataset`, raw local at `data/raw/olist_brazilian_ecommerce/` | CC BY-NC-SA 4.0 |
+
 ## Directory structure
 
 ```text
@@ -23,16 +38,34 @@ data/
 │   ├── edge_zero_stock.json
 │   ├── edge_unavailable_route.json
 │   └── edge_infeasible_stock.json
+├── real_world/                 # Real-derived scenario datasets (separate from fixed samples/)
+│   ├── real_online_retail_observed.json
+│   ├── real_online_retail_derived.json
+│   ├── real_online_retail_simulated.json
+│   ├── real_online_retail_infeasible.json
+│   ├── olist/                  # Olist-derived canonical datasets (CC BY-NC-SA 4.0)
+│   └── README.md
 └── schema/
     └── dataset.schema.json     # JSON Schema Draft 2020-12
 ```
 
 `data/raw/` and `data/processed/` are local scratch areas and are ignored by Git
 (see `.gitignore`). They may be created locally but are never committed.
+When the backend starts it seeds all 10 synthetic fixtures from `data/samples/`
+and all 8 real-world-derived canonical datasets from `data/real_world/` and
+`data/real_world/olist/`, so both data groups are runnable through the API and UI
+without requiring raw downloads.
 
 `data/legacy/` is deliberately separate from `data/samples/`: every file in
 `samples/` must validate against the canonical Policy A schema, and the legacy
 prototype fixture does not.
+
+`data/real_world/` holds canonical Policy A datasets derived from UCI Online
+Retail (CC BY 4.0) with explicit provenance metadata. They are kept separate from
+`data/samples/` so the ten curated regression fixtures stay unchanged; see
+[`real_world/README.md`](real_world/README.md) and
+[`reports/real-world-data/`](../reports/real-world-data/) for methodology,
+licensing, and limitations.
 
 ## Dataset catalogue
 
@@ -49,6 +82,8 @@ prototype fixture does not.
 | `samples/edge_unavailable_route.json` | 2 / 2 / 1 | `FEASIBLE` | One order–warehouse route is omitted from `shipping_costs`. |
 | `samples/edge_infeasible_stock.json` | 2 / 1 / 1 | `INFEASIBLE` | Order demand (50) exceeds every warehouse's stock (10). |
 | `legacy/benchmark_data.json` | 3 warehouses / 2 orders | Legacy | Input for `scripts/validate_orders.py`; **not** Policy A. See [Appendix A](../docs/data-dictionary.md#appendix-a-legacy-prototype-dataset-specification). |
+| `real_world/real_online_retail_*.json` | 112 orders (4 scenarios) | Policy A | UCI Online Retail-derived scenarios; see [data-sources.md](../docs/data-sources.md#3-uci-online-retail-uci_online_retail). |
+| `real_world/olist/real_olist_*.json` | 120 orders (4 scenarios) | Policy A | Olist-derived scenarios; see [data-sources.md](../docs/data-sources.md#4-olist-brazilian-e-commerce-olist_brazilian_ecommerce). |
 
 `INFEASIBLE` means mathematically infeasible under Policy A, not structurally
 invalid. All ten files in `samples/` pass schema and semantic validation. The

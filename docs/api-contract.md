@@ -1,6 +1,6 @@
 # API Contract Specification: LogiMind
 
-> **Status:** Policy A aligned and implemented (verified 2026-12-21). Implementation: `src/logimind/backend/api.py`, `services.py`, `db.py`; contract tests: `tests/test_backend_api.py`, `tests/integration/test_backend_extended.py`, `tests/e2e/test_e2e_workflow.py`.
+> **Status:** Policy A aligned and implemented, including real-world datasets, constraint preview, What-If simulation and benchmark suite endpoints (verified 2026-12-22). Implementation: `src/logimind/backend/api.py`, `services.py`, `db.py`, `config.py`; contract tests: `tests/test_backend_api.py`, `tests/integration/test_backend_extended.py`, `tests/integration/test_health_checks.py`, `tests/integration/test_resource_limits.py`, `tests/e2e/test_e2e_workflow.py`.
 > **Base URL:** `/api/v1`
 > **Format:** `application/json`
 > **Canonical dataset contract:** [`data/schema/dataset.schema.json`](../data/schema/dataset.schema.json) and [`docs/data-dictionary.md`](data-dictionary.md)
@@ -138,8 +138,10 @@ Error and outcome codes:
 
 | Code | Meaning | HTTP |
 | :--- | :--- | :--- |
-| `VALIDATION_ERROR` | Request or dataset violates the canonical schema/semantic rules. | `400` |
+| `VALIDATION_ERROR` | Request or dataset violates the canonical schema/semantic rules or configured limits. | `400` |
 | `NOT_FOUND` | The requested dataset or run id does not exist in the detail/history endpoint. | `404` |
+| `PAYLOAD_TOO_LARGE` | Request body exceeds the configured byte limit. | `413` |
+| `SERVICE_UNAVAILABLE` | Health/readiness check failed because a dependency (SQLite) is unavailable. | `503` |
 | `INFEASIBLE` | Valid dataset; no complete Policy A allocation exists, **proven**. | `422` |
 | `SOLVER_ERROR` | Solver/model execution failed unexpectedly. | `500` |
 | `NO_SOLUTION_FOUND` | Search stopped (for example timeout or greedy baseline failure) without a complete solution and without an infeasibility proof. Returned as a normal run status, not an error envelope. | `200` |
@@ -148,7 +150,10 @@ Error and outcome codes:
 
 ## 4. Endpoints
 
-### 4.1 `GET /api/v1/health`
+### 4.1 Health endpoints
+
+`GET /api/v1/health/live` — liveness probe; it does not touch SQLite. Returns
+`200` while the application process is running:
 
 ```json
 {
@@ -157,16 +162,51 @@ Error and outcome codes:
     "status": "UP",
     "version": "0.1.0",
     "solver_backend": "logimind.algorithms",
-    "database": "connected"
+    "liveness": "UP"
   },
   "timestamp": "2026-11-11T08:00:00Z"
 }
 ```
 
+`GET /api/v1/health/ready` — readiness probe; performs a lightweight read-only
+SQLite query checking the required tables and migration state. Returns `200`
+with `status: "READY"`, `readiness: "READY"`, and `database: "connected"`.
+If the database file is missing, corrupt, or not initialized, returns `503`
+with error code `SERVICE_UNAVAILABLE` and
+`details: [{ "field": "database", "issue": "..." }]`.
+
+`GET /api/v1/health` — backward-compatible aggregate endpoint. On success it
+returns `200`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "status": "UP",
+    "version": "0.1.0",
+    "solver_backend": "logimind.algorithms",
+    "database": "connected",
+    "liveness": "UP",
+    "readiness": "READY",
+    "policy": "A",
+    "solver_engine": "logimind.algorithms (SciPy/HiGHS)",
+    "datasets_count": 18,
+    "runs_count": 0
+  },
+  "timestamp": "2026-11-11T08:00:00Z"
+}
+```
+
+If the database check fails, it returns `503 SERVICE_UNAVAILABLE`. Database
+status reflects an actual SQLite read-only query, not mere file existence.
+
 ### 4.2 `GET /api/v1/datasets`
 
 Lists stored canonical datasets. Response items contain metadata only; use the
-detail endpoint for the full dataset.
+detail endpoint for the full dataset. On startup the backend seeds all committed
+canonical datasets: 10 synthetic fixtures (`data/samples/`) plus 4 UCI Online
+Retail and 4 Olist real-world-derived datasets (`data/real_world/` and
+`data/real_world/olist/`), for 18 total.
 
 ```json
 {
@@ -175,19 +215,37 @@ detail endpoint for the full dataset.
     {
       "dataset_id": "sample-small",
       "name": "Small Feasible Benchmark",
+      "description": "Small feasible Policy A benchmark fixture",
       "policy": "A",
+      "schema_version": "1.0",
       "num_warehouses": 2,
       "num_orders": 3,
-      "num_skus": 2
+      "num_skus": 2,
+      "total_capacity": 4,
+      "dataset_kind": "BENCHMARK",
+      "is_synthetic": true,
+      "seed": 20261111,
+      "generator": "scripts/generate_dataset.py",
+      "source": "Synthetic repository fixture",
+      "source_license": "MIT License",
+      "is_derived": false,
+      "scenario_type": "synthetic_fixture",
+      "currency": "VND"
     }
   ],
   "timestamp": "2026-11-11T08:00:00Z"
 }
 ```
 
+`dataset_kind` is one of `BENCHMARK`, `EDGE_CASE`, `INFEASIBLE` or `REAL_WORLD`.
+Provenance fields (`source`, `source_license`, `is_derived`, `scenario_type`,
+`currency`) are `null` for custom inline datasets without metadata. Costs are
+displayed in the dataset currency (`VND` for synthetic fixtures, `GBP` for UCI,
+`BRL` for Olist).
+
 ### 4.3 `GET /api/v1/datasets/{dataset_id}`
 
-Returns the full canonical dataset object from §2. An unknown `dataset_id` returns `404` with error code `NOT_FOUND`.
+Returns the full canonical dataset object from §2 plus derived UI metadata: `dataset_kind`, `is_synthetic`, and `constraint_preview`. `constraint_preview` is computed by `src/logimind/backend/constraints.py` and contains `total_orders`, `total_warehouses`, `total_skus`, `total_capacity`, `capacity_balance`, `capacity_shortage`, `sku_balance[]`, `order_diagnostics[]`, `orders_without_eligible_warehouse[]` and `global_causes[]` (codes: `GLOBAL_CAPACITY_SHORTAGE`, `GLOBAL_SKU_SHORTAGE`, `NO_ELIGIBLE_WAREHOUSE_FOR_ORDER`, `COMBINATORIAL_INFEASIBILITY`). These fields are diagnostics only and never change Policy A validation. An unknown `dataset_id` returns `404` with error code `NOT_FOUND`.
 
 ### 4.4 `POST /api/v1/allocations/run`
 
@@ -219,9 +277,30 @@ Exactly one of `dataset_id` or `dataset` is required.
 ```
 
 `dataset` must validate against the canonical schema. `algorithm` is
-`BASELINE` or `MILP`. `parameters.time_limit_seconds` is a positive number;
-`parameters.seed` is an optional integer used for deterministic tie-breaking.
-There are no split, penalty, or handling parameters.
+`BASELINE` or `MILP`. `parameters.time_limit_seconds` is a positive number
+(default `30`, configurable server maximum); `null` or omitted means use the
+configured default. `parameters.seed` is an optional integer used for
+deterministic tie-breaking. There are no split, penalty, or handling parameters.
+
+**Resource limits.** The backend enforces configurable limits (environment
+variables; invalid values fall back to defaults):
+
+| Setting | Environment variable | Default |
+| :--- | :--- | :--- |
+| Default solver time limit | `LOGIMIND_DEFAULT_SOLVER_TIME_LIMIT_SECONDS` | `30` |
+| Maximum `parameters.time_limit_seconds` | `LOGIMIND_MAX_SOLVER_TIME_LIMIT_SECONDS` | `300` |
+| Maximum request body bytes | `LOGIMIND_MAX_REQUEST_BODY_BYTES` | `1048576` (1 MiB) |
+| Maximum warehouses per dataset | `LOGIMIND_MAX_DATASET_WAREHOUSES` | `100` |
+| Maximum orders per dataset | `LOGIMIND_MAX_DATASET_ORDERS` | `1000` |
+| Maximum SKUs per dataset | `LOGIMIND_MAX_DATASET_SKUS` | `200` |
+
+Requests whose body exceeds the byte limit return HTTP `413` with
+`PAYLOAD_TOO_LARGE` and `error.details[].field = "body"`. A time limit above
+the configured maximum returns `400 VALIDATION_ERROR` with
+`field = "parameters.time_limit_seconds"`. Inline and stored datasets whose
+dimensions exceed a limit return `400 VALIDATION_ERROR` with fields such as
+`dataset.orders`; values equal to a limit are accepted. The same checks apply to
+`POST /api/v1/allocations/compare`.
 
 **Successful response (`200 OK`):**
 
@@ -238,6 +317,7 @@ There are no split, penalty, or handling parameters.
     "summary": {
       "total_orders": 3,
       "assigned_orders": 3,
+      "unassigned_orders": 0,
       "shipping_cost": 12.0,
       "objective_value": 12.0,
       "solve_time_seconds": 0.12
@@ -266,7 +346,8 @@ There are no split, penalty, or handling parameters.
       "solver_message": "Optimization terminated successfully.",
       "mip_gap": 0.0,
       "best_bound": 12.0
-    }
+    },
+    "created_at": "2026-12-22T08:00:00Z"
   },
   "timestamp": "2026-11-11T08:00:00Z"
 }
@@ -282,7 +363,10 @@ Response rules:
   handling cost or penalty component.
 - `warehouse_utilization[].used_capacity_orders` counts orders, not units.
 - There is no `is_split`, `lines[].fulfilled_by`, `split_orders_count`,
-  `handling_cost`, `split_penalty_cost`, or unassigned-order field.
+  `handling_cost`, or `split_penalty_cost`. `summary.unassigned_orders` (and the
+  top-level field on run/compare summaries) is a derived diagnostic equal to
+  `total_orders - assigned_orders`; it is not a decision variable and must be
+  `0` for every complete solution.
 - `diagnostics` contains algorithm-specific evidence: `remaining_stock` for
   successful runs; `errors` for validation failures; `failed_order_id` and
   `temporary_assignments` for `BASELINE_FAILED`; `solver_message`, `mip_gap`,
@@ -319,8 +403,10 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
       "termination_reason": "HEURISTIC_COMPLETE",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
+      "unassigned_orders": 0,
       "solve_time_seconds": 0.01,
-      "summary": { "assigned_orders": 3, "shipping_cost": 12.0, "solve_time_seconds": 0.01 },
+      "created_at": "2026-12-22T08:00:00Z",
+      "summary": { "total_orders": 3, "assigned_orders": 3, "unassigned_orders": 0, "shipping_cost": 12.0, "solve_time_seconds": 0.01 },
       "allocations": [
         { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
       ],
@@ -333,8 +419,10 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
       "termination_reason": "OPTIMALITY_PROVEN",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
+      "unassigned_orders": 0,
       "solve_time_seconds": 0.12,
-      "summary": { "assigned_orders": 3, "shipping_cost": 12.0, "solve_time_seconds": 0.12 },
+      "created_at": "2026-12-22T08:00:00Z",
+      "summary": { "total_orders": 3, "assigned_orders": 3, "unassigned_orders": 0, "shipping_cost": 12.0, "solve_time_seconds": 0.12 },
       "allocations": [
         { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
       ],
@@ -343,7 +431,8 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
     },
     "comparison": {
       "cost_savings_absolute": 0.0,
-      "cost_savings_pct": 0.0
+      "cost_savings_pct": 0.0,
+      "winner": "TIE"
     }
   },
   "timestamp": "2026-11-11T08:00:00Z"
@@ -355,10 +444,7 @@ Each side also mirrors the run payload: `summary`, `allocations`, and
 `POST /api/v1/allocations/run` for that algorithm, so clients can render the
 per-order assignment without a second solver call.
 
-When baseline cannot find a complete allocation, it returns `status:
-"NO_SOLUTION_FOUND"` with `termination_reason: "BASELINE_FAILED"` (never
-`INFEASIBLE`, because greedy failure is not proof). Comparison metrics are
-`null` when either side has no complete solution; no split metric is reported.
+`comparison.winner` is `MILP`, `BASELINE`, `TIE` or `NONE` (when neither side has a complete solution). When baseline cannot find a complete allocation, it returns `status: "NO_SOLUTION_FOUND"` with `termination_reason: "BASELINE_FAILED"` (never `INFEASIBLE`, because greedy failure is not proof). Comparison metrics are `null` when either side has no complete solution; no split metric is reported. Each side includes `created_at` and `unassigned_orders`.
 Both runs (one `BASELINE`, one `MILP`) are persisted to SQLite and can be read
 back through the runs endpoints below. An invalid inline or stored dataset
 returns `400 VALIDATION_ERROR` without persisting anything.
@@ -372,6 +458,7 @@ comparative performance evidence.
 Returns stored allocation runs, newest first. Query parameters:
 
 - `dataset_id` (optional): filter by dataset id.
+- `algorithm` (optional): filter by `BASELINE` or `MILP`; any other value returns `400 VALIDATION_ERROR`.
 - `limit` (optional, default `50`, allowed `1..200`; invalid values return `400 VALIDATION_ERROR`).
 
 Example item:
@@ -394,7 +481,9 @@ Example item:
   },
   "shipping_cost": 12.0,
   "assigned_orders": 3,
+  "unassigned_orders": 0,
   "total_orders": 3,
+  "warehouses_used": 2,
   "solve_time_seconds": 0.01,
   "created_at": "2026-12-21T08:00:00Z"
 }
@@ -405,6 +494,93 @@ Example item:
 Returns one stored run in full, including `parameters`, `summary`,
 `warehouse_utilization`, `allocations`, `diagnostics`, and `created_at`. An
 unknown `run_id` returns `404` with error code `NOT_FOUND`.
+
+
+### 4.8 `POST /api/v1/allocations/simulate`
+
+What-If simulation over a stored dataset. Request fields:
+
+- `dataset_id` (required): stored canonical dataset id; unknown ids return `400 VALIDATION_ERROR` with field `dataset_id`.
+- `time_limit_seconds` (optional): positive finite number, default `15`, clamped to `30`; invalid values return `400 VALIDATION_ERROR`.
+- `capacity_overrides` (optional object): map `warehouse_id -> non-negative capacity_orders`.
+- `disabled_warehouses` (optional array): warehouse ids whose capacity is set to `0`.
+
+The endpoint runs original MILP, simulated MILP, and simulated Baseline on deep
+copies of the dataset (Policy A rules unchanged) and returns:
+
+```json
+{
+  "success": true,
+  "data": {
+    "dataset_id": "sample-small",
+    "original_milp": { "...": "run payload" },
+    "simulated_milp": { "...": "run payload" },
+    "simulated_baseline": { "...": "run payload" },
+    "original_total_capacity": 4,
+    "simulated_total_capacity": 2,
+    "delta_cost": null,
+    "delta_pct": null,
+    "rerouted_orders": [
+      {
+        "order_id": "ORD-001",
+        "original_warehouse": "WH-01",
+        "simulated_warehouse": "WH-02",
+        "original_cost": 4.0,
+        "simulated_cost": 5.0,
+        "delta_cost": 1.0
+      }
+    ],
+    "status_changed": true
+  },
+  "timestamp": "2026-12-22T08:00:00Z"
+}
+```
+
+`delta_cost = simulated_milp.shipping_cost - original_milp.shipping_cost` and
+`delta_pct` is relative to original cost; both are `null` when either side has no
+complete solution. `rerouted_orders` is populated only when both MILP runs have
+a complete solution, contains orders whose warehouse changed, and is sorted by
+absolute `delta_cost` descending. Simulation runs are not persisted in SQLite.
+
+### 4.9 `POST /api/v1/benchmarks/run-all`
+
+Runs `BASELINE` and `MILP` (30-second time limit) for every stored dataset,
+persisting each run, and returns:
+
+```json
+{
+  "success": true,
+  "data": {
+    "total_datasets": 18,
+    "executed_runs": 36,
+    "rows": [
+      {
+        "dataset_id": "sample-small",
+        "name": "Small Feasible Benchmark",
+        "dataset_kind": "BENCHMARK",
+        "num_orders": 3,
+        "num_warehouses": 2,
+        "num_skus": 2,
+        "total_capacity": 4,
+        "baseline_status": "FEASIBLE",
+        "baseline_cost": 12.0,
+        "baseline_time_seconds": 0.001,
+        "milp_status": "OPTIMAL",
+        "milp_cost": 12.0,
+        "milp_time_seconds": 0.01,
+        "savings_abs": 0.0,
+        "savings_pct": 0.0,
+        "winner": "TIE"
+      }
+    ]
+  },
+  "timestamp": "2026-12-22T08:00:00Z"
+}
+```
+
+`winner` uses the same `MILP`/`BASELINE`/`TIE`/`NONE` semantics as compare.
+`total_datasets` is the number of datasets processed, `executed_runs` is twice
+that number.
 
 ---
 

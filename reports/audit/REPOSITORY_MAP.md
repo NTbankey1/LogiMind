@@ -1,7 +1,7 @@
 # Repository Map — LogiMind
 
 > Audit date: 2026-12-21
-> Branch: `feat/integration-audit` (baseline commit `b1ab218`; audit changes are in the working tree, not committed)
+> Branch at audit: `feat/integration-audit` (baseline commit `b1ab218`; audit changes were later committed as `90bd9f6` and merged into `main` via PR #21, merge commit `3d25607`). Current follow-up: `fix/post-audit-improvements`.
 > Repository: `https://github.com/NTbankey1/LogiMind`
 
 ## 1. Actual repository structure
@@ -23,7 +23,7 @@ LogiMind/
 │   │   integration-guide.md, project-overview.md, glossary.md, index.md
 │   ├── decisions/0001..0005 + README.md    # ADRs
 │   ├── project-management/                 # status, tracker, plans, cleanup record
-│   ├── audit/                              # historical 2026-12-07 audit + ui-demo
+│   ├── audit/                              # historical 2026-12-07 audit + ui-demo (updated 2026-12-22)
 │   └── reference/project-analysis.docx
 ├── reports/
 │   ├── optimization/{benchmark.py,benchmark.md,benchmark_results.json}
@@ -48,8 +48,9 @@ LogiMind/
 │   │       ├── main.py                     # app, lifespan, CORS
 │   │       └── schemas.py                  # TypedDict contract documentation
 │   └── frontend/
-│       ├── index.html, package.json, vite.config.js
-│       └── src/{main.jsx, style.css, services/api.js}
+│       ├── index.html, package.json, tsconfig.json, vite.config.js, vitest.config.js, playwright.config.js
+│       ├── e2e/                              # 10 Playwright E2E tests + deterministic runner
+│       └── src/{main.tsx, App.tsx, types.ts, index.css, api.ts, pages/, components/, utils/} + 11 Vitest tests
 ├── tests/
 │   ├── algorithms/                         # 54 solver tests
 │   ├── integration/                        # 21 API/DB tests
@@ -111,7 +112,7 @@ dataset JSON (data/samples or inline request)
 | `src/logimind/algorithms/optimizer.py` validator loading | Loads `scripts/validate_dataset.py` by repository path (cached). Works in repository checkout/editable install; a non-editable wheel outside a checkout would not find it. Documented limitation (P3). |
 | `src/logimind/backend/schemas.py` | Was 0 bytes; now contains TypedDict contract definitions (not used for runtime validation; canonical validator is the runtime check). |
 | `src/frontend/` tests | No unit/component test runner or TypeScript; only Vite build and manual browser verification. |
-| `docs/audit/ui-demo/` | Screenshots/video from 2026-12-07, not re-captured after the 2026-12-21 UI updates. |
+| `docs/audit/ui-demo/` | Screenshots/video re-captured 2026-12-22 on the integrated React 19 + Tailwind UI (22 desktop/mobile screenshots, `demo.mp4`, `ui-check-report.json`; tái lập bằng `npm --prefix src/frontend run demo:capture`). |
 | `docs/audit/initial-audit.md`, `final-audit-report.md`, `test-results.md` | Historical 2026-12-07 documents; marked as historical and linked to current `reports/audit/`. |
 | `docs/reference/project-analysis.docx` | Binary academic reference; not parsed/audited. |
 | Ruff on `tests/` and `scripts/` | Legacy style warnings remain in originally committed tests/scripts; new tests and all `src/` are lint-clean. |

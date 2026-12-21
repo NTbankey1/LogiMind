@@ -44,7 +44,7 @@ flowchart TD
     TV6 -->|Minh chứng nghiệm thu| Lead["Project Lead / các bên liên quan"]
 ```
 
-**Trạng thái triển khai thực tế (2026-12-21):** TV1–TV5 đã được triển khai trong `src/logimind/algorithms/`, `src/logimind/backend/`, `src/frontend/`; TV2 ở `data/` và `scripts/`; TV6 có 141 test, CI 4 job và báo cáo audit. `scripts/validate_orders.py` vẫn là prototype độc lập, không phải module tích hợp.
+**Trạng thái triển khai thực tế (2026-12-22):** TV1–TV5 đã được triển khai trong `src/logimind/algorithms/`, `src/logimind/backend/`, `src/frontend/`; TV2 ở `data/` và `scripts/`; TV6 có 182 Python test + 13 Vitest + 11 Playwright E2E, coverage gate, CI 5 job và báo cáo audit. `scripts/validate_orders.py` vẫn là prototype độc lập, không phải module tích hợp.
 
 ---
 
@@ -59,7 +59,7 @@ Các cổng tuần tự. Một cổng chỉ mở khi minh chứng thoát của n
 | **G2 — Fixture sẵn sàng** | G0, G1 hoàn tất | Mười fixture chuẩn; validator schema; bộ kiểm chứng khả thi | TV2 chạy validator; TV6 kiểm tra độc lập schema và edge case | Mọi fixture pass kiểm tra; kết quả mong đợi được ghi | **Completed (TV2)** — TV6 kiểm chứng độc lập còn chờ |
 | **G3 — Bộ giải sẵn sàng** | G1, G2 hoàn tất | Baseline, MILP, adapter bộ giải, unit test, báo cáo benchmark | TV3 chạy test; TV6 kiểm tra bất biến độc lập | Bộ giải dùng đầu vào chuẩn và trả output theo hợp đồng | **Completed (2026-12-21)** |
 | **G4 — Backend sẵn sàng** | G3 hoàn tất | Endpoint FastAPI, schema SQLite, lưu trữ, xử lý timeout, contract test | Test TV5; contract test của TV6 trên fixture | API khớp hợp đồng đã chốt, lưu và đọc lại kết quả | **Completed (2026-12-21)** |
-| **G5 — Frontend sẵn sàng** | G1, G4 hoàn tất | UI gọi API thật; lệnh khởi động được ghi | Demo TV4; walkthrough của TV6 | Người dùng chọn dữ liệu, chạy phân bổ và xem kết quả | **Completed một phần** — thiếu E2E trình duyệt tự động |
+| **G5 — Frontend sẵn sàng** | G1, G4 hoàn tất | UI gọi API thật; lệnh khởi động được ghi | Demo TV4; walkthrough của TV6 | Người dùng chọn dữ liệu, chạy phân bổ và xem kết quả | **Completed** — TypeScript strict, Vitest component test coverage gate, Playwright E2E |
 | **G6 — Nghiệm thu hệ thống** | G2–G5 hoàn tất | Báo cáo test đã chạy; so sánh benchmark; minh chứng E2E API/DB; hạn chế đã biết | TV6 chạy toàn bộ test; Project Lead review | Tiêu chí nghiệm thu đạt; gói minh chứng được lưu | **In Progress** — xem `reports/audit/` |
 
 ### Chính sách cổng
@@ -150,7 +150,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Phân bổ, phân rã chi phí, mức sử dụng và trạng thái chỉ dùng trường Policy A đã ghi (một kho mỗi đơn)
 - [ ] Luồng E2E được ghi cho TV6
 
-**Hiện tại (2026-12-21):** frontend trong `src/frontend/` gọi API thật (`services/api.js`), build Vite thành công, có loading/error/empty states, chọn thuật toán và lịch sử; chưa có E2E trình duyệt tự động/TypeScript.
+**Hiện tại (2026-12-22):** frontend trong `src/frontend/` dùng React 19 + Vite + Tailwind CSS 4 + TypeScript strict (`App.tsx`, `api.ts`), gọi API thật, có loading/error/empty states, chọn thuật toán, What-If, benchmark suite, báo cáo CSV, provenance/tiền tệ, lịch sử, 13 Vitest component/unit test với coverage gate, 11 Playwright E2E test và bundle đã tách chunk.
 
 ### 5.6. Xuyên suốt
 
@@ -160,7 +160,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Trạng thái tài liệu khớp trạng thái triển khai
 - [ ] CI chạy test và được yêu cầu trước khi merge
 
-**Hiện tại (2026-12-21):** CI có 4 job (hygiene, TV2 dataset/feasibility, ruff + pytest, frontend build); required-status-check cần cấu hình trên GitHub.
+**Hiện tại (2026-12-21):** CI có 5 job (hygiene, TV2 dataset/feasibility, ruff `src scripts tests` + pytest coverage gate, frontend Vitest coverage + typecheck/build, Playwright E2E); required-status-check cần cấu hình trên GitHub.
 
 ---
 
@@ -186,11 +186,11 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 | Mô hình TV1 | **Có** (trong repo) | Policy A, requirements và mathematical model đồng bộ, đã được implementation tuân thủ |
 | Dữ liệu TV2 | **Có** | Schema, từ điển, mười fixture, validator, generator, bộ kiểm chứng và 60 test |
 | Bộ giải TV3 | **Có** | Baseline/MILP SciPy/HiGHS, adapter `optimize()`, 54 test và benchmark |
-| Backend TV5 | **Có** | FastAPI, SQLite `sqlite3`, history endpoints, 24 test |
-| Frontend TV4 | **Có** (thiếu E2E trình duyệt) | React + Vite gọi API thật, build thành công |
-| Harness TV6 | **Có** | 141 test, CI 4 job, báo cáo audit và benchmark |
+| Backend TV5 | **Có** | FastAPI, SQLite `sqlite3`, history endpoints, health/resource limits; 25 API/health/limits + 10 DB test |
+| Frontend TV4 | **Có** | React 19 + Vite + Tailwind + TypeScript strict, build thành công, 13 Vitest test (coverage gate) + 11 Playwright E2E test |
+| Harness TV6 | **Có** | 182 Python test + 13 Vitest + 11 Playwright E2E, coverage gate Python/frontend, CI 5 job, báo cáo audit và benchmark (gồm 300 đơn) |
 
-**Kết luận (2026-12-21):** TV1–TV5 đã sẵn sàng tích hợp trong repository; còn lại E2E trình duyệt tự động, TypeScript/coverage và sign-off quy trình ngoài repository. Prototype cũ `scripts/validate_orders.py` vẫn không thuộc module Policy A.
+**Kết luận (2026-12-21):** TV1–TV5 đã sẵn sàng tích hợp trong repository; còn lại E2E đa trình duyệt/accessibility, xác thực/rate limit/security scanning và sign-off quy trình ngoài repository. Prototype cũ `scripts/validate_orders.py` vẫn không thuộc module Policy A.
 
 ---
 

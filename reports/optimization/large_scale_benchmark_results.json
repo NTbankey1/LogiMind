@@ -1,0 +1,36 @@
+{
+  "config": {
+    "dataset_id": "benchmark-large-300",
+    "name": "Generated Large Benchmark (300 orders)",
+    "warehouses": 12,
+    "orders": 300,
+    "skus": 15,
+    "seed": 20261221,
+    "repeats": 3,
+    "time_limit_seconds": 30
+  },
+  "rows": [
+    {
+      "dataset": "generated_300x12x15",
+      "algorithm": "BASELINE",
+      "status": "NO_SOLUTION_FOUND",
+      "termination_reason": "BASELINE_FAILED",
+      "cost": null,
+      "assigned": 0,
+      "unassigned": 300,
+      "runtime_seconds": 0.0048366779992647935,
+      "mip_gap": null
+    },
+    {
+      "dataset": "generated_300x12x15",
+      "algorithm": "MILP",
+      "status": "OPTIMAL",
+      "termination_reason": "OPTIMALITY_PROVEN",
+      "cost": 1686.92,
+      "assigned": 300,
+      "unassigned": 0,
+      "runtime_seconds": 4.129095719999896,
+      "mip_gap": 0.0
+    }
+  ]
+}

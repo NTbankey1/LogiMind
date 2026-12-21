@@ -1,0 +1,35 @@
+{
+  "dataset_name": "UCI Online Retail",
+  "source_url": "https://archive.ics.uci.edu/dataset/352/online+retail",
+  "direct_download_url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+  "doi": "10.24432/C5BW33",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+  "attribution": "Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33.",
+  "downloaded_at": "2026-12-22",
+  "data_period": "2010-12-01/2011-12-09 (observed invoice timestamps in raw workbook)",
+  "original_filenames": [
+    "online+retail.zip",
+    "Online Retail.xlsx"
+  ],
+  "files": [
+    {
+      "filename": "online+retail.zip",
+      "path": "data/raw/uci_online_retail/online+retail.zip",
+      "sha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b",
+      "size_bytes": 23715478
+    },
+    {
+      "filename": "Online Retail.xlsx",
+      "path": "data/raw/uci_online_retail/Online Retail.xlsx",
+      "sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+      "size_bytes": 23715344
+    }
+  ],
+  "storage_note": "Raw files are stored under data/raw/ (git-ignored local scratch) and are not redistributed in this repository; canonical derived datasets are committed under data/real_world/ with CC BY 4.0 attribution.",
+  "known_limitations": [
+    "No warehouse/seller identifiers, facility locations, inventory snapshots, warehouse capacity, shipping/freight costs, package weight/dimensions, or delivery deadlines.",
+    "Transactions contain cancellation invoices (C-prefixed), negative quantities, zero/negative prices, missing CustomerID/Description values, and non-product stock codes (POST, DOT, M, etc.).",
+    "CustomerID is not exported or included in any generated canonical dataset."
+  ],
+  "manual_download_procedure": "Open https://archive.ics.uci.edu/dataset/352/online+retail in a browser, accept the CC BY 4.0 terms, download online+retail.zip, extract Online Retail.xlsx, and place both under data/raw/uci_online_retail/. Then rerun the pipeline command."
+}

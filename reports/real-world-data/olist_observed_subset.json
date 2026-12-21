@@ -1,0 +1,4162 @@
+{
+  "source": "Brazilian E-Commerce Public Dataset by Olist",
+  "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+  "mirror_url": "https://huggingface.co/datasets/aviahYadler/Olist_Ecommerce_Dataset",
+  "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+  "transformation_version": "1.0.0",
+  "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id.",
+  "quality_stats": {
+    "source_files": {
+      "olist_orders_dataset.csv": {
+        "filename": "olist_orders_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_orders_dataset.csv",
+        "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+        "size_bytes": 17654914
+      },
+      "olist_order_items_dataset.csv": {
+        "filename": "olist_order_items_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_order_items_dataset.csv",
+        "sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+        "size_bytes": 15438671
+      },
+      "olist_products_dataset.csv": {
+        "filename": "olist_products_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_products_dataset.csv",
+        "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+        "size_bytes": 2379446
+      },
+      "olist_sellers_dataset.csv": {
+        "filename": "olist_sellers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_sellers_dataset.csv",
+        "sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+        "size_bytes": 174703
+      },
+      "olist_customers_dataset.csv": {
+        "filename": "olist_customers_dataset.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/olist_customers_dataset.csv",
+        "sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+        "size_bytes": 9033957
+      },
+      "product_category_name_translation.csv": {
+        "filename": "product_category_name_translation.csv",
+        "path": "data/raw/olist_brazilian_ecommerce/product_category_name_translation.csv",
+        "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278",
+        "size_bytes": 2613
+      }
+    },
+    "headers": {
+      "olist_orders_dataset.csv": [
+        "order_id",
+        "customer_id",
+        "order_status",
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date"
+      ],
+      "olist_order_items_dataset.csv": [
+        "order_id",
+        "order_item_id",
+        "product_id",
+        "seller_id",
+        "shipping_limit_date",
+        "price",
+        "freight_value"
+      ],
+      "olist_products_dataset.csv": [
+        "product_id",
+        "product_category_name",
+        "product_name_lenght",
+        "product_description_lenght",
+        "product_photos_qty",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm"
+      ],
+      "olist_sellers_dataset.csv": [
+        "seller_id",
+        "seller_zip_code_prefix",
+        "seller_city",
+        "seller_state"
+      ],
+      "olist_customers_dataset.csv": [
+        "customer_id",
+        "customer_unique_id",
+        "customer_zip_code_prefix",
+        "customer_city",
+        "customer_state"
+      ],
+      "product_category_name_translation.csv": [
+        "product_category_name",
+        "product_category_name_english"
+      ]
+    },
+    "raw_row_counts": {
+      "olist_orders_dataset.csv": 99441,
+      "olist_order_items_dataset.csv": 112650,
+      "olist_products_dataset.csv": 32951,
+      "olist_sellers_dataset.csv": 3095,
+      "olist_customers_dataset.csv": 99441,
+      "product_category_name_translation.csv": 71
+    },
+    "missing_values": {
+      "olist_orders_dataset.csv": {
+        "order_id": 0,
+        "customer_id": 0,
+        "order_status": 0,
+        "order_purchase_timestamp": 0,
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965,
+        "order_estimated_delivery_date": 0
+      },
+      "olist_order_items_dataset.csv": {
+        "order_id": 0,
+        "order_item_id": 0,
+        "product_id": 0,
+        "seller_id": 0,
+        "shipping_limit_date": 0,
+        "price": 0,
+        "freight_value": 0
+      },
+      "olist_products_dataset.csv": {
+        "product_id": 0,
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "olist_sellers_dataset.csv": {
+        "seller_id": 0,
+        "seller_zip_code_prefix": 0,
+        "seller_city": 0,
+        "seller_state": 0
+      },
+      "olist_customers_dataset.csv": {
+        "customer_id": 0,
+        "customer_unique_id": 0,
+        "customer_zip_code_prefix": 0,
+        "customer_city": 0,
+        "customer_state": 0
+      },
+      "product_category_name_translation.csv": {
+        "product_category_name": 0,
+        "product_category_name_english": 0
+      }
+    },
+    "order_status_counts": {
+      "approved": 2,
+      "canceled": 625,
+      "created": 5,
+      "delivered": 96478,
+      "invoiced": 314,
+      "processing": 301,
+      "shipped": 1107,
+      "unavailable": 609
+    },
+    "purchase_timestamp_min": "2016-09-04 21:15:19",
+    "purchase_timestamp_max": "2018-10-17 17:30:18",
+    "unique_orders": 99441,
+    "unique_products": 32951,
+    "unique_sellers": 3095,
+    "unique_customers": 99441,
+    "orders_with_valid_items": 98666,
+    "single_seller_orders": 97388,
+    "multi_seller_orders": 1278,
+    "multi_seller_pct": 1.2953,
+    "item_rejections": {},
+    "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id.",
+    "candidate_orders_after_filters": 2081,
+    "eligible_orders_with_top_skus": 1918,
+    "selected_orders": 120,
+    "selected_skus": 32,
+    "selected_sellers": 4,
+    "selected_item_rows": 126,
+    "selected_units": 126,
+    "selected_freight_brl_total": 2936.19,
+    "selected_freight_brl_min": 9.69,
+    "selected_freight_brl_median": 21.11,
+    "selected_freight_brl_max": 89.46,
+    "selected_merchandise_brl_total": 15724.46,
+    "selected_weight_g_total": 309345,
+    "selected_weight_g_missing_orders": 0,
+    "selected_mean_order_weight_g": 2577.88,
+    "selected_period_start": "2017-01-17 16:59:30",
+    "selected_period_end": "2017-06-12 17:53:24",
+    "selected_customer_states_top": [
+      [
+        "RJ",
+        30
+      ],
+      [
+        "SP",
+        30
+      ],
+      [
+        "MG",
+        12
+      ],
+      [
+        "SC",
+        9
+      ],
+      [
+        "MA",
+        6
+      ],
+      [
+        "PR",
+        5
+      ],
+      [
+        "RS",
+        5
+      ],
+      [
+        "BA",
+        4
+      ],
+      [
+        "PA",
+        4
+      ],
+      [
+        "GO",
+        3
+      ]
+    ],
+    "selected_seller_states": {
+      "MG": 30,
+      "RJ": 30,
+      "RS": 30,
+      "SP": 30
+    },
+    "selected_mean_actual_delivery_days": 12.22,
+    "selected_mean_estimated_delivery_days": 27.87,
+    "selected_delivered_late_orders": 2,
+    "freight_model_pair_count": 335,
+    "freight_model_pair_observations": 42950
+  },
+  "sku_catalogue": {
+    "OL-SKU-096e14458100c2b6d10f72d69f80cf34": "Olist toys [096e14458100c2b6d10f72d69f80cf34]",
+    "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": "Olist toys [0dcbc0d012d42719216ea7dff6b90a6f]",
+    "OL-SKU-0f3288619c16188d156acc3ba91f36ab": "Olist sports_leisure [0f3288619c16188d156acc3ba91f36ab]",
+    "OL-SKU-130482add9fd75ccb6c57ba007694a2d": "Olist computers_accessories [130482add9fd75ccb6c57ba007694a2d]",
+    "OL-SKU-1357d7d30c1609c50ad43a42a204286c": "Olist furniture_decor [1357d7d30c1609c50ad43a42a204286c]",
+    "OL-SKU-154e7e31ebfa092203795c972e5804a6": "Olist health_beauty [154e7e31ebfa092203795c972e5804a6]",
+    "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": "Olist auto [159ec57903b1ef5807cc73ebf66d12c6]",
+    "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": "Olist computers_accessories [1612209b0b37fbe80e1e8e1b7d19ca1d]",
+    "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": "Olist toys [21a95b5525c6d658ff4e5e1b50f7c02d]",
+    "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": "Olist perfumery [22c5ddc22ea8cae84fc9917def682dc6]",
+    "OL-SKU-2b4609f8948be18874494203496bc318": "Olist health_beauty [2b4609f8948be18874494203496bc318]",
+    "OL-SKU-2d4086091519b04cd687a38e33dc276c": "Olist computers_accessories [2d4086091519b04cd687a38e33dc276c]",
+    "OL-SKU-33d26f298db59a201858e0248d9cee6c": "Olist toys [33d26f298db59a201858e0248d9cee6c]",
+    "OL-SKU-3a05a947f28cf46d789adedc107d7595": "Olist sports_leisure [3a05a947f28cf46d789adedc107d7595]",
+    "OL-SKU-3d36ef6c6d553500f4240920658689e3": "Olist toys [3d36ef6c6d553500f4240920658689e3]",
+    "OL-SKU-4af813a3e5bc89370ef80fe126542076": "Olist toys [4af813a3e5bc89370ef80fe126542076]",
+    "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": "Olist computers_accessories [4b456247c6fd6370f0c01903b0c6d67d]",
+    "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": "Olist garden_tools [52c80cedd4e90108bf4fa6a206ef6b03]",
+    "OL-SKU-7642ddbf174d9a97119510f56be6c201": "Olist toys [7642ddbf174d9a97119510f56be6c201]",
+    "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": "Olist health_beauty [7c1bd920dbdf22470b68bde975dd3ccf]",
+    "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": "Olist toys [8c0c3a8ad1d1896e7d9d66921a4b66ab]",
+    "OL-SKU-8c591ab0ca519558779df02023177f44": "Olist garden_tools [8c591ab0ca519558779df02023177f44]",
+    "OL-SKU-982565327a800a467fffeac070672ea6": "Olist electronics [982565327a800a467fffeac070672ea6]",
+    "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": "Olist perfumery [bbaef2eadf31fe3ea6702077398be06c]",
+    "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": "Olist toys [bd7cd34fc6d02e730221b11edc354aae]",
+    "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": "Olist perfumery [bf35317e81a1e1477a2256328bce9e9f]",
+    "OL-SKU-c4baedd846ed09b85f78a781b522f126": "Olist garden_tools [c4baedd846ed09b85f78a781b522f126]",
+    "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": "Olist computers_accessories [c629f814c92825a1e5ec157ce8a25bd9]",
+    "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": "Olist computers_accessories [d1c427060a0f73f6b889a5c7c61f2ac4]",
+    "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": "Olist toys [dc404a1496a08f9f5540c8b5d4b92925]",
+    "OL-SKU-de845f191115e91fadc9624c144488c7": "Olist computers_accessories [de845f191115e91fadc9624c144488c7]",
+    "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": "Olist computers_accessories [f7e0fa615b386bc9a8b9eb52bc1fff76]"
+  },
+  "seller_catalogue": {
+    "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": {
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "city": "rio de janeiro",
+      "state": "RJ"
+    },
+    "OL-SELLER-87142160b41353c4e5fca2360caf6f92": {
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "city": "porto alegre",
+      "state": "RS"
+    },
+    "OL-SELLER-a1043bafd471dff536d0c462352beb48": {
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "city": "ilicinea",
+      "state": "MG"
+    },
+    "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": {
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "city": "santo andre",
+      "state": "SP"
+    }
+  },
+  "freight_model": {
+    "state_pair_average": {
+      "AM->AL": {
+        "mean_freight_brl": 35.26,
+        "orders": 1
+      },
+      "AM->MA": {
+        "mean_freight_brl": 21.25,
+        "orders": 1
+      },
+      "AM->MG": {
+        "mean_freight_brl": 25.29,
+        "orders": 1
+      },
+      "BA->AC": {
+        "mean_freight_brl": 51.7,
+        "orders": 1
+      },
+      "BA->AL": {
+        "mean_freight_brl": 21.422,
+        "orders": 5
+      },
+      "BA->AM": {
+        "mean_freight_brl": 44.74,
+        "orders": 1
+      },
+      "BA->AP": {
+        "mean_freight_brl": 35.89,
+        "orders": 2
+      },
+      "BA->BA": {
+        "mean_freight_brl": 20.0768,
+        "orders": 41
+      },
+      "BA->CE": {
+        "mean_freight_brl": 29.2631,
+        "orders": 13
+      },
+      "BA->DF": {
+        "mean_freight_brl": 26.38,
+        "orders": 11
+      },
+      "BA->ES": {
+        "mean_freight_brl": 29.35,
+        "orders": 4
+      },
+      "BA->GO": {
+        "mean_freight_brl": 38.268,
+        "orders": 5
+      },
+      "BA->MA": {
+        "mean_freight_brl": 32.3127,
+        "orders": 11
+      },
+      "BA->MG": {
+        "mean_freight_brl": 32.4753,
+        "orders": 36
+      },
+      "BA->MT": {
+        "mean_freight_brl": 61.6967,
+        "orders": 3
+      },
+      "BA->PA": {
+        "mean_freight_brl": 56.0383,
+        "orders": 6
+      },
+      "BA->PB": {
+        "mean_freight_brl": 37.738,
+        "orders": 5
+      },
+      "BA->PE": {
+        "mean_freight_brl": 23.5665,
+        "orders": 20
+      },
+      "BA->PI": {
+        "mean_freight_brl": 40.054,
+        "orders": 5
+      },
+      "BA->PR": {
+        "mean_freight_brl": 42.675,
+        "orders": 8
+      },
+      "BA->RJ": {
+        "mean_freight_brl": 30.9744,
+        "orders": 54
+      },
+      "BA->RN": {
+        "mean_freight_brl": 20.1429,
+        "orders": 7
+      },
+      "BA->RO": {
+        "mean_freight_brl": 52.61,
+        "orders": 2
+      },
+      "BA->RS": {
+        "mean_freight_brl": 47.9014,
+        "orders": 14
+      },
+      "BA->SC": {
+        "mean_freight_brl": 39.0267,
+        "orders": 9
+      },
+      "BA->SE": {
+        "mean_freight_brl": 17.405,
+        "orders": 4
+      },
+      "BA->SP": {
+        "mean_freight_brl": 33.4866,
+        "orders": 88
+      },
+      "BA->TO": {
+        "mean_freight_brl": 37.81,
+        "orders": 1
+      },
+      "CE->AM": {
+        "mean_freight_brl": 38.01,
+        "orders": 1
+      },
+      "CE->BA": {
+        "mean_freight_brl": 24.67,
+        "orders": 3
+      },
+      "CE->CE": {
+        "mean_freight_brl": 12.6333,
+        "orders": 3
+      },
+      "CE->ES": {
+        "mean_freight_brl": 32.08,
+        "orders": 1
+      },
+      "CE->MG": {
+        "mean_freight_brl": 32.77,
+        "orders": 3
+      },
+      "CE->MS": {
+        "mean_freight_brl": 85.75,
+        "orders": 1
+      },
+      "CE->MT": {
+        "mean_freight_brl": 67.43,
+        "orders": 2
+      },
+      "CE->PE": {
+        "mean_freight_brl": 18.135,
+        "orders": 6
+      },
+      "CE->PI": {
+        "mean_freight_brl": 15.39,
+        "orders": 1
+      },
+      "CE->PR": {
+        "mean_freight_brl": 37.26,
+        "orders": 2
+      },
+      "CE->RJ": {
+        "mean_freight_brl": 38.465,
+        "orders": 2
+      },
+      "CE->RO": {
+        "mean_freight_brl": 38.81,
+        "orders": 1
+      },
+      "CE->SC": {
+        "mean_freight_brl": 37.43,
+        "orders": 2
+      },
+      "CE->SP": {
+        "mean_freight_brl": 45.0791,
+        "orders": 11
+      },
+      "DF->AC": {
+        "mean_freight_brl": 26.42,
+        "orders": 1
+      },
+      "DF->AL": {
+        "mean_freight_brl": 45.67,
+        "orders": 2
+      },
+      "DF->BA": {
+        "mean_freight_brl": 27.524,
+        "orders": 20
+      },
+      "DF->CE": {
+        "mean_freight_brl": 27.786,
+        "orders": 5
+      },
+      "DF->DF": {
+        "mean_freight_brl": 12.0129,
+        "orders": 17
+      },
+      "DF->ES": {
+        "mean_freight_brl": 20.74,
+        "orders": 8
+      },
+      "DF->GO": {
+        "mean_freight_brl": 17.2154,
+        "orders": 13
+      },
+      "DF->MA": {
+        "mean_freight_brl": 31.56,
+        "orders": 3
+      },
+      "DF->MG": {
+        "mean_freight_brl": 18.5588,
+        "orders": 59
+      },
+      "DF->MS": {
+        "mean_freight_brl": 18.0075,
+        "orders": 4
+      },
+      "DF->MT": {
+        "mean_freight_brl": 18.6014,
+        "orders": 7
+      },
+      "DF->PA": {
+        "mean_freight_brl": 25.3933,
+        "orders": 6
+      },
+      "DF->PB": {
+        "mean_freight_brl": 26.226,
+        "orders": 5
+      },
+      "DF->PE": {
+        "mean_freight_brl": 24.6,
+        "orders": 4
+      },
+      "DF->PI": {
+        "mean_freight_brl": 26.5875,
+        "orders": 4
+      },
+      "DF->PR": {
+        "mean_freight_brl": 31.2018,
+        "orders": 17
+      },
+      "DF->RJ": {
+        "mean_freight_brl": 23.2913,
+        "orders": 46
+      },
+      "DF->RN": {
+        "mean_freight_brl": 34.36,
+        "orders": 3
+      },
+      "DF->RS": {
+        "mean_freight_brl": 37.212,
+        "orders": 10
+      },
+      "DF->SC": {
+        "mean_freight_brl": 31.3071,
+        "orders": 7
+      },
+      "DF->SE": {
+        "mean_freight_brl": 18.13,
+        "orders": 2
+      },
+      "DF->SP": {
+        "mean_freight_brl": 19.746,
+        "orders": 144
+      },
+      "DF->TO": {
+        "mean_freight_brl": 15.1,
+        "orders": 1
+      },
+      "ES->BA": {
+        "mean_freight_brl": 47.2782,
+        "orders": 11
+      },
+      "ES->CE": {
+        "mean_freight_brl": 77.42,
+        "orders": 2
+      },
+      "ES->DF": {
+        "mean_freight_brl": 42.01,
+        "orders": 1
+      },
+      "ES->ES": {
+        "mean_freight_brl": 26.716,
+        "orders": 5
+      },
+      "ES->GO": {
+        "mean_freight_brl": 21.58,
+        "orders": 1
+      },
+      "ES->MG": {
+        "mean_freight_brl": 43.3145,
+        "orders": 29
+      },
+      "ES->MT": {
+        "mean_freight_brl": 43.896,
+        "orders": 5
+      },
+      "ES->PA": {
+        "mean_freight_brl": 80.315,
+        "orders": 2
+      },
+      "ES->PE": {
+        "mean_freight_brl": 59.61,
+        "orders": 3
+      },
+      "ES->PI": {
+        "mean_freight_brl": 51.91,
+        "orders": 1
+      },
+      "ES->PR": {
+        "mean_freight_brl": 41.0489,
+        "orders": 9
+      },
+      "ES->RJ": {
+        "mean_freight_brl": 32.4885,
+        "orders": 39
+      },
+      "ES->RN": {
+        "mean_freight_brl": 23.45,
+        "orders": 1
+      },
+      "ES->RO": {
+        "mean_freight_brl": 89.82,
+        "orders": 1
+      },
+      "ES->RS": {
+        "mean_freight_brl": 48.9891,
+        "orders": 11
+      },
+      "ES->SC": {
+        "mean_freight_brl": 51.51,
+        "orders": 7
+      },
+      "ES->SP": {
+        "mean_freight_brl": 36.4108,
+        "orders": 62
+      },
+      "ES->TO": {
+        "mean_freight_brl": 93.05,
+        "orders": 2
+      },
+      "GO->AL": {
+        "mean_freight_brl": 42.4367,
+        "orders": 3
+      },
+      "GO->BA": {
+        "mean_freight_brl": 28.9617,
+        "orders": 6
+      },
+      "GO->CE": {
+        "mean_freight_brl": 27.6533,
+        "orders": 6
+      },
+      "GO->DF": {
+        "mean_freight_brl": 13.8154,
+        "orders": 13
+      },
+      "GO->ES": {
+        "mean_freight_brl": 35.1167,
+        "orders": 3
+      },
+      "GO->GO": {
+        "mean_freight_brl": 12.9129,
+        "orders": 7
+      },
+      "GO->MA": {
+        "mean_freight_brl": 29.724,
+        "orders": 5
+      },
+      "GO->MG": {
+        "mean_freight_brl": 18.4623,
+        "orders": 31
+      },
+      "GO->MS": {
+        "mean_freight_brl": 15.79,
+        "orders": 2
+      },
+      "GO->MT": {
+        "mean_freight_brl": 20.802,
+        "orders": 5
+      },
+      "GO->PA": {
+        "mean_freight_brl": 25.5,
+        "orders": 4
+      },
+      "GO->PB": {
+        "mean_freight_brl": 28.1467,
+        "orders": 3
+      },
+      "GO->PE": {
+        "mean_freight_brl": 24.71,
+        "orders": 5
+      },
+      "GO->PR": {
+        "mean_freight_brl": 59.29,
+        "orders": 6
+      },
+      "GO->RJ": {
+        "mean_freight_brl": 21.3592,
+        "orders": 25
+      },
+      "GO->RN": {
+        "mean_freight_brl": 25.38,
+        "orders": 1
+      },
+      "GO->RO": {
+        "mean_freight_brl": 21.15,
+        "orders": 1
+      },
+      "GO->RS": {
+        "mean_freight_brl": 29.4057,
+        "orders": 7
+      },
+      "GO->SC": {
+        "mean_freight_brl": 23.904,
+        "orders": 5
+      },
+      "GO->SP": {
+        "mean_freight_brl": 26.1555,
+        "orders": 58
+      },
+      "MG->AC": {
+        "mean_freight_brl": 49.215,
+        "orders": 6
+      },
+      "MG->AL": {
+        "mean_freight_brl": 57.781,
+        "orders": 20
+      },
+      "MG->AM": {
+        "mean_freight_brl": 45.6756,
+        "orders": 9
+      },
+      "MG->BA": {
+        "mean_freight_brl": 27.5306,
+        "orders": 190
+      },
+      "MG->CE": {
+        "mean_freight_brl": 39.7387,
+        "orders": 45
+      },
+      "MG->DF": {
+        "mean_freight_brl": 24.1748,
+        "orders": 101
+      },
+      "MG->ES": {
+        "mean_freight_brl": 24.9201,
+        "orders": 102
+      },
+      "MG->GO": {
+        "mean_freight_brl": 27.9224,
+        "orders": 90
+      },
+      "MG->MA": {
+        "mean_freight_brl": 28.5135,
+        "orders": 31
+      },
+      "MG->MG": {
+        "mean_freight_brl": 17.651,
+        "orders": 705
+      },
+      "MG->MS": {
+        "mean_freight_brl": 27.7631,
+        "orders": 36
+      },
+      "MG->MT": {
+        "mean_freight_brl": 44.4321,
+        "orders": 28
+      },
+      "MG->PA": {
+        "mean_freight_brl": 43.4142,
+        "orders": 48
+      },
+      "MG->PB": {
+        "mean_freight_brl": 50.631,
+        "orders": 30
+      },
+      "MG->PE": {
+        "mean_freight_brl": 33.4373,
+        "orders": 59
+      },
+      "MG->PI": {
+        "mean_freight_brl": 33.4107,
+        "orders": 15
+      },
+      "MG->PR": {
+        "mean_freight_brl": 25.062,
+        "orders": 182
+      },
+      "MG->RJ": {
+        "mean_freight_brl": 24.8131,
+        "orders": 622
+      },
+      "MG->RN": {
+        "mean_freight_brl": 34.2594,
+        "orders": 16
+      },
+      "MG->RO": {
+        "mean_freight_brl": 47.75,
+        "orders": 9
+      },
+      "MG->RR": {
+        "mean_freight_brl": 29.995,
+        "orders": 2
+      },
+      "MG->RS": {
+        "mean_freight_brl": 31.4165,
+        "orders": 163
+      },
+      "MG->SC": {
+        "mean_freight_brl": 28.2345,
+        "orders": 150
+      },
+      "MG->SE": {
+        "mean_freight_brl": 53.1022,
+        "orders": 27
+      },
+      "MG->SP": {
+        "mean_freight_brl": 22.2491,
+        "orders": 1329
+      },
+      "MG->TO": {
+        "mean_freight_brl": 24.915,
+        "orders": 8
+      },
+      "MS->AC": {
+        "mean_freight_brl": 42.82,
+        "orders": 1
+      },
+      "MS->BA": {
+        "mean_freight_brl": 25.49,
+        "orders": 1
+      },
+      "MS->DF": {
+        "mean_freight_brl": 25.95,
+        "orders": 2
+      },
+      "MS->GO": {
+        "mean_freight_brl": 20.4,
+        "orders": 1
+      },
+      "MS->MG": {
+        "mean_freight_brl": 28.92,
+        "orders": 1
+      },
+      "MS->MT": {
+        "mean_freight_brl": 20.91,
+        "orders": 1
+      },
+      "MS->PR": {
+        "mean_freight_brl": 22.0733,
+        "orders": 3
+      },
+      "MS->RJ": {
+        "mean_freight_brl": 22.6388,
+        "orders": 8
+      },
+      "MS->RS": {
+        "mean_freight_brl": 29.31,
+        "orders": 1
+      },
+      "MS->SC": {
+        "mean_freight_brl": 18.79,
+        "orders": 1
+      },
+      "MS->SP": {
+        "mean_freight_brl": 19.4244,
+        "orders": 9
+      },
+      "MT->BA": {
+        "mean_freight_brl": 38.55,
+        "orders": 3
+      },
+      "MT->DF": {
+        "mean_freight_brl": 17.9133,
+        "orders": 3
+      },
+      "MT->ES": {
+        "mean_freight_brl": 38.505,
+        "orders": 2
+      },
+      "MT->GO": {
+        "mean_freight_brl": 18.876,
+        "orders": 5
+      },
+      "MT->MA": {
+        "mean_freight_brl": 38.52,
+        "orders": 3
+      },
+      "MT->MG": {
+        "mean_freight_brl": 38.2275,
+        "orders": 8
+      },
+      "MT->MS": {
+        "mean_freight_brl": 15.1,
+        "orders": 1
+      },
+      "MT->MT": {
+        "mean_freight_brl": 12.92,
+        "orders": 1
+      },
+      "MT->PA": {
+        "mean_freight_brl": 38.55,
+        "orders": 2
+      },
+      "MT->PB": {
+        "mean_freight_brl": 47.53,
+        "orders": 1
+      },
+      "MT->PE": {
+        "mean_freight_brl": 37.445,
+        "orders": 2
+      },
+      "MT->PR": {
+        "mean_freight_brl": 31.405,
+        "orders": 6
+      },
+      "MT->RJ": {
+        "mean_freight_brl": 36.835,
+        "orders": 8
+      },
+      "MT->RN": {
+        "mean_freight_brl": 47.44,
+        "orders": 1
+      },
+      "MT->RO": {
+        "mean_freight_brl": 19.05,
+        "orders": 1
+      },
+      "MT->RS": {
+        "mean_freight_brl": 29.95,
+        "orders": 2
+      },
+      "MT->SC": {
+        "mean_freight_brl": 43.16,
+        "orders": 2
+      },
+      "MT->SP": {
+        "mean_freight_brl": 37.3017,
+        "orders": 12
+      },
+      "PA->MG": {
+        "mean_freight_brl": 18.54,
+        "orders": 1
+      },
+      "PA->PR": {
+        "mean_freight_brl": 35.75,
+        "orders": 1
+      },
+      "PA->SP": {
+        "mean_freight_brl": 17.1075,
+        "orders": 4
+      },
+      "PB->BA": {
+        "mean_freight_brl": 24.42,
+        "orders": 1
+      },
+      "PB->DF": {
+        "mean_freight_brl": 38.75,
+        "orders": 1
+      },
+      "PB->MA": {
+        "mean_freight_brl": 17.48,
+        "orders": 1
+      },
+      "PB->MG": {
+        "mean_freight_brl": 45.12,
+        "orders": 1
+      },
+      "PB->MT": {
+        "mean_freight_brl": 51.54,
+        "orders": 1
+      },
+      "PB->PA": {
+        "mean_freight_brl": 20.93,
+        "orders": 1
+      },
+      "PB->PB": {
+        "mean_freight_brl": 9.63,
+        "orders": 1
+      },
+      "PB->PE": {
+        "mean_freight_brl": 14.24,
+        "orders": 1
+      },
+      "PB->RJ": {
+        "mean_freight_brl": 40.0533,
+        "orders": 3
+      },
+      "PB->SP": {
+        "mean_freight_brl": 42.41,
+        "orders": 3
+      },
+      "PE->BA": {
+        "mean_freight_brl": 16.79,
+        "orders": 1
+      },
+      "PE->CE": {
+        "mean_freight_brl": 38.56,
+        "orders": 5
+      },
+      "PE->ES": {
+        "mean_freight_brl": 36.27,
+        "orders": 1
+      },
+      "PE->GO": {
+        "mean_freight_brl": 40.3,
+        "orders": 3
+      },
+      "PE->MG": {
+        "mean_freight_brl": 27.3733,
+        "orders": 3
+      },
+      "PE->MS": {
+        "mean_freight_brl": 44.8,
+        "orders": 1
+      },
+      "PE->PA": {
+        "mean_freight_brl": 36.11,
+        "orders": 1
+      },
+      "PE->PE": {
+        "mean_freight_brl": 13.1125,
+        "orders": 4
+      },
+      "PE->PR": {
+        "mean_freight_brl": 24.84,
+        "orders": 1
+      },
+      "PE->RJ": {
+        "mean_freight_brl": 26.93,
+        "orders": 3
+      },
+      "PE->RS": {
+        "mean_freight_brl": 53.468,
+        "orders": 5
+      },
+      "PE->SC": {
+        "mean_freight_brl": 61.63,
+        "orders": 1
+      },
+      "PE->SP": {
+        "mean_freight_brl": 36.0463,
+        "orders": 8
+      },
+      "PR->AC": {
+        "mean_freight_brl": 39.05,
+        "orders": 1
+      },
+      "PR->AL": {
+        "mean_freight_brl": 53.5656,
+        "orders": 16
+      },
+      "PR->AM": {
+        "mean_freight_brl": 26.728,
+        "orders": 5
+      },
+      "PR->AP": {
+        "mean_freight_brl": 33.15,
+        "orders": 1
+      },
+      "PR->BA": {
+        "mean_freight_brl": 41.0681,
+        "orders": 78
+      },
+      "PR->CE": {
+        "mean_freight_brl": 39.9331,
+        "orders": 35
+      },
+      "PR->DF": {
+        "mean_freight_brl": 30.1096,
+        "orders": 57
+      },
+      "PR->ES": {
+        "mean_freight_brl": 28.1345,
+        "orders": 55
+      },
+      "PR->GO": {
+        "mean_freight_brl": 37.6721,
+        "orders": 39
+      },
+      "PR->MA": {
+        "mean_freight_brl": 38.9729,
+        "orders": 24
+      },
+      "PR->MG": {
+        "mean_freight_brl": 24.7383,
+        "orders": 328
+      },
+      "PR->MS": {
+        "mean_freight_brl": 25.8859,
+        "orders": 22
+      },
+      "PR->MT": {
+        "mean_freight_brl": 35.9725,
+        "orders": 28
+      },
+      "PR->PA": {
+        "mean_freight_brl": 46.2848,
+        "orders": 31
+      },
+      "PR->PB": {
+        "mean_freight_brl": 43.7522,
+        "orders": 23
+      },
+      "PR->PE": {
+        "mean_freight_brl": 48.4763,
+        "orders": 43
+      },
+      "PR->PI": {
+        "mean_freight_brl": 36.821,
+        "orders": 10
+      },
+      "PR->PR": {
+        "mean_freight_brl": 16.3921,
+        "orders": 269
+      },
+      "PR->RJ": {
+        "mean_freight_brl": 23.3254,
+        "orders": 375
+      },
+      "PR->RN": {
+        "mean_freight_brl": 33.8257,
+        "orders": 7
+      },
+      "PR->RO": {
+        "mean_freight_brl": 42.537,
+        "orders": 10
+      },
+      "PR->RS": {
+        "mean_freight_brl": 21.4283,
+        "orders": 231
+      },
+      "PR->SC": {
+        "mean_freight_brl": 21.3956,
+        "orders": 167
+      },
+      "PR->SE": {
+        "mean_freight_brl": 36.9835,
+        "orders": 17
+      },
+      "PR->SP": {
+        "mean_freight_brl": 21.196,
+        "orders": 1112
+      },
+      "PR->TO": {
+        "mean_freight_brl": 31.014,
+        "orders": 10
+      },
+      "RJ->AC": {
+        "mean_freight_brl": 33.24,
+        "orders": 1
+      },
+      "RJ->AL": {
+        "mean_freight_brl": 27.132,
+        "orders": 5
+      },
+      "RJ->AM": {
+        "mean_freight_brl": 25.87,
+        "orders": 2
+      },
+      "RJ->AP": {
+        "mean_freight_brl": 27.61,
+        "orders": 1
+      },
+      "RJ->BA": {
+        "mean_freight_brl": 24.6195,
+        "orders": 59
+      },
+      "RJ->CE": {
+        "mean_freight_brl": 27.8544,
+        "orders": 25
+      },
+      "RJ->DF": {
+        "mean_freight_brl": 19.6355,
+        "orders": 40
+      },
+      "RJ->ES": {
+        "mean_freight_brl": 20.2636,
+        "orders": 45
+      },
+      "RJ->GO": {
+        "mean_freight_brl": 23.8169,
+        "orders": 39
+      },
+      "RJ->MA": {
+        "mean_freight_brl": 35.196,
+        "orders": 5
+      },
+      "RJ->MG": {
+        "mean_freight_brl": 19.5591,
+        "orders": 227
+      },
+      "RJ->MS": {
+        "mean_freight_brl": 26.7071,
+        "orders": 14
+      },
+      "RJ->MT": {
+        "mean_freight_brl": 26.7218,
+        "orders": 11
+      },
+      "RJ->PA": {
+        "mean_freight_brl": 35.9395,
+        "orders": 19
+      },
+      "RJ->PB": {
+        "mean_freight_brl": 32.1317,
+        "orders": 6
+      },
+      "RJ->PE": {
+        "mean_freight_brl": 47.9465,
+        "orders": 31
+      },
+      "RJ->PI": {
+        "mean_freight_brl": 32.4967,
+        "orders": 6
+      },
+      "RJ->PR": {
+        "mean_freight_brl": 19.1662,
+        "orders": 71
+      },
+      "RJ->RJ": {
+        "mean_freight_brl": 14.8397,
+        "orders": 381
+      },
+      "RJ->RN": {
+        "mean_freight_brl": 29.6057,
+        "orders": 7
+      },
+      "RJ->RO": {
+        "mean_freight_brl": 35.292,
+        "orders": 5
+      },
+      "RJ->RS": {
+        "mean_freight_brl": 22.4444,
+        "orders": 88
+      },
+      "RJ->SC": {
+        "mean_freight_brl": 23.0339,
+        "orders": 44
+      },
+      "RJ->SE": {
+        "mean_freight_brl": 22.6078,
+        "orders": 9
+      },
+      "RJ->SP": {
+        "mean_freight_brl": 19.589,
+        "orders": 502
+      },
+      "RJ->TO": {
+        "mean_freight_brl": 45.8133,
+        "orders": 6
+      },
+      "RN->BA": {
+        "mean_freight_brl": 22.4367,
+        "orders": 3
+      },
+      "RN->CE": {
+        "mean_freight_brl": 29.155,
+        "orders": 2
+      },
+      "RN->PA": {
+        "mean_freight_brl": 26.29,
+        "orders": 1
+      },
+      "RN->PB": {
+        "mean_freight_brl": 24.69,
+        "orders": 1
+      },
+      "RN->PR": {
+        "mean_freight_brl": 58.9533,
+        "orders": 3
+      },
+      "RN->RJ": {
+        "mean_freight_brl": 35.01,
+        "orders": 2
+      },
+      "RN->RN": {
+        "mean_freight_brl": 9.271,
+        "orders": 10
+      },
+      "RN->RS": {
+        "mean_freight_brl": 52.4533,
+        "orders": 3
+      },
+      "RN->SC": {
+        "mean_freight_brl": 48.27,
+        "orders": 1
+      },
+      "RN->SP": {
+        "mean_freight_brl": 38.8,
+        "orders": 3
+      },
+      "RO->BA": {
+        "mean_freight_brl": 75.12,
+        "orders": 1
+      },
+      "RO->PR": {
+        "mean_freight_brl": 43.49,
+        "orders": 1
+      },
+      "RO->RJ": {
+        "mean_freight_brl": 53.495,
+        "orders": 2
+      },
+      "RO->RS": {
+        "mean_freight_brl": 43.08,
+        "orders": 1
+      },
+      "RO->SE": {
+        "mean_freight_brl": 54.02,
+        "orders": 1
+      },
+      "RO->SP": {
+        "mean_freight_brl": 47.4925,
+        "orders": 4
+      },
+      "RS->AC": {
+        "mean_freight_brl": 30.3,
+        "orders": 1
+      },
+      "RS->AL": {
+        "mean_freight_brl": 33.21,
+        "orders": 5
+      },
+      "RS->AM": {
+        "mean_freight_brl": 58.1275,
+        "orders": 4
+      },
+      "RS->AP": {
+        "mean_freight_brl": 37.7633,
+        "orders": 3
+      },
+      "RS->BA": {
+        "mean_freight_brl": 49.0185,
+        "orders": 26
+      },
+      "RS->CE": {
+        "mean_freight_brl": 37.58,
+        "orders": 9
+      },
+      "RS->DF": {
+        "mean_freight_brl": 32.696,
+        "orders": 25
+      },
+      "RS->ES": {
+        "mean_freight_brl": 40.1125,
+        "orders": 12
+      },
+      "RS->GO": {
+        "mean_freight_brl": 38.2905,
+        "orders": 20
+      },
+      "RS->MA": {
+        "mean_freight_brl": 46.055,
+        "orders": 8
+      },
+      "RS->MG": {
+        "mean_freight_brl": 35.2679,
+        "orders": 90
+      },
+      "RS->MS": {
+        "mean_freight_brl": 24.8755,
+        "orders": 11
+      },
+      "RS->MT": {
+        "mean_freight_brl": 37.908,
+        "orders": 10
+      },
+      "RS->PA": {
+        "mean_freight_brl": 39.1055,
+        "orders": 11
+      },
+      "RS->PB": {
+        "mean_freight_brl": 48.9725,
+        "orders": 4
+      },
+      "RS->PE": {
+        "mean_freight_brl": 53.3775,
+        "orders": 8
+      },
+      "RS->PI": {
+        "mean_freight_brl": 42.8983,
+        "orders": 6
+      },
+      "RS->PR": {
+        "mean_freight_brl": 19.1068,
+        "orders": 56
+      },
+      "RS->RJ": {
+        "mean_freight_brl": 28.9333,
+        "orders": 117
+      },
+      "RS->RN": {
+        "mean_freight_brl": 41.72,
+        "orders": 5
+      },
+      "RS->RO": {
+        "mean_freight_brl": 40.375,
+        "orders": 4
+      },
+      "RS->RS": {
+        "mean_freight_brl": 16.8858,
+        "orders": 137
+      },
+      "RS->SC": {
+        "mean_freight_brl": 20.0733,
+        "orders": 58
+      },
+      "RS->SE": {
+        "mean_freight_brl": 48.2325,
+        "orders": 4
+      },
+      "RS->SP": {
+        "mean_freight_brl": 24.2949,
+        "orders": 309
+      },
+      "RS->TO": {
+        "mean_freight_brl": 45.15,
+        "orders": 2
+      },
+      "SC->AC": {
+        "mean_freight_brl": 90.2,
+        "orders": 1
+      },
+      "SC->AL": {
+        "mean_freight_brl": 35.5033,
+        "orders": 9
+      },
+      "SC->AM": {
+        "mean_freight_brl": 55.755,
+        "orders": 2
+      },
+      "SC->AP": {
+        "mean_freight_brl": 52.0533,
+        "orders": 3
+      },
+      "SC->BA": {
+        "mean_freight_brl": 40.152,
+        "orders": 41
+      },
+      "SC->CE": {
+        "mean_freight_brl": 50.3943,
+        "orders": 14
+      },
+      "SC->DF": {
+        "mean_freight_brl": 27.3093,
+        "orders": 41
+      },
+      "SC->ES": {
+        "mean_freight_brl": 33.281,
+        "orders": 31
+      },
+      "SC->GO": {
+        "mean_freight_brl": 41.3014,
+        "orders": 29
+      },
+      "SC->MA": {
+        "mean_freight_brl": 62.933,
+        "orders": 10
+      },
+      "SC->MG": {
+        "mean_freight_brl": 29.5446,
+        "orders": 204
+      },
+      "SC->MS": {
+        "mean_freight_brl": 31.6622,
+        "orders": 18
+      },
+      "SC->MT": {
+        "mean_freight_brl": 49.8038,
+        "orders": 13
+      },
+      "SC->PA": {
+        "mean_freight_brl": 57.0527,
+        "orders": 11
+      },
+      "SC->PB": {
+        "mean_freight_brl": 68.502,
+        "orders": 10
+      },
+      "SC->PE": {
+        "mean_freight_brl": 43.2557,
+        "orders": 23
+      },
+      "SC->PI": {
+        "mean_freight_brl": 34.96,
+        "orders": 7
+      },
+      "SC->PR": {
+        "mean_freight_brl": 22.7787,
+        "orders": 141
+      },
+      "SC->RJ": {
+        "mean_freight_brl": 28.652,
+        "orders": 262
+      },
+      "SC->RN": {
+        "mean_freight_brl": 49.5688,
+        "orders": 8
+      },
+      "SC->RO": {
+        "mean_freight_brl": 37.6467,
+        "orders": 6
+      },
+      "SC->RS": {
+        "mean_freight_brl": 23.4953,
+        "orders": 147
+      },
+      "SC->SC": {
+        "mean_freight_brl": 17.5657,
+        "orders": 117
+      },
+      "SC->SE": {
+        "mean_freight_brl": 39.0214,
+        "orders": 14
+      },
+      "SC->SP": {
+        "mean_freight_brl": 21.8978,
+        "orders": 620
+      },
+      "SC->TO": {
+        "mean_freight_brl": 36.5233,
+        "orders": 9
+      },
+      "SE->PA": {
+        "mean_freight_brl": 26.0,
+        "orders": 1
+      },
+      "SE->PR": {
+        "mean_freight_brl": 43.36,
+        "orders": 1
+      },
+      "SE->RJ": {
+        "mean_freight_brl": 38.18,
+        "orders": 1
+      },
+      "SE->SP": {
+        "mean_freight_brl": 26.355,
+        "orders": 2
+      },
+      "SP->AC": {
+        "mean_freight_brl": 41.681,
+        "orders": 40
+      },
+      "SP->AL": {
+        "mean_freight_brl": 34.3538,
+        "orders": 132
+      },
+      "SP->AM": {
+        "mean_freight_brl": 28.0043,
+        "orders": 49
+      },
+      "SP->AP": {
+        "mean_freight_brl": 47.8556,
+        "orders": 18
+      },
+      "SP->BA": {
+        "mean_freight_brl": 25.2982,
+        "orders": 1028
+      },
+      "SP->CE": {
+        "mean_freight_brl": 32.649,
+        "orders": 470
+      },
+      "SP->DF": {
+        "mean_freight_brl": 21.8959,
+        "orders": 559
+      },
+      "SP->ES": {
+        "mean_freight_brl": 21.561,
+        "orders": 662
+      },
+      "SP->GO": {
+        "mean_freight_brl": 22.6559,
+        "orders": 652
+      },
+      "SP->MA": {
+        "mean_freight_brl": 39.8338,
+        "orders": 258
+      },
+      "SP->MG": {
+        "mean_freight_brl": 21.8794,
+        "orders": 3451
+      },
+      "SP->MS": {
+        "mean_freight_brl": 22.9102,
+        "orders": 177
+      },
+      "SP->MT": {
+        "mean_freight_brl": 27.9745,
+        "orders": 288
+      },
+      "SP->PA": {
+        "mean_freight_brl": 33.9643,
+        "orders": 342
+      },
+      "SP->PB": {
+        "mean_freight_brl": 41.4705,
+        "orders": 158
+      },
+      "SP->PE": {
+        "mean_freight_brl": 33.3131,
+        "orders": 524
+      },
+      "SP->PI": {
+        "mean_freight_brl": 38.3019,
+        "orders": 162
+      },
+      "SP->PR": {
+        "mean_freight_brl": 22.3678,
+        "orders": 1396
+      },
+      "SP->RJ": {
+        "mean_freight_brl": 22.1895,
+        "orders": 3955
+      },
+      "SP->RN": {
+        "mean_freight_brl": 38.3704,
+        "orders": 161
+      },
+      "SP->RO": {
+        "mean_freight_brl": 46.6536,
+        "orders": 92
+      },
+      "SP->RR": {
+        "mean_freight_brl": 33.8644,
+        "orders": 16
+      },
+      "SP->RS": {
+        "mean_freight_brl": 21.9796,
+        "orders": 1736
+      },
+      "SP->SC": {
+        "mean_freight_brl": 21.3112,
+        "orders": 1069
+      },
+      "SP->SE": {
+        "mean_freight_brl": 38.4612,
+        "orders": 105
+      },
+      "SP->SP": {
+        "mean_freight_brl": 15.0282,
+        "orders": 12592
+      },
+      "SP->TO": {
+        "mean_freight_brl": 35.4839,
+        "orders": 89
+      }
+    },
+    "customer_state_average": {
+      "AC": {
+        "mean_freight_brl": 42.9483,
+        "orders": 53
+      },
+      "AL": {
+        "mean_freight_brl": 38.0284,
+        "orders": 198
+      },
+      "AM": {
+        "mean_freight_brl": 32.8142,
+        "orders": 73
+      },
+      "AP": {
+        "mean_freight_brl": 45.1211,
+        "orders": 28
+      },
+      "BA": {
+        "mean_freight_brl": 27.2837,
+        "orders": 1513
+      },
+      "CE": {
+        "mean_freight_brl": 33.7542,
+        "orders": 634
+      },
+      "DF": {
+        "mean_freight_brl": 22.9398,
+        "orders": 871
+      },
+      "ES": {
+        "mean_freight_brl": 23.0453,
+        "orders": 931
+      },
+      "GO": {
+        "mean_freight_brl": 24.7888,
+        "orders": 904
+      },
+      "MA": {
+        "mean_freight_brl": 38.9532,
+        "orders": 360
+      },
+      "MG": {
+        "mean_freight_brl": 22.0938,
+        "orders": 5178
+      },
+      "MS": {
+        "mean_freight_brl": 24.7066,
+        "orders": 287
+      },
+      "MT": {
+        "mean_freight_brl": 30.9863,
+        "orders": 403
+      },
+      "PA": {
+        "mean_freight_brl": 36.6517,
+        "orders": 486
+      },
+      "PB": {
+        "mean_freight_brl": 43.0663,
+        "orders": 247
+      },
+      "PE": {
+        "mean_freight_brl": 34.8486,
+        "orders": 733
+      },
+      "PI": {
+        "mean_freight_brl": 37.5359,
+        "orders": 217
+      },
+      "PR": {
+        "mean_freight_brl": 22.1304,
+        "orders": 2173
+      },
+      "RJ": {
+        "mean_freight_brl": 22.6927,
+        "orders": 5905
+      },
+      "RN": {
+        "mean_freight_brl": 36.1586,
+        "orders": 227
+      },
+      "RO": {
+        "mean_freight_brl": 45.342,
+        "orders": 132
+      },
+      "RR": {
+        "mean_freight_brl": 33.4344,
+        "orders": 18
+      },
+      "RS": {
+        "mean_freight_brl": 22.8146,
+        "orders": 2556
+      },
+      "SC": {
+        "mean_freight_brl": 22.0507,
+        "orders": 1640
+      },
+      "SE": {
+        "mean_freight_brl": 39.3634,
+        "orders": 183
+      },
+      "SP": {
+        "mean_freight_brl": 16.8811,
+        "orders": 16872
+      },
+      "TO": {
+        "mean_freight_brl": 35.9409,
+        "orders": 128
+      }
+    },
+    "global_mean_freight_brl": 21.8421,
+    "pair_observations": 42950
+  },
+  "orders": [
+    {
+      "order_id": "OL-0476f6eca64ad7ce1bef51f7308871bd",
+      "source_order_id": "0476f6eca64ad7ce1bef51f7308871bd",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "PR",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-27 10:50:53",
+      "freight_brl": 17.43,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.12,
+      "delivery_days_estimated": 22.55,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-063a0b076f63cb908176d8c1cc6ec049",
+      "source_order_id": "063a0b076f63cb908176d8c1cc6ec049",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-13 16:29:58",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.65,
+      "delivery_days_estimated": 20.31,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0679f01b97036fd74d1ee72a23c45426",
+      "source_order_id": "0679f01b97036fd74d1ee72a23c45426",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-03 15:19:52",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.83,
+      "delivery_days_estimated": 20.36,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0a1a904fb2f51218c9c7ce314190de36",
+      "source_order_id": "0a1a904fb2f51218c9c7ce314190de36",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-03-13 12:03:04",
+      "freight_brl": 15.91,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 2.89,
+      "delivery_days_estimated": 20.5,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0a7cf771945fa809fa47399a1ba0eeaa",
+      "source_order_id": "0a7cf771945fa809fa47399a1ba0eeaa",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "ES",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "order_datetime": "2017-02-23 23:06:40",
+      "freight_brl": 16.15,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 350,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 11.43,
+      "delivery_days_estimated": 31.04,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0ba9cadd4c71572ad9f78e7d3967b323",
+      "source_order_id": "0ba9cadd4c71572ad9f78e7d3967b323",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1
+      },
+      "order_datetime": "2017-05-10 22:44:15",
+      "freight_brl": 65.18,
+      "merchandise_value_brl": 479.99,
+      "total_weight_g": 10450,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.51,
+      "delivery_days_estimated": 19.05,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0d6bfb2c384abf1053a600d79eb2dcfd",
+      "source_order_id": "0d6bfb2c384abf1053a600d79eb2dcfd",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1
+      },
+      "order_datetime": "2017-03-23 21:52:14",
+      "freight_brl": 17.82,
+      "merchandise_value_brl": 139.9,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 19.36,
+      "delivery_days_estimated": 26.09,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-0ef67bb260101172d979ae466918b301",
+      "source_order_id": "0ef67bb260101172d979ae466918b301",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1
+      },
+      "order_datetime": "2017-03-26 16:39:47",
+      "freight_brl": 29.55,
+      "merchandise_value_brl": 20.0,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 57.83,
+      "delivery_days_estimated": 38.31,
+      "delivered_late": true
+    },
+    {
+      "order_id": "OL-103355b1bc5b63508c20e2b7eeb58961",
+      "source_order_id": "103355b1bc5b63508c20e2b7eeb58961",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1
+      },
+      "order_datetime": "2017-03-01 18:29:06",
+      "freight_brl": 29.81,
+      "merchandise_value_brl": 110.0,
+      "total_weight_g": 3450,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.62,
+      "delivery_days_estimated": 32.23,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-104cba315a10ebccef0e851792083040",
+      "source_order_id": "104cba315a10ebccef0e851792083040",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "order_datetime": "2017-03-25 20:30:53",
+      "freight_brl": 20.67,
+      "merchandise_value_brl": 79.0,
+      "total_weight_g": 1167,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.56,
+      "delivery_days_estimated": 30.15,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-141ce9b3c6022301d7fbb3d545e2d2fe",
+      "source_order_id": "141ce9b3c6022301d7fbb3d545e2d2fe",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-03-02 00:29:04",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.59,
+      "delivery_days_estimated": 21.98,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-15a167665d926699daaa439f546054a3",
+      "source_order_id": "15a167665d926699daaa439f546054a3",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1
+      },
+      "order_datetime": "2017-05-19 22:35:01",
+      "freight_brl": 22.45,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 2750,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.68,
+      "delivery_days_estimated": 23.06,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-15c678abbfb30046bbc527e08721f88a",
+      "source_order_id": "15c678abbfb30046bbc527e08721f88a",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1
+      },
+      "order_datetime": "2017-04-26 12:43:22",
+      "freight_brl": 64.0,
+      "merchandise_value_brl": 479.99,
+      "total_weight_g": 10450,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.03,
+      "delivery_days_estimated": 20.47,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-171c622bc5e64b427c2708aac335fe6c",
+      "source_order_id": "171c622bc5e64b427c2708aac335fe6c",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-02-23 16:55:51",
+      "freight_brl": 22.02,
+      "merchandise_value_brl": 84.98,
+      "total_weight_g": 300,
+      "sku_count": 2,
+      "item_count": 2,
+      "delivery_days_actual": 12.8,
+      "delivery_days_estimated": 28.29,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-17bac873da4c588c3111d7399f91673e",
+      "source_order_id": "17bac873da4c588c3111d7399f91673e",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-11 10:11:23",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.89,
+      "delivery_days_estimated": 31.58,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-1c3ad9cd29b642c9eca00186785aa309",
+      "source_order_id": "1c3ad9cd29b642c9eca00186785aa309",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "PR",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-03-04 00:38:50",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 12.25,
+      "delivery_days_estimated": 25.97,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-1f152e8a187901569881be643e6f8784",
+      "source_order_id": "1f152e8a187901569881be643e6f8784",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "DF",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "order_datetime": "2017-06-10 00:11:20",
+      "freight_brl": 18.21,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 1950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 19.52,
+      "delivery_days_estimated": 26.99,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-20c93204065c1cc43ac91fe4358f8983",
+      "source_order_id": "20c93204065c1cc43ac91fe4358f8983",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "order_datetime": "2017-04-09 15:38:44",
+      "freight_brl": 17.71,
+      "merchandise_value_brl": 125.0,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.82,
+      "delivery_days_estimated": 28.35,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-233e61a3a3fbc1ea5c7349fa68eab1bb",
+      "source_order_id": "233e61a3a3fbc1ea5c7349fa68eab1bb",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "PE",
+      "items": {
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1
+      },
+      "order_datetime": "2017-06-10 20:57:47",
+      "freight_brl": 21.85,
+      "merchandise_value_brl": 149.99,
+      "total_weight_g": 600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.01,
+      "delivery_days_estimated": 32.13,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-26433be071eb28b998536367c0b2a6a8",
+      "source_order_id": "26433be071eb28b998536367c0b2a6a8",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-03-15 14:52:55",
+      "freight_brl": 36.53,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 12.98,
+      "delivery_days_estimated": 26.38,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-26b4d5acef7d1ea2ca51d3836df08d78",
+      "source_order_id": "26b4d5acef7d1ea2ca51d3836df08d78",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MT",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "order_datetime": "2017-03-11 09:35:17",
+      "freight_brl": 24.75,
+      "merchandise_value_brl": 79.0,
+      "total_weight_g": 1167,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 17.26,
+      "delivery_days_estimated": 30.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-28c80a03a80d512daa77b7b944cf069c",
+      "source_order_id": "28c80a03a80d512daa77b7b944cf069c",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-03-28 20:17:12",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.85,
+      "delivery_days_estimated": 21.15,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-29b56ecd8b55b6089065dad2fe85a0b8",
+      "source_order_id": "29b56ecd8b55b6089065dad2fe85a0b8",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-03-07 15:26:42",
+      "freight_brl": 14.62,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.82,
+      "delivery_days_estimated": 23.36,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-31ccabaa81946cc788f8ee01c7fc5525",
+      "source_order_id": "31ccabaa81946cc788f8ee01c7fc5525",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "GO",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-17 19:53:42",
+      "freight_brl": 33.0,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 16.84,
+      "delivery_days_estimated": 24.17,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-33b0ee1d4d2eb8a3d134a25b7d73bc9d",
+      "source_order_id": "33b0ee1d4d2eb8a3d134a25b7d73bc9d",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-03-12 14:56:09",
+      "freight_brl": 15.91,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.94,
+      "delivery_days_estimated": 21.38,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3656fe1c2f4a269235d18fc325aecb13",
+      "source_order_id": "3656fe1c2f4a269235d18fc325aecb13",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RS",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-04-12 18:34:13",
+      "freight_brl": 11.2,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.78,
+      "delivery_days_estimated": 21.23,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-37420f333a6877b6e54ea0a728af2542",
+      "source_order_id": "37420f333a6877b6e54ea0a728af2542",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-03 22:32:04",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.4,
+      "delivery_days_estimated": 27.06,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3b97562c3aee8bdedcb5c2e45a50d5e1",
+      "source_order_id": "3b97562c3aee8bdedcb5c2e45a50d5e1",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "MT",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2
+      },
+      "order_datetime": "2017-04-14 22:21:54",
+      "freight_brl": 89.46,
+      "merchandise_value_brl": 179.98,
+      "total_weight_g": 12100,
+      "sku_count": 1,
+      "item_count": 2,
+      "delivery_days_actual": 32.52,
+      "delivery_days_estimated": 33.07,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3cf422cc081dcaf5ba0068fa5ef709bf",
+      "source_order_id": "3cf422cc081dcaf5ba0068fa5ef709bf",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-03-19 12:39:45",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.91,
+      "delivery_days_estimated": 21.47,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3d4cd303bd9e47adb955bbf18db26623",
+      "source_order_id": "3d4cd303bd9e47adb955bbf18db26623",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-03-25 20:37:24",
+      "freight_brl": 17.59,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.86,
+      "delivery_days_estimated": 30.14,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3e87ada006372f78ebf4bfee1cb020a5",
+      "source_order_id": "3e87ada006372f78ebf4bfee1cb020a5",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "GO",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-03-01 11:24:17",
+      "freight_brl": 17.88,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.95,
+      "delivery_days_estimated": 29.52,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-3ffd96ca0884bf472feae91fe6f1de09",
+      "source_order_id": "3ffd96ca0884bf472feae91fe6f1de09",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "order_datetime": "2017-06-04 09:13:01",
+      "freight_brl": 11.46,
+      "merchandise_value_brl": 349.99,
+      "total_weight_g": 1582,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 2.18,
+      "delivery_days_estimated": 14.62,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-4152a677b7acfa7fdab8dc8e1dd436eb",
+      "source_order_id": "4152a677b7acfa7fdab8dc8e1dd436eb",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 1
+      },
+      "order_datetime": "2017-01-24 19:39:42",
+      "freight_brl": 16.16,
+      "merchandise_value_brl": 199.99,
+      "total_weight_g": 1700,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.54,
+      "delivery_days_estimated": 37.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-44851597b52d19f80a0b05ff48be5530",
+      "source_order_id": "44851597b52d19f80a0b05ff48be5530",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-02-23 14:23:00",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 11.92,
+      "delivery_days_estimated": 24.4,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-50be1d483c83bc791be7bad19a5b2cfe",
+      "source_order_id": "50be1d483c83bc791be7bad19a5b2cfe",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 1
+      },
+      "order_datetime": "2017-02-14 10:44:33",
+      "freight_brl": 33.54,
+      "merchandise_value_brl": 179.99,
+      "total_weight_g": 7650,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.72,
+      "delivery_days_estimated": 28.55,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-519e5b17180d3ebefad6f7b8c1a6c7c6",
+      "source_order_id": "519e5b17180d3ebefad6f7b8c1a6c7c6",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "GO",
+      "items": {
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 2
+      },
+      "order_datetime": "2017-03-09 18:59:23",
+      "freight_brl": 35.66,
+      "merchandise_value_brl": 113.98,
+      "total_weight_g": 600,
+      "sku_count": 1,
+      "item_count": 2,
+      "delivery_days_actual": 10.71,
+      "delivery_days_estimated": 31.21,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-536e26cd7924f6c5785423b49b0fa7f5",
+      "source_order_id": "536e26cd7924f6c5785423b49b0fa7f5",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-17 20:47:39",
+      "freight_brl": 20.0,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 12.87,
+      "delivery_days_estimated": 18.13,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-578c61a097978687b2c5109f39efe918",
+      "source_order_id": "578c61a097978687b2c5109f39efe918",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-03-10 14:56:00",
+      "freight_brl": 14.62,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.99,
+      "delivery_days_estimated": 25.38,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-591634e3db632b8d5a60099a1b81cf7a",
+      "source_order_id": "591634e3db632b8d5a60099a1b81cf7a",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "PR",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-05 19:47:13",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.67,
+      "delivery_days_estimated": 30.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-5c1bb17af6206762f786319af540cd0a",
+      "source_order_id": "5c1bb17af6206762f786319af540cd0a",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "order_datetime": "2017-04-10 15:14:47",
+      "freight_brl": 17.31,
+      "merchandise_value_brl": 299.99,
+      "total_weight_g": 1538,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.94,
+      "delivery_days_estimated": 23.36,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-5d389775a013b9eb8fcdab4cdc1eae1d",
+      "source_order_id": "5d389775a013b9eb8fcdab4cdc1eae1d",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "PR",
+      "items": {
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1
+      },
+      "order_datetime": "2017-02-03 16:25:13",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 19.9,
+      "total_weight_g": 300,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.77,
+      "delivery_days_estimated": 38.32,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-618638a7bdca22bf57e7404dacd947e0",
+      "source_order_id": "618638a7bdca22bf57e7404dacd947e0",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-09 17:08:32",
+      "freight_brl": 21.32,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 11.89,
+      "delivery_days_estimated": 27.29,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-63427723caf2bf22cb154f3d26951677",
+      "source_order_id": "63427723caf2bf22cb154f3d26951677",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-04-10 17:05:26",
+      "freight_brl": 19.28,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 21.73,
+      "delivery_days_estimated": 28.29,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-658677c97b385a9be170737859d3511b",
+      "source_order_id": "658677c97b385a9be170737859d3511b",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 1
+      },
+      "order_datetime": "2017-04-09 17:41:13",
+      "freight_brl": 42.85,
+      "merchandise_value_brl": 179.99,
+      "total_weight_g": 7650,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.64,
+      "delivery_days_estimated": 30.26,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-660c604f50fc9edcf854689682d1560e",
+      "source_order_id": "660c604f50fc9edcf854689682d1560e",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1
+      },
+      "order_datetime": "2017-01-18 10:27:19",
+      "freight_brl": 11.66,
+      "merchandise_value_brl": 149.99,
+      "total_weight_g": 650,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 2.05,
+      "delivery_days_estimated": 36.56,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6768c474e9019cdd1b5f11bb7a126f8f",
+      "source_order_id": "6768c474e9019cdd1b5f11bb7a126f8f",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-03-06 12:52:25",
+      "freight_brl": 11.06,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.11,
+      "delivery_days_estimated": 21.46,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-68993f27a34bd02e3b2c2ebb5c41b9ec",
+      "source_order_id": "68993f27a34bd02e3b2c2ebb5c41b9ec",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-10 18:17:36",
+      "freight_brl": 18.82,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.57,
+      "delivery_days_estimated": 25.24,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6abb2dd22e301e03c68d0b4e55cf5560",
+      "source_order_id": "6abb2dd22e301e03c68d0b4e55cf5560",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-02-04 19:47:02",
+      "freight_brl": 9.69,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.85,
+      "delivery_days_estimated": 24.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6b8dd07cb17dc25d9b06936cea822e90",
+      "source_order_id": "6b8dd07cb17dc25d9b06936cea822e90",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2
+      },
+      "order_datetime": "2017-04-11 15:59:58",
+      "freight_brl": 57.64,
+      "merchandise_value_brl": 179.98,
+      "total_weight_g": 12100,
+      "sku_count": 1,
+      "item_count": 2,
+      "delivery_days_actual": 15.73,
+      "delivery_days_estimated": 23.33,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6c42e7be04d9ebf21c409e265ef01c5d",
+      "source_order_id": "6c42e7be04d9ebf21c409e265ef01c5d",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RS",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-04-13 11:29:10",
+      "freight_brl": 19.4,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 19.04,
+      "delivery_days_estimated": 31.52,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6e68d4f670783e41ced4e82d14debce9",
+      "source_order_id": "6e68d4f670783e41ced4e82d14debce9",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-01-31 17:15:33",
+      "freight_brl": 11.06,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.9,
+      "delivery_days_estimated": 30.28,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6f7390ae95a89ea985e0d81b189e96d5",
+      "source_order_id": "6f7390ae95a89ea985e0d81b189e96d5",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "order_datetime": "2017-01-30 20:52:02",
+      "freight_brl": 18.0,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 1950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.64,
+      "delivery_days_estimated": 48.13,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-6fc3f47545243b7a6829e48871d2f8f9",
+      "source_order_id": "6fc3f47545243b7a6829e48871d2f8f9",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-04-04 11:33:28",
+      "freight_brl": 17.59,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.19,
+      "delivery_days_estimated": 29.52,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-707b67c6036569d9eba912e2c8609ee4",
+      "source_order_id": "707b67c6036569d9eba912e2c8609ee4",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-03-26 08:01:21",
+      "freight_brl": 18.02,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.24,
+      "delivery_days_estimated": 29.67,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-71ec05487f7ec2171471b9dd16a1e013",
+      "source_order_id": "71ec05487f7ec2171471b9dd16a1e013",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1
+      },
+      "order_datetime": "2017-03-12 20:01:10",
+      "freight_brl": 14.57,
+      "merchandise_value_brl": 56.99,
+      "total_weight_g": 400,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.66,
+      "delivery_days_estimated": 22.17,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-731d3306e501c3e8d2029269e8eed46f",
+      "source_order_id": "731d3306e501c3e8d2029269e8eed46f",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-04-19 11:20:09",
+      "freight_brl": 15.91,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.06,
+      "delivery_days_estimated": 21.53,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-743358c2870aaee3175044cd2552410e",
+      "source_order_id": "743358c2870aaee3175044cd2552410e",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "ES",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-04-19 16:54:08",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.94,
+      "delivery_days_estimated": 21.3,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-7553daebc4e13baf328211dddc66a648",
+      "source_order_id": "7553daebc4e13baf328211dddc66a648",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "order_datetime": "2017-03-09 10:13:49",
+      "freight_brl": 24.89,
+      "merchandise_value_brl": 56.99,
+      "total_weight_g": 350,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 26.89,
+      "delivery_days_estimated": 38.57,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-7eebf0a4be5859d04ca7da2ce039c044",
+      "source_order_id": "7eebf0a4be5859d04ca7da2ce039c044",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "BA",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-03-08 16:52:50",
+      "freight_brl": 36.53,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.07,
+      "delivery_days_estimated": 26.3,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-7ff3ee6ebd4a25304259d862bad701ea",
+      "source_order_id": "7ff3ee6ebd4a25304259d862bad701ea",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "order_datetime": "2017-04-06 12:22:49",
+      "freight_brl": 16.8,
+      "merchandise_value_brl": 79.0,
+      "total_weight_g": 1167,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.94,
+      "delivery_days_estimated": 25.48,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-808bf4092870d798031105528ece9e37",
+      "source_order_id": "808bf4092870d798031105528ece9e37",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RS",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-26 19:38:43",
+      "freight_brl": 13.27,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.79,
+      "delivery_days_estimated": 21.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-84d7b8f09ab474f27e37c8d220a996be",
+      "source_order_id": "84d7b8f09ab474f27e37c8d220a996be",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "order_datetime": "2017-02-28 18:07:58",
+      "freight_brl": 35.0,
+      "merchandise_value_brl": 79.0,
+      "total_weight_g": 1167,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.92,
+      "delivery_days_estimated": 35.24,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-867effa42bd3592c4dbada5a0ebc42bc",
+      "source_order_id": "867effa42bd3592c4dbada5a0ebc42bc",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "order_datetime": "2017-06-11 20:27:59",
+      "freight_brl": 24.18,
+      "merchandise_value_brl": 329.9,
+      "total_weight_g": 1582,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.99,
+      "delivery_days_estimated": 25.15,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-8827d3e138a6edf9b81dbde93443d285",
+      "source_order_id": "8827d3e138a6edf9b81dbde93443d285",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1
+      },
+      "order_datetime": "2017-03-29 13:38:53",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 20.0,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.8,
+      "delivery_days_estimated": 21.43,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-89a9df2136d41c99322bcfe6f0c1c7cd",
+      "source_order_id": "89a9df2136d41c99322bcfe6f0c1c7cd",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-28 21:19:42",
+      "freight_brl": 21.32,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 15.66,
+      "delivery_days_estimated": 29.11,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-8b7d20431612adc12a56218cbefaddb1",
+      "source_order_id": "8b7d20431612adc12a56218cbefaddb1",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "order_datetime": "2017-05-02 21:15:15",
+      "freight_brl": 17.31,
+      "merchandise_value_brl": 299.99,
+      "total_weight_g": 1538,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.5,
+      "delivery_days_estimated": 22.11,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-8e713b13661ae56a9bac3fdbd4cd2df8",
+      "source_order_id": "8e713b13661ae56a9bac3fdbd4cd2df8",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "order_datetime": "2017-05-27 19:15:29",
+      "freight_brl": 17.72,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 1538,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.9,
+      "delivery_days_estimated": 24.2,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-9570b858d92d0c29cd331a7326b84ac6",
+      "source_order_id": "9570b858d92d0c29cd331a7326b84ac6",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RS",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "order_datetime": "2017-02-09 11:35:41",
+      "freight_brl": 12.26,
+      "merchandise_value_brl": 125.0,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.94,
+      "delivery_days_estimated": 38.52,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-9980c5519e01cc5a1c1c35bd247bb499",
+      "source_order_id": "9980c5519e01cc5a1c1c35bd247bb499",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 1
+      },
+      "order_datetime": "2017-01-17 16:59:30",
+      "freight_brl": 16.61,
+      "merchandise_value_brl": 199.99,
+      "total_weight_g": 1700,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.89,
+      "delivery_days_estimated": 40.29,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-9e0129e16582f12822d2b9bd92c8d6d9",
+      "source_order_id": "9e0129e16582f12822d2b9bd92c8d6d9",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-03-10 14:26:01",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 11.01,
+      "delivery_days_estimated": 23.4,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-9ecc63b839c404ca47e48f1af1f54702",
+      "source_order_id": "9ecc63b839c404ca47e48f1af1f54702",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-03-03 23:17:53",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.4,
+      "delivery_days_estimated": 20.03,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-a2c452b1dde13888aa1d67fcba0d2d3e",
+      "source_order_id": "a2c452b1dde13888aa1d67fcba0d2d3e",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "order_datetime": "2017-05-23 08:52:52",
+      "freight_brl": 11.46,
+      "merchandise_value_brl": 349.99,
+      "total_weight_g": 1582,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 3.26,
+      "delivery_days_estimated": 12.63,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-a5da284831a584245b8ab3cbce6eea11",
+      "source_order_id": "a5da284831a584245b8ab3cbce6eea11",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-06 09:46:46",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 19.01,
+      "delivery_days_estimated": 20.59,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-a6e307f50d1a494a1ad373af7a748e1d",
+      "source_order_id": "a6e307f50d1a494a1ad373af7a748e1d",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "BA",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-01-25 09:42:36",
+      "freight_brl": 19.4,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.29,
+      "delivery_days_estimated": 43.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-a811f33c743a891f34de752bba733292",
+      "source_order_id": "a811f33c743a891f34de752bba733292",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-03-10 18:34:44",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.75,
+      "delivery_days_estimated": 20.23,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-a913ec1db6048950ba773ec6b408eeba",
+      "source_order_id": "a913ec1db6048950ba773ec6b408eeba",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-03-27 20:24:52",
+      "freight_brl": 29.79,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.57,
+      "delivery_days_estimated": 37.15,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-aa03de19670a15a6b34b00bf2ee4b2b1",
+      "source_order_id": "aa03de19670a15a6b34b00bf2ee4b2b1",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "BA",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-04-10 15:15:17",
+      "freight_brl": 29.62,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 30.11,
+      "delivery_days_estimated": 36.36,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-aa98da01257ceee830845e76cd9ef683",
+      "source_order_id": "aa98da01257ceee830845e76cd9ef683",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-21 19:01:06",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 5.88,
+      "delivery_days_estimated": 20.21,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-acf06644cacca76ec575d6e2b7ca9c1d",
+      "source_order_id": "acf06644cacca76ec575d6e2b7ca9c1d",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 1
+      },
+      "order_datetime": "2017-04-29 12:02:34",
+      "freight_brl": 10.12,
+      "merchandise_value_brl": 249.99,
+      "total_weight_g": 1200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.12,
+      "delivery_days_estimated": 23.5,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-ae9991942f891857b982c018af448696",
+      "source_order_id": "ae9991942f891857b982c018af448696",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "PR",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-02-15 21:12:40",
+      "freight_brl": 33.0,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.55,
+      "delivery_days_estimated": 32.12,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-af006979017f225d80e49985aed847b3",
+      "source_order_id": "af006979017f225d80e49985aed847b3",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "PA",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "order_datetime": "2017-03-29 16:53:32",
+      "freight_brl": 34.46,
+      "merchandise_value_brl": 99.0,
+      "total_weight_g": 1600,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 21.72,
+      "delivery_days_estimated": 40.3,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-af9c840cca8fc0cb05a2f9e9ec923fa6",
+      "source_order_id": "af9c840cca8fc0cb05a2f9e9ec923fa6",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-02-23 15:07:15",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.79,
+      "delivery_days_estimated": 24.37,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-afa17ebff8d7e00d7c9e04860c7ddcea",
+      "source_order_id": "afa17ebff8d7e00d7c9e04860c7ddcea",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-02-10 21:12:19",
+      "freight_brl": 14.62,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.88,
+      "delivery_days_estimated": 33.12,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-b208ce08b2c5eea655bee887eace0cfe",
+      "source_order_id": "b208ce08b2c5eea655bee887eace0cfe",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "order_datetime": "2017-03-04 19:34:15",
+      "freight_brl": 15.89,
+      "merchandise_value_brl": 85.0,
+      "total_weight_g": 325,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.75,
+      "delivery_days_estimated": 24.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-b2345f8f3b34a4c0c28296057f032fb9",
+      "source_order_id": "b2345f8f3b34a4c0c28296057f032fb9",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "AC",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "order_datetime": "2017-03-02 01:37:02",
+      "freight_brl": 24.89,
+      "merchandise_value_brl": 56.99,
+      "total_weight_g": 350,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 18.33,
+      "delivery_days_estimated": 35.93,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-b7bdc23d8ff245351c92e17acace9a61",
+      "source_order_id": "b7bdc23d8ff245351c92e17acace9a61",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1
+      },
+      "order_datetime": "2017-06-12 17:53:24",
+      "freight_brl": 21.45,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 2750,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.0,
+      "delivery_days_estimated": 22.25,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-b9301fa4912e6d5f755e12b4986c5f84",
+      "source_order_id": "b9301fa4912e6d5f755e12b4986c5f84",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-03-19 22:22:20",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.6,
+      "delivery_days_estimated": 21.07,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-ba78eeba3ae33579487bedc08dce96be",
+      "source_order_id": "ba78eeba3ae33579487bedc08dce96be",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "TO",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "order_datetime": "2017-01-24 14:14:29",
+      "freight_brl": 22.59,
+      "merchandise_value_brl": 279.99,
+      "total_weight_g": 1950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 16.91,
+      "delivery_days_estimated": 43.41,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-bbcee2bda0886af84f8dd8f19870063e",
+      "source_order_id": "bbcee2bda0886af84f8dd8f19870063e",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "DF",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 2
+      },
+      "order_datetime": "2017-04-07 11:53:04",
+      "freight_brl": 67.08,
+      "merchandise_value_brl": 359.98,
+      "total_weight_g": 15300,
+      "sku_count": 1,
+      "item_count": 2,
+      "delivery_days_actual": 10.07,
+      "delivery_days_estimated": 25.5,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-bd9e9bfde9faa1df98f0d708c83a076f",
+      "source_order_id": "bd9e9bfde9faa1df98f0d708c83a076f",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "order_datetime": "2017-03-10 14:43:51",
+      "freight_brl": 22.37,
+      "merchandise_value_brl": 125.0,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.91,
+      "delivery_days_estimated": 30.39,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-bf101963374c9a004517e115644d0d4b",
+      "source_order_id": "bf101963374c9a004517e115644d0d4b",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SE",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-02-25 19:14:08",
+      "freight_brl": 20.9,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 18.65,
+      "delivery_days_estimated": 37.2,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-c02bcd4d35c9e36597256b02d86d33cd",
+      "source_order_id": "c02bcd4d35c9e36597256b02d86d33cd",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-2b4609f8948be18874494203496bc318": 1
+      },
+      "order_datetime": "2017-03-09 23:55:22",
+      "freight_brl": 14.8,
+      "merchandise_value_brl": 89.99,
+      "total_weight_g": 250,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.49,
+      "delivery_days_estimated": 25.0,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-c1b86a370f491b37cc3adb8ef0a21fe5",
+      "source_order_id": "c1b86a370f491b37cc3adb8ef0a21fe5",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1
+      },
+      "order_datetime": "2017-03-21 10:09:06",
+      "freight_brl": 41.85,
+      "merchandise_value_brl": 105.0,
+      "total_weight_g": 2800,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 29.91,
+      "delivery_days_estimated": 37.58,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-c28ccf873b952bc98490e627a34c60f0",
+      "source_order_id": "c28ccf873b952bc98490e627a34c60f0",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-11 15:29:09",
+      "freight_brl": 36.53,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 20.85,
+      "delivery_days_estimated": 26.35,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-cc4dc2d6667cba8c386c69eb4f76f0c3",
+      "source_order_id": "cc4dc2d6667cba8c386c69eb4f76f0c3",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "PA",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "order_datetime": "2017-03-16 13:08:05",
+      "freight_brl": 31.03,
+      "merchandise_value_brl": 299.99,
+      "total_weight_g": 1950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 19.09,
+      "delivery_days_estimated": 33.45,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-cdaededb679c58a0e7de44a196b55750",
+      "source_order_id": "cdaededb679c58a0e7de44a196b55750",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-03-10 09:39:00",
+      "freight_brl": 29.14,
+      "merchandise_value_brl": 84.98,
+      "total_weight_g": 300,
+      "sku_count": 2,
+      "item_count": 2,
+      "delivery_days_actual": 10.05,
+      "delivery_days_estimated": 30.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d1c90196444f5facb3a682e1a531abd7",
+      "source_order_id": "d1c90196444f5facb3a682e1a531abd7",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-27 15:16:24",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.84,
+      "delivery_days_estimated": 23.36,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d2c2a40d9d3d9479b0784a08930ebc75",
+      "source_order_id": "d2c2a40d9d3d9479b0784a08930ebc75",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-13 23:05:19",
+      "freight_brl": 36.53,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 8.51,
+      "delivery_days_estimated": 24.04,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d36acfa4bc85e54fc27dd9d1cbc8208b",
+      "source_order_id": "d36acfa4bc85e54fc27dd9d1cbc8208b",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "order_datetime": "2017-03-20 19:18:20",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 5950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.83,
+      "delivery_days_estimated": 20.2,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d3cc9985b382ccfd773563453d506359",
+      "source_order_id": "d3cc9985b382ccfd773563453d506359",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-30 17:45:59",
+      "freight_brl": 36.53,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 22.56,
+      "delivery_days_estimated": 28.26,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d53709cd2507666542fcf8f6120b99f0",
+      "source_order_id": "d53709cd2507666542fcf8f6120b99f0",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "PA",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-08 23:17:10",
+      "freight_brl": 24.84,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 21.34,
+      "delivery_days_estimated": 43.03,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-d78f157135db9ba4f043330c2b62dfb4",
+      "source_order_id": "d78f157135db9ba4f043330c2b62dfb4",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "MA",
+      "items": {
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 1
+      },
+      "order_datetime": "2017-03-20 09:13:51",
+      "freight_brl": 80.11,
+      "merchandise_value_brl": 279.0,
+      "total_weight_g": 5875,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 45.15,
+      "delivery_days_estimated": 38.62,
+      "delivered_late": true
+    },
+    {
+      "order_id": "OL-d8b5366d0c46b7a7f33831b486b0af9b",
+      "source_order_id": "d8b5366d0c46b7a7f33831b486b0af9b",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-07 18:36:33",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 7.9,
+      "delivery_days_estimated": 29.22,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-dad3d731936eb6c4a605b457dec8a0d7",
+      "source_order_id": "dad3d731936eb6c4a605b457dec8a0d7",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-18 09:31:17",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.18,
+      "delivery_days_estimated": 22.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-ddcb9f924091ed9cc49b9c78d37d48b6",
+      "source_order_id": "ddcb9f924091ed9cc49b9c78d37d48b6",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "BA",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "order_datetime": "2017-04-17 14:48:17",
+      "freight_brl": 22.22,
+      "merchandise_value_brl": 299.99,
+      "total_weight_g": 1950,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.99,
+      "delivery_days_estimated": 28.38,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-dee008fbad3f3868874dd10ab5977b88",
+      "source_order_id": "dee008fbad3f3868874dd10ab5977b88",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-03-06 20:16:46",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.36,
+      "delivery_days_estimated": 23.16,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-dfa1e5a290276c05629e2d4180ce6aff",
+      "source_order_id": "dfa1e5a290276c05629e2d4180ce6aff",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 1
+      },
+      "order_datetime": "2017-03-13 14:17:40",
+      "freight_brl": 14.57,
+      "merchandise_value_brl": 56.99,
+      "total_weight_g": 300,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.15,
+      "delivery_days_estimated": 23.4,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-dff73ddac06e1d85d286c22617ee50db",
+      "source_order_id": "dff73ddac06e1d85d286c22617ee50db",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RO",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "order_datetime": "2017-06-03 23:11:49",
+      "freight_brl": 37.77,
+      "merchandise_value_brl": 349.99,
+      "total_weight_g": 1582,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 10.65,
+      "delivery_days_estimated": 36.03,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e0ecc24cb9353995d68ef51d9fccc54e",
+      "source_order_id": "e0ecc24cb9353995d68ef51d9fccc54e",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RS",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "order_datetime": "2017-06-11 21:05:30",
+      "freight_brl": 25.18,
+      "merchandise_value_brl": 329.9,
+      "total_weight_g": 1582,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.79,
+      "delivery_days_estimated": 29.12,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e3cabd867d0bc59470f4c3d24a7b2f2b",
+      "source_order_id": "e3cabd867d0bc59470f4c3d24a7b2f2b",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 1
+      },
+      "order_datetime": "2017-06-03 11:32:48",
+      "freight_brl": 16.36,
+      "merchandise_value_brl": 229.99,
+      "total_weight_g": 1200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 9.1,
+      "delivery_days_estimated": 24.52,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e7e206c19879bfaf67b74f8a8740b21e",
+      "source_order_id": "e7e206c19879bfaf67b74f8a8740b21e",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "MG",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-02-26 12:39:58",
+      "freight_brl": 14.62,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 14.85,
+      "delivery_days_estimated": 28.47,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e8cab458223cfed14e73ea0d7fe1a511",
+      "source_order_id": "e8cab458223cfed14e73ea0d7fe1a511",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "order_datetime": "2017-02-19 19:45:59",
+      "freight_brl": 11.06,
+      "merchandise_value_brl": 64.99,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 3.63,
+      "delivery_days_estimated": 35.18,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e95949c45d8dc1a2537b40b90346108e",
+      "source_order_id": "e95949c45d8dc1a2537b40b90346108e",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-06 09:29:52",
+      "freight_brl": 10.96,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 2.95,
+      "delivery_days_estimated": 27.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-e9bde689f1c05f781a5601e6a9fe7e9f",
+      "source_order_id": "e9bde689f1c05f781a5601e6a9fe7e9f",
+      "seller_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "source_seller_id": "46dc3b2cc0980fb8ec44634e21d2718e",
+      "seller_state": "RJ",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "order_datetime": "2017-03-23 12:53:02",
+      "freight_brl": 9.69,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 704,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 6.22,
+      "delivery_days_estimated": 18.46,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-eb460891256759f5187cb3edc7a73c25",
+      "source_order_id": "eb460891256759f5187cb3edc7a73c25",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "PA",
+      "items": {
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1
+      },
+      "order_datetime": "2017-03-28 16:11:39",
+      "freight_brl": 31.67,
+      "merchandise_value_brl": 36.9,
+      "total_weight_g": 200,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 21.97,
+      "delivery_days_estimated": 37.33,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-ec3921c711c656d036c7316503867f69",
+      "source_order_id": "ec3921c711c656d036c7316503867f69",
+      "seller_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "source_seller_id": "cc419e0650a3c5ba77189a1882b7556a",
+      "seller_state": "SP",
+      "customer_state": "SC",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "order_datetime": "2017-02-28 19:50:36",
+      "freight_brl": 14.52,
+      "merchandise_value_brl": 19.99,
+      "total_weight_g": 100,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 22.42,
+      "delivery_days_estimated": 26.17,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-f1b3dc829876d87a130808b76d5bacf7",
+      "source_order_id": "f1b3dc829876d87a130808b76d5bacf7",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-02-15 16:31:44",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 4.65,
+      "delivery_days_estimated": 28.31,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-f4e27ab53e927651894a4f69500baf5b",
+      "source_order_id": "f4e27ab53e927651894a4f69500baf5b",
+      "seller_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "source_seller_id": "87142160b41353c4e5fca2360caf6f92",
+      "seller_state": "RS",
+      "customer_state": "RO",
+      "items": {
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1
+      },
+      "order_datetime": "2017-02-08 13:50:59",
+      "freight_brl": 26.3,
+      "merchandise_value_brl": 79.9,
+      "total_weight_g": 500,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 13.86,
+      "delivery_days_estimated": 40.42,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-f89780d4d98317847142affbe5c0c965",
+      "source_order_id": "f89780d4d98317847142affbe5c0c965",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "RJ",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "order_datetime": "2017-02-21 09:31:18",
+      "freight_brl": 33.4,
+      "merchandise_value_brl": 159.99,
+      "total_weight_g": 6550,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 16.32,
+      "delivery_days_estimated": 28.6,
+      "delivered_late": false
+    },
+    {
+      "order_id": "OL-fb11e3f2905ee0f75ef24f40def76252",
+      "source_order_id": "fb11e3f2905ee0f75ef24f40def76252",
+      "seller_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "source_seller_id": "a1043bafd471dff536d0c462352beb48",
+      "seller_state": "MG",
+      "customer_state": "SP",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "order_datetime": "2017-03-19 18:25:15",
+      "freight_brl": 28.89,
+      "merchandise_value_brl": 99.99,
+      "total_weight_g": 6050,
+      "sku_count": 1,
+      "item_count": 1,
+      "delivery_days_actual": 2.49,
+      "delivery_days_estimated": 21.23,
+      "delivered_late": false
+    }
+  ]
+}

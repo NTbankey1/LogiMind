@@ -1,7 +1,7 @@
 # Testing Report — LogiMind
 
 > Date: 2026-12-21
-> Branch: `feat/integration-audit`
+> Scope: initial deep audit on `feat/integration-audit` at `90bd9f6` (merged into `main` via PR #21, merge commit `3d25607`). The results in this report are for that commit. Post-audit additions (152 pytest tests, 10 Playwright browser tests) are reported in [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md).
 > Environment: Linux 7.3.9-300.fc45.x86_64, Python 3.15.2 in local `.venv` (CI targets Python 3.10), Node.js v26.13.1, npm 11.20.0, scipy 1.18.1, fastapi 0.165.2, jsonschema 4.26.0, pytest 9.2.0.
 
 ## 1. Executive result
@@ -22,6 +22,7 @@
 | Clean npm install/build | fresh copy `npm ci --prefix src/frontend` + `npm run build` | **success** |
 | Live servers (Uvicorn + Vite proxy) | curl health/datasets/compare/runs/invalid-inline | all responses matched contract |
 | Live browser check | Browser MCP against `http://127.0.0.1:5174` (Uvicorn `:8012`, temp DB) | rendered `sample-small`, ran compare, displayed results and SQLite history |
+| GitHub Actions CI | `gh run list` | **success** on `90bd9f6` (run `50841910227`) and `main` merge `3d25607` (run `50842174242`) |
 
 ## 2. Tests by file
 
@@ -66,12 +67,12 @@ Randomized solver verification (ad-hoc audit script, 150 random valid small data
 
 | Item | Status | Reason |
 | :--- | :--- | :--- |
-| Automated browser E2E (Playwright) | Not run / not implemented | No Playwright dependency/browser suite; manual Browser MCP verification performed instead |
+| Automated browser E2E (Playwright) | Not run / not implemented at this audit stage | No Playwright dependency/browser suite at `90bd9f6`; manual Browser MCP verification performed instead. Implemented in the post-audit follow-up with 10 passing Playwright tests |
 | Frontend unit/component tests | Not run / not implemented | No test runner configured for frontend |
 | TypeScript typecheck | Not run / not implemented | Frontend is JSX only |
 | Coverage threshold | Not enforced | No coverage gate in CI; `pytest-cov` installed but no threshold configured |
 | Load/concurrency tests | Not executed | Out of current scope; SQLite local single-user design |
-| GitHub Actions CI actual run | Not executed from this session (no commit/push) | Workflow commands were reproduced locally; CI run requires pushing the branch/PR, which was not authorized |
+| GitHub Actions CI actual run | **Executed — passed** (run `50841910227` for `90bd9f6`; run `50842174242` for `main` merge `3d25607`) | Verified from `gh run list`; workflow commands were also reproduced locally |
 
 ## 5. Environment clean-run details
 

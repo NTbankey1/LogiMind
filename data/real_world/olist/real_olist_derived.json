@@ -1,0 +1,1790 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "real_olist_derived",
+  "name": "Olist derived multi-seller network (observed actual route, derived alternatives)",
+  "description": "Observed single-seller Olist orders/SKUs with four seller nodes. Actual-seller route keeps observed summed freight; alternative seller routes use a derived state-pair average freight proxy scaled by observed order weight. Inventory/capacity are derived round-robin buffers.",
+  "policy": "A",
+  "metadata": {
+    "generator": "logimind.data.real_world.olist_pipeline",
+    "source": "Brazilian E-Commerce Public Dataset by Olist",
+    "source_url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+    "source_license": "CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)",
+    "downloaded_at": "2026-12-22",
+    "data_period": "2017-01-17/2017-06-12",
+    "is_synthetic": false,
+    "is_derived": true,
+    "transformation_version": "1.0.0",
+    "inventory_snapshot_at": null,
+    "currency": "BRL",
+    "unit_system": "integer order-item units (each Olist item row = 1 unit); order count for capacity",
+    "scenario_type": "derived_data",
+    "assumptions": [
+      "Four observed Olist sellers are fulfillment-node proxies, not observed warehouses.",
+      "Orders are assigned round-robin by sorted order_id to derive stock/capacity with 10% inventory and 10% capacity ceiling buffers.",
+      "Actual-seller shipping cost is the observed summed order-item freight_value in BRL; alternative seller costs are derived as state-pair mean observed freight (fallback customer-state mean, then global mean), multiplied by the order's observed total product weight divided by mean selected order weight (clamped 0.5..2.0), rounded to 2 decimals and min 1.0 BRL.",
+      "Every alternative route is available; missing routes are not inferred."
+    ],
+    "limitations": [
+      "Olist is a Brazilian marketplace dataset, not a warehouse inventory/capacity dataset.",
+      "Sellers are marketplace merchants, not Olist warehouses; treating a seller as a fulfillment node is an explicit modeling assumption.",
+      "Multi-seller orders are excluded from the Policy A subset because one order cannot be split across facilities under Policy A.",
+      "Olist has no per-seller inventory snapshots, warehouse order capacity, or counterfactual warehouse-to-order shipping costs.",
+      "Freight_value is an observed per-order-item freight charge in BRL; whole-order freight is summed only for single-seller orders.",
+      "Customer identifiers and postal prefixes are not exported; only coarse state codes are used for route-cost derivation in intermediate files.",
+      "Acquisition used a public Hugging Face mirror because direct Kaggle download required login/browser limits; source license is CC BY-NC-SA 4.0.",
+      "Alternative seller route costs are a derived proxy, not observed quotes; results must not be read as real marketplace cost savings."
+    ],
+    "field_provenance": {
+      "observed": [
+        "orders[].order_id",
+        "orders[].items",
+        "skus[]",
+        "orders[].shipping_costs[actual seller] (observed summed freight_value)",
+        "warehouses[].warehouse_id (observed seller_id)"
+      ],
+      "derived": [
+        "orders[].shipping_costs[other sellers] (state-pair average + weight factor)",
+        "orders[].items quantities (count of order_item rows)",
+        "warehouses[].inventory",
+        "warehouses[].capacity_orders"
+      ],
+      "simulated": [],
+      "assumed": [
+        "seller_id as fulfillment-node proxy"
+      ]
+    },
+    "subset_rule": "Delivered single-seller orders purchased in 2017-01-01..2018-01-01, <=3 order-item rows and <=3 distinct products, sellers in four states (SP/RJ/MG/RS), products restricted to top 100 by candidate-order frequency, first 30 orders per seller sorted by purchase timestamp then order_id."
+  },
+  "skus": [
+    {
+      "sku_id": "OL-SKU-096e14458100c2b6d10f72d69f80cf34",
+      "name": "Olist toys [096e14458100c2b6d10f72d69f80cf34]"
+    },
+    {
+      "sku_id": "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f",
+      "name": "Olist toys [0dcbc0d012d42719216ea7dff6b90a6f]"
+    },
+    {
+      "sku_id": "OL-SKU-0f3288619c16188d156acc3ba91f36ab",
+      "name": "Olist sports_leisure [0f3288619c16188d156acc3ba91f36ab]"
+    },
+    {
+      "sku_id": "OL-SKU-130482add9fd75ccb6c57ba007694a2d",
+      "name": "Olist computers_accessories [130482add9fd75ccb6c57ba007694a2d]"
+    },
+    {
+      "sku_id": "OL-SKU-1357d7d30c1609c50ad43a42a204286c",
+      "name": "Olist furniture_decor [1357d7d30c1609c50ad43a42a204286c]"
+    },
+    {
+      "sku_id": "OL-SKU-154e7e31ebfa092203795c972e5804a6",
+      "name": "Olist health_beauty [154e7e31ebfa092203795c972e5804a6]"
+    },
+    {
+      "sku_id": "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6",
+      "name": "Olist auto [159ec57903b1ef5807cc73ebf66d12c6]"
+    },
+    {
+      "sku_id": "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d",
+      "name": "Olist computers_accessories [1612209b0b37fbe80e1e8e1b7d19ca1d]"
+    },
+    {
+      "sku_id": "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d",
+      "name": "Olist toys [21a95b5525c6d658ff4e5e1b50f7c02d]"
+    },
+    {
+      "sku_id": "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6",
+      "name": "Olist perfumery [22c5ddc22ea8cae84fc9917def682dc6]"
+    },
+    {
+      "sku_id": "OL-SKU-2b4609f8948be18874494203496bc318",
+      "name": "Olist health_beauty [2b4609f8948be18874494203496bc318]"
+    },
+    {
+      "sku_id": "OL-SKU-2d4086091519b04cd687a38e33dc276c",
+      "name": "Olist computers_accessories [2d4086091519b04cd687a38e33dc276c]"
+    },
+    {
+      "sku_id": "OL-SKU-33d26f298db59a201858e0248d9cee6c",
+      "name": "Olist toys [33d26f298db59a201858e0248d9cee6c]"
+    },
+    {
+      "sku_id": "OL-SKU-3a05a947f28cf46d789adedc107d7595",
+      "name": "Olist sports_leisure [3a05a947f28cf46d789adedc107d7595]"
+    },
+    {
+      "sku_id": "OL-SKU-3d36ef6c6d553500f4240920658689e3",
+      "name": "Olist toys [3d36ef6c6d553500f4240920658689e3]"
+    },
+    {
+      "sku_id": "OL-SKU-4af813a3e5bc89370ef80fe126542076",
+      "name": "Olist toys [4af813a3e5bc89370ef80fe126542076]"
+    },
+    {
+      "sku_id": "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d",
+      "name": "Olist computers_accessories [4b456247c6fd6370f0c01903b0c6d67d]"
+    },
+    {
+      "sku_id": "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03",
+      "name": "Olist garden_tools [52c80cedd4e90108bf4fa6a206ef6b03]"
+    },
+    {
+      "sku_id": "OL-SKU-7642ddbf174d9a97119510f56be6c201",
+      "name": "Olist toys [7642ddbf174d9a97119510f56be6c201]"
+    },
+    {
+      "sku_id": "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf",
+      "name": "Olist health_beauty [7c1bd920dbdf22470b68bde975dd3ccf]"
+    },
+    {
+      "sku_id": "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab",
+      "name": "Olist toys [8c0c3a8ad1d1896e7d9d66921a4b66ab]"
+    },
+    {
+      "sku_id": "OL-SKU-8c591ab0ca519558779df02023177f44",
+      "name": "Olist garden_tools [8c591ab0ca519558779df02023177f44]"
+    },
+    {
+      "sku_id": "OL-SKU-982565327a800a467fffeac070672ea6",
+      "name": "Olist electronics [982565327a800a467fffeac070672ea6]"
+    },
+    {
+      "sku_id": "OL-SKU-bbaef2eadf31fe3ea6702077398be06c",
+      "name": "Olist perfumery [bbaef2eadf31fe3ea6702077398be06c]"
+    },
+    {
+      "sku_id": "OL-SKU-bd7cd34fc6d02e730221b11edc354aae",
+      "name": "Olist toys [bd7cd34fc6d02e730221b11edc354aae]"
+    },
+    {
+      "sku_id": "OL-SKU-bf35317e81a1e1477a2256328bce9e9f",
+      "name": "Olist perfumery [bf35317e81a1e1477a2256328bce9e9f]"
+    },
+    {
+      "sku_id": "OL-SKU-c4baedd846ed09b85f78a781b522f126",
+      "name": "Olist garden_tools [c4baedd846ed09b85f78a781b522f126]"
+    },
+    {
+      "sku_id": "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9",
+      "name": "Olist computers_accessories [c629f814c92825a1e5ec157ce8a25bd9]"
+    },
+    {
+      "sku_id": "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4",
+      "name": "Olist computers_accessories [d1c427060a0f73f6b889a5c7c61f2ac4]"
+    },
+    {
+      "sku_id": "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925",
+      "name": "Olist toys [dc404a1496a08f9f5540c8b5d4b92925]"
+    },
+    {
+      "sku_id": "OL-SKU-de845f191115e91fadc9624c144488c7",
+      "name": "Olist computers_accessories [de845f191115e91fadc9624c144488c7]"
+    },
+    {
+      "sku_id": "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76",
+      "name": "Olist computers_accessories [f7e0fa615b386bc9a8b9eb52bc1fff76]"
+    }
+  ],
+  "warehouses": [
+    {
+      "warehouse_id": "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e",
+      "name": "Olist seller 46dc3b2c (rio de janeiro/RJ) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 33,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 0,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 3,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 2,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 2,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 4,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 0,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 6,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 2,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 3,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 2,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 0,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 0,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 3,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 3,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 0,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 5,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 2,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 2,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 0,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 4,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 2,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 2
+      }
+    },
+    {
+      "warehouse_id": "OL-SELLER-87142160b41353c4e5fca2360caf6f92",
+      "name": "Olist seller 87142160 (porto alegre/RS) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 33,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 2,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 4,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 0,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 2,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 2,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 3,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 0,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 2,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 2,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 0,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 0,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 0,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 4,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 5,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 3,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 4,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 0,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 2,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 3,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 0,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 2,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 4
+      }
+    },
+    {
+      "warehouse_id": "OL-SELLER-a1043bafd471dff536d0c462352beb48",
+      "name": "Olist seller a1043baf (ilicinea/MG) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 33,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 0,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 6,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 0,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 3,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 0,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 0,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 0,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 2,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 0,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 2,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 0,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 2,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 2,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 2,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 7,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 2,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 0,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 2,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 0,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 2,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 5,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 2,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 3,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 2,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 0
+      }
+    },
+    {
+      "warehouse_id": "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a",
+      "name": "Olist seller cc419e06 (santo andre/SP) - fulfillment-node proxy, not observed warehouse",
+      "capacity_orders": 33,
+      "inventory": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 2,
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 0,
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 0,
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 0,
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 0,
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 4,
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 3,
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 0,
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 0,
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 0,
+        "OL-SKU-2b4609f8948be18874494203496bc318": 2,
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 2,
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 0,
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 0,
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 2,
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 0,
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 0,
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 2,
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 3,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 3,
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 0,
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 8,
+        "OL-SKU-982565327a800a467fffeac070672ea6": 2,
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 0,
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 4,
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 3,
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 2,
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 0,
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 0,
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 4,
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 0,
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 3
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "OL-0476f6eca64ad7ce1bef51f7308871bd",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.9,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.43,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.56,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.88
+      }
+    },
+    {
+      "order_id": "OL-063a0b076f63cb908176d8c1cc6ec049",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-0679f01b97036fd74d1ee72a23c45426",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-0a1a904fb2f51218c9c7ce314190de36",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 15.91,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.94
+      }
+    },
+    {
+      "order_id": "OL-0a7cf771945fa809fa47399a1ba0eeaa",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 10.13,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 20.06,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.46,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.15
+      }
+    },
+    {
+      "order_id": "OL-0ba9cadd4c71572ad9f78e7d3967b323",
+      "items": {
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 65.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 44.5,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-0d6bfb2c384abf1053a600d79eb2dcfd",
+      "items": {
+        "OL-SKU-4b456247c6fd6370f0c01903b0c6d67d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.82,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 7.51
+      }
+    },
+    {
+      "order_id": "OL-0ef67bb260101172d979ae466918b301",
+      "items": {
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.6,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 29.55,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.26,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 19.92
+      }
+    },
+    {
+      "order_id": "OL-103355b1bc5b63508c20e2b7eeb58961",
+      "items": {
+        "OL-SKU-3a05a947f28cf46d789adedc107d7595": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 26.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 29.81,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 23.62,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 29.28
+      }
+    },
+    {
+      "order_id": "OL-104cba315a10ebccef0e851792083040",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 20.67,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-141ce9b3c6022301d7fbb3d545e2d2fe",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-15a167665d926699daaa439f546054a3",
+      "items": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 22.45,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 37.62,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 18.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 23.34
+      }
+    },
+    {
+      "order_id": "OL-15c678abbfb30046bbc527e08721f88a",
+      "items": {
+        "OL-SKU-4af813a3e5bc89370ef80fe126542076": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 64.0,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 70.54,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 35.3,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 43.76
+      }
+    },
+    {
+      "order_id": "OL-171c622bc5e64b427c2708aac335fe6c",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 22.02
+      }
+    },
+    {
+      "order_id": "OL-17bac873da4c588c3111d7399f91673e",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-1c3ad9cd29b642c9eca00186785aa309",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.58,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 9.55,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.52
+      }
+    },
+    {
+      "order_id": "OL-1f152e8a187901569881be643e6f8784",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 18.21,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 24.73,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 18.29,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.56
+      }
+    },
+    {
+      "order_id": "OL-20c93204065c1cc43ac91fe4358f8983",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.71,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 7.51
+      }
+    },
+    {
+      "order_id": "OL-233e61a3a3fbc1ea5c7349fa68eab1bb",
+      "items": {
+        "OL-SKU-33d26f298db59a201858e0248d9cee6c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 21.85,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 26.69,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 16.72,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.66
+      }
+    },
+    {
+      "order_id": "OL-26433be071eb28b998536367c0b2a6a8",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 46.07,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 40.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 36.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 42.62
+      }
+    },
+    {
+      "order_id": "OL-26b4d5acef7d1ea2ca51d3836df08d78",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 13.36,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 24.75,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 22.22,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.99
+      }
+    },
+    {
+      "order_id": "OL-28c80a03a80d512daa77b7b944cf069c",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-29b56ecd8b55b6089065dad2fe85a0b8",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.62
+      }
+    },
+    {
+      "order_id": "OL-31ccabaa81946cc788f8ee01c7fc5525",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 47.63,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 76.58,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.0,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 45.31
+      }
+    },
+    {
+      "order_id": "OL-33b0ee1d4d2eb8a3d134a25b7d73bc9d",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 15.91,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 7.51
+      }
+    },
+    {
+      "order_id": "OL-3656fe1c2f4a269235d18fc325aecb13",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.22,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 11.2,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.71,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.99
+      }
+    },
+    {
+      "order_id": "OL-37420f333a6877b6e54ea0a728af2542",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-3b97562c3aee8bdedcb5c2e45a50d5e1",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 53.44,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 75.82,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 89.46,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 55.95
+      }
+    },
+    {
+      "order_id": "OL-3cf422cc081dcaf5ba0068fa5ef709bf",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-3d4cd303bd9e47adb955bbf18db26623",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-3e87ada006372f78ebf4bfee1cb020a5",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.91,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 19.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.96,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 17.88
+      }
+    },
+    {
+      "order_id": "OL-3ffd96ca0884bf472feae91fe6f1de09",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.46,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.76,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.23,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.62
+      }
+    },
+    {
+      "order_id": "OL-4152a677b7acfa7fdab8dc8e1dd436eb",
+      "items": {
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 16.16,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 16.02,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.67,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 9.91
+      }
+    },
+    {
+      "order_id": "OL-44851597b52d19f80a0b05ff48be5530",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-50be1d483c83bc791be7bad19a5b2cfe",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.54,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-519e5b17180d3ebefad6f7b8c1a6c7c6",
+      "items": {
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 2
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.91,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 19.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.96,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 35.66
+      }
+    },
+    {
+      "order_id": "OL-536e26cd7924f6c5785423b49b0fa7f5",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.12,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 70.54,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 20.0,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 43.76
+      }
+    },
+    {
+      "order_id": "OL-578c61a097978687b2c5109f39efe918",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.78,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.62
+      }
+    },
+    {
+      "order_id": "OL-591634e3db632b8d5a60099a1b81cf7a",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.58,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 9.55,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.52
+      }
+    },
+    {
+      "order_id": "OL-5c1bb17af6206762f786319af540cd0a",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.31,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.49,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.27,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 8.97
+      }
+    },
+    {
+      "order_id": "OL-5d389775a013b9eb8fcdab4cdc1eae1d",
+      "items": {
+        "OL-SKU-0f3288619c16188d156acc3ba91f36ab": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.58,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.52,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.18
+      }
+    },
+    {
+      "order_id": "OL-618638a7bdca22bf57e7404dacd947e0",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.21,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 21.32,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.77
+      }
+    },
+    {
+      "order_id": "OL-63427723caf2bf22cb154f3d26951677",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 12.16,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 19.28,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.81,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 9.33
+      }
+    },
+    {
+      "order_id": "OL-658677c97b385a9be170737859d3511b",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 46.07,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 40.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 42.85,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 42.62
+      }
+    },
+    {
+      "order_id": "OL-660c604f50fc9edcf854689682d1560e",
+      "items": {
+        "OL-SKU-21a95b5525c6d658ff4e5e1b50f7c02d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.66,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-6768c474e9019cdd1b5f11bb7a126f8f",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.06
+      }
+    },
+    {
+      "order_id": "OL-68993f27a34bd02e3b2c2ebb5c41b9ec",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 12.16,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 18.82,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.81,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 9.33
+      }
+    },
+    {
+      "order_id": "OL-6abb2dd22e301e03c68d0b4e55cf5560",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.69,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-6b8dd07cb17dc25d9b06936cea822e90",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 2
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 57.64,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-6c42e7be04d9ebf21c409e265ef01c5d",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 19.4,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 8.44,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.71,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.99
+      }
+    },
+    {
+      "order_id": "OL-6e68d4f670783e41ced4e82d14debce9",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.06
+      }
+    },
+    {
+      "order_id": "OL-6f7390ae95a89ea985e0d81b189e96d5",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 18.0,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 26.68,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.35,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.55
+      }
+    },
+    {
+      "order_id": "OL-6fc3f47545243b7a6829e48871d2f8f9",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-707b67c6036569d9eba912e2c8609ee4",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 18.02,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-71ec05487f7ec2171471b9dd16a1e013",
+      "items": {
+        "OL-SKU-bbaef2eadf31fe3ea6702077398be06c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.78,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.57
+      }
+    },
+    {
+      "order_id": "OL-731d3306e501c3e8d2029269e8eed46f",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 15.91,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.94
+      }
+    },
+    {
+      "order_id": "OL-743358c2870aaee3175044cd2552410e",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 40.53,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 80.22,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 43.12
+      }
+    },
+    {
+      "order_id": "OL-7553daebc4e13baf328211dddc66a648",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.6,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 23.03,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.26,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 24.89
+      }
+    },
+    {
+      "order_id": "OL-7eebf0a4be5859d04ca7da2ce039c044",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 49.24,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 98.04,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 36.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 50.6
+      }
+    },
+    {
+      "order_id": "OL-7ff3ee6ebd4a25304259d862bad701ea",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.52,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 16.8,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.66
+      }
+    },
+    {
+      "order_id": "OL-808bf4092870d798031105528ece9e37",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 13.93,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 13.27,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 19.5,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.64
+      }
+    },
+    {
+      "order_id": "OL-84d7b8f09ab474f27e37c8d220a996be",
+      "items": {
+        "OL-SKU-982565327a800a467fffeac070672ea6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.6,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 35.0,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.26,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 19.92
+      }
+    },
+    {
+      "order_id": "OL-867effa42bd3592c4dbada5a0ebc42bc",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 24.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.32,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 17.33,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.08
+      }
+    },
+    {
+      "order_id": "OL-8827d3e138a6edf9b81dbde93443d285",
+      "items": {
+        "OL-SKU-159ec57903b1ef5807cc73ebf66d12c6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.52,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.52,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.66
+      }
+    },
+    {
+      "order_id": "OL-89a9df2136d41c99322bcfe6f0c1c7cd",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.21,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 21.32,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.77
+      }
+    },
+    {
+      "order_id": "OL-8b7d20431612adc12a56218cbefaddb1",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.31,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.49,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.27,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 8.97
+      }
+    },
+    {
+      "order_id": "OL-8e713b13661ae56a9bac3fdbd4cd2df8",
+      "items": {
+        "OL-SKU-3d36ef6c6d553500f4240920658689e3": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.72,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.49,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.27,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 8.97
+      }
+    },
+    {
+      "order_id": "OL-9570b858d92d0c29cd331a7326b84ac6",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.22,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.26,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.71,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.99
+      }
+    },
+    {
+      "order_id": "OL-9980c5519e01cc5a1c1c35bd247bb499",
+      "items": {
+        "OL-SKU-0dcbc0d012d42719216ea7dff6b90a6f": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 16.61,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 16.02,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.67,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 9.91
+      }
+    },
+    {
+      "order_id": "OL-9e0129e16582f12822d2b9bd92c8d6d9",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-9ecc63b839c404ca47e48f1af1f54702",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-a2c452b1dde13888aa1d67fcba0d2d3e",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.46,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.76,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 15.23,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.62
+      }
+    },
+    {
+      "order_id": "OL-a5da284831a584245b8ab3cbce6eea11",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-a6e307f50d1a494a1ad373af7a748e1d",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 19.4,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 24.51,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 13.77,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 12.65
+      }
+    },
+    {
+      "order_id": "OL-a811f33c743a891f34de752bba733292",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-a913ec1db6048950ba773ec6b408eeba",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.6,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 29.79,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.26,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 19.92
+      }
+    },
+    {
+      "order_id": "OL-aa03de19670a15a6b34b00bf2ee4b2b1",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 15.28,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 29.62,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 17.09,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 15.7
+      }
+    },
+    {
+      "order_id": "OL-aa98da01257ceee830845e76cd9ef683",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-acf06644cacca76ec575d6e2b7ca9c1d",
+      "items": {
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 10.12,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-ae9991942f891857b982c018af448696",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 38.33,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 38.21,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.0,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.74
+      }
+    },
+    {
+      "order_id": "OL-af006979017f225d80e49985aed847b3",
+      "items": {
+        "OL-SKU-1612209b0b37fbe80e1e8e1b7d19ca1d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 22.31,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 34.46,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 26.95,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 21.08
+      }
+    },
+    {
+      "order_id": "OL-af9c840cca8fc0cb05a2f9e9ec923fa6",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-afa17ebff8d7e00d7c9e04860c7ddcea",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.62
+      }
+    },
+    {
+      "order_id": "OL-b208ce08b2c5eea655bee887eace0cfe",
+      "items": {
+        "OL-SKU-f7e0fa615b386bc9a8b9eb52bc1fff76": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 15.89,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 7.51
+      }
+    },
+    {
+      "order_id": "OL-b2345f8f3b34a4c0c28296057f032fb9",
+      "items": {
+        "OL-SKU-22c5ddc22ea8cae84fc9917def682dc6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 16.62,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 15.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 24.61,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 24.89
+      }
+    },
+    {
+      "order_id": "OL-b7bdc23d8ff245351c92e17acace9a61",
+      "items": {
+        "OL-SKU-096e14458100c2b6d10f72d69f80cf34": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 21.45,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 25.92,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 23.73,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.03
+      }
+    },
+    {
+      "order_id": "OL-b9301fa4912e6d5f755e12b4986c5f84",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-ba78eeba3ae33579487bedc08dce96be",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 22.59,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 34.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 18.85,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 26.84
+      }
+    },
+    {
+      "order_id": "OL-bbcee2bda0886af84f8dd8f19870063e",
+      "items": {
+        "OL-SKU-52c80cedd4e90108bf4fa6a206ef6b03": 2
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.27,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 65.39,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 67.08,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 43.79
+      }
+    },
+    {
+      "order_id": "OL-bd9e9bfde9faa1df98f0d708c83a076f",
+      "items": {
+        "OL-SKU-2d4086091519b04cd687a38e33dc276c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.78,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 22.37,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.94
+      }
+    },
+    {
+      "order_id": "OL-bf101963374c9a004517e115644d0d4b",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.3,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 24.12,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 26.55,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 20.9
+      }
+    },
+    {
+      "order_id": "OL-c02bcd4d35c9e36597256b02d86d33cd",
+      "items": {
+        "OL-SKU-2b4609f8948be18874494203496bc318": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.8
+      }
+    },
+    {
+      "order_id": "OL-c1b86a370f491b37cc3adb8ef0a21fe5",
+      "items": {
+        "OL-SKU-130482add9fd75ccb6c57ba007694a2d": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 38.23,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 41.85,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 30.97,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 43.27
+      }
+    },
+    {
+      "order_id": "OL-c28ccf873b952bc98490e627a34c60f0",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 46.07,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 40.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 36.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 42.62
+      }
+    },
+    {
+      "order_id": "OL-cc4dc2d6667cba8c386c69eb4f76f0c3",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 31.03,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 29.58,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 32.84,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 25.69
+      }
+    },
+    {
+      "order_id": "OL-cdaededb679c58a0e7de44a196b55750",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1,
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 29.14
+      }
+    },
+    {
+      "order_id": "OL-d1c90196444f5facb3a682e1a531abd7",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-d2c2a40d9d3d9479b0784a08930ebc75",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 46.07,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 40.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 36.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 42.62
+      }
+    },
+    {
+      "order_id": "OL-d36acfa4bc85e54fc27dd9d1cbc8208b",
+      "items": {
+        "OL-SKU-c4baedd846ed09b85f78a781b522f126": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-d3cc9985b382ccfd773563453d506359",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 46.07,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 40.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 36.53,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 42.62
+      }
+    },
+    {
+      "order_id": "OL-d53709cd2507666542fcf8f6120b99f0",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.97,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 19.55,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 21.71,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 24.84
+      }
+    },
+    {
+      "order_id": "OL-d78f157135db9ba4f043330c2b62dfb4",
+      "items": {
+        "OL-SKU-de845f191115e91fadc9624c144488c7": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 70.39,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 80.11,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 57.03,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 79.67
+      }
+    },
+    {
+      "order_id": "OL-d8b5366d0c46b7a7f33831b486b0af9b",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-dad3d731936eb6c4a605b457dec8a0d7",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-ddcb9f924091ed9cc49b9c78d37d48b6",
+      "items": {
+        "OL-SKU-7642ddbf174d9a97119510f56be6c201": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 22.22,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 37.08,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 20.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 19.14
+      }
+    },
+    {
+      "order_id": "OL-dee008fbad3f3868874dd10ab5977b88",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.52
+      }
+    },
+    {
+      "order_id": "OL-dfa1e5a290276c05629e2d4180ce6aff",
+      "items": {
+        "OL-SKU-bf35317e81a1e1477a2256328bce9e9f": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 7.42,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.57
+      }
+    },
+    {
+      "order_id": "OL-dff73ddac06e1d85d286c22617ee50db",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 37.77,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 24.78,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 29.3,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 28.63
+      }
+    },
+    {
+      "order_id": "OL-e0ecc24cb9353995d68ef51d9fccc54e",
+      "items": {
+        "OL-SKU-dc404a1496a08f9f5540c8b5d4b92925": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 25.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 10.36,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 19.28,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 13.49
+      }
+    },
+    {
+      "order_id": "OL-e3cabd867d0bc59470f4c3d24a7b2f2b",
+      "items": {
+        "OL-SKU-8c0c3a8ad1d1896e7d9d66921a4b66ab": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 16.36,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.94
+      }
+    },
+    {
+      "order_id": "OL-e7e206c19879bfaf67b74f8a8740b21e",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.78,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 17.63,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 8.83,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.62
+      }
+    },
+    {
+      "order_id": "OL-e8cab458223cfed14e73ea0d7fe1a511",
+      "items": {
+        "OL-SKU-7c1bd920dbdf22470b68bde975dd3ccf": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.06
+      }
+    },
+    {
+      "order_id": "OL-e95949c45d8dc1a2537b40b90346108e",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.79,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 12.15,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 11.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 10.96
+      }
+    },
+    {
+      "order_id": "OL-e9bde689f1c05f781a5601e6a9fe7e9f",
+      "items": {
+        "OL-SKU-bd7cd34fc6d02e730221b11edc354aae": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 9.69,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 14.47,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 12.41,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 11.09
+      }
+    },
+    {
+      "order_id": "OL-eb460891256759f5187cb3edc7a73c25",
+      "items": {
+        "OL-SKU-c629f814c92825a1e5ec157ce8a25bd9": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.97,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 31.67,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 21.71,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 16.98
+      }
+    },
+    {
+      "order_id": "OL-ec3921c711c656d036c7316503867f69",
+      "items": {
+        "OL-SKU-154e7e31ebfa092203795c972e5804a6": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 11.52,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 10.04,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 14.12,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 14.52
+      }
+    },
+    {
+      "order_id": "OL-f1b3dc829876d87a130808b76d5bacf7",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    },
+    {
+      "order_id": "OL-f4e27ab53e927651894a4f69500baf5b",
+      "items": {
+        "OL-SKU-1357d7d30c1609c50ad43a42a204286c": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 17.65,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 26.3,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 23.88,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 23.33
+      }
+    },
+    {
+      "order_id": "OL-f89780d4d98317847142affbe5c0c965",
+      "items": {
+        "OL-SKU-d1c427060a0f73f6b889a5c7c61f2ac4": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 29.68,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 57.87,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 33.4,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 44.38
+      }
+    },
+    {
+      "order_id": "OL-fb11e3f2905ee0f75ef24f40def76252",
+      "items": {
+        "OL-SKU-8c591ab0ca519558779df02023177f44": 1
+      },
+      "shipping_costs": {
+        "OL-SELLER-46dc3b2cc0980fb8ec44634e21d2718e": 39.18,
+        "OL-SELLER-87142160b41353c4e5fca2360caf6f92": 48.59,
+        "OL-SELLER-a1043bafd471dff536d0c462352beb48": 28.89,
+        "OL-SELLER-cc419e0650a3c5ba77189a1882b7556a": 30.06
+      }
+    }
+  ]
+}

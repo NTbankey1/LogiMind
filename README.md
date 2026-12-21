@@ -2,7 +2,7 @@
 
 LogiMind là dự án học thuật xây dựng hệ thống hỗ trợ ra quyết định cho **bài toán phân bổ đơn hàng giữa nhiều kho** (Multi-Warehouse Order Allocation Problem — MWOAP). Hệ thống nhận danh sách đơn hàng, tồn kho theo từng SKU, năng lực xử lý của từng kho và chi phí vận chuyển, sau đó tìm phương án gán mỗi đơn hàng cho đúng một kho với tổng chi phí vận chuyển nhỏ nhất.
 
-Dự án đã có implementation cho toàn bộ chuỗi xử lý: bộ dữ liệu Policy A (TV2), solver Baseline và MILP (TV3), backend FastAPI với SQLite persistence (TV5) và frontend React + Vite (TV4). Bộ test tự động hiện có **141 test** (dataset, solver, backend API, database, end-to-end) và kết quả benchmark Baseline/MILP được lưu trong [`reports/optimization/`](reports/optimization/). Báo cáo audit đầy đủ nằm trong [`reports/audit/`](reports/audit/). Các giới hạn còn lại (E2E trình duyệt, TypeScript, coverage bắt buộc) được ghi ở mục 16.
+Dự án đã có implementation cho toàn bộ chuỗi xử lý: bộ dữ liệu Policy A (TV2), solver Baseline và MILP (TV3), backend FastAPI với SQLite persistence (TV5) và frontend React + Vite (TV4). Bộ test tự động hiện có **182 Python test** (dataset, solver, backend API, database, end-to-end, real-world data), **13 Vitest component/unit test** cho frontend TypeScript, **11 Playwright browser E2E test** và kết quả benchmark Baseline/MILP (gồm benchmark quy mô lớn 300 đơn) được lưu trong [`reports/optimization/`](reports/optimization/). Báo cáo audit nằm trong [`reports/audit/`](reports/audit/). Các giới hạn còn lại (xác thực/rate limit, đóng gói validator, browser khác Chromium, sign-off) được ghi ở mục 16.
 
 > **Chính sách phân bổ hiện hành: Policy A — Strict Non-Split Allocation.**
 >
@@ -69,6 +69,21 @@ Theo **Policy A**:
 9. Dataset hợp lệ về cấu trúc không đồng nghĩa với bài toán có nghiệm.
 10. Chỉ kết luận `INFEASIBLE` khi có bằng chứng chứng minh không tồn tại phương án đầy đủ.
 
+### 1.4. Nguồn dữ liệu
+
+Đăng ký nguồn gốc, giấy phép và phân loại observed/derived/simulated/assumed của toàn bộ dữ liệu nằm tại [`docs/data-sources.md`](docs/data-sources.md). Tóm tắt:
+
+| Nguồn | Loại | Giấy phép | Nơi lưu canonical | Raw nguồn |
+| :--- | :--- | :--- | :--- | :--- |
+| Fixture tổng hợp tự sinh | Synthetic (không phải dữ liệu thực) | MIT của repository | `data/samples/` | Không cần |
+| Legacy demo | Synthetic, **không phải Policy A** | MIT của repository | `data/legacy/benchmark_data.json` | Không cần |
+| UCI Online Retail | Dữ liệu giao dịch thực + scenario derived/simulated | CC BY 4.0 | `data/real_world/real_online_retail_*.json` | `data/raw/uci_online_retail/` (local, git-ignored) |
+| Olist Brazilian E-Commerce (qua mirror Hugging Face) | Dữ liệu marketplace thực + scenario derived/simulated | CC BY-NC-SA 4.0 | `data/real_world/olist/real_olist_*.json` | `data/raw/olist_brazilian_ecommerce/` (local, git-ignored) |
+
+Không có dataset nào chứa tồn kho/năng lực kho quan sát thực tế; các trường này được ghi rõ là derived/simulated/assumed trong `metadata.field_provenance`. Chi tiết nguồn, URL, hash, báo cáo và lệnh tái lập: [`docs/data-sources.md`](docs/data-sources.md).
+
+Chuẩn sử dụng dữ liệu bắt buộc (phân loại, PII, raw local-only, attribution, giới hạn thương mại của Olist): [`docs/data-usage-policy.md`](docs/data-usage-policy.md). Thông báo giấy phép và ghi công bên thứ ba: [`THIRD_PARTY_DATA_NOTICES.md`](THIRD_PARTY_DATA_NOTICES.md).
+
 ---
 
 ## 2. Tổng quan nghiệp vụ
@@ -128,31 +143,30 @@ Các tài liệu cũ có nhắc đến Policy B (cho phép chia đơn hoặc b�
 
 ### 3.1. Đã triển khai
 
-- JSON Schema chuẩn cho dataset Policy A và bộ 10 fixture (small, medium, large, infeasible và 6 edge case).
+- JSON Schema chuẩn cho dataset Policy A, bộ 10 fixture synthetic (small, medium, large, infeasible và 6 edge case) và 8 dataset thực-world-derived (4 UCI Online Retail, 4 Olist).
 - Validator schema/semantic, generator deterministic feasible-by-construction, feasibility checker vét cạn.
 - Solver Baseline (greedy deterministic) và MILP (SciPy `milp` / HiGHS) trong `src/logimind/algorithms/`.
-- FastAPI backend với các endpoint health, datasets, allocations run/compare và lịch sử runs; SQLite lưu dataset/run/allocations.
-- React + Vite frontend gọi API thật: xem kho/đơn, chạy so sánh hoặc từng thuật toán, xem kết quả, báo cáo và lịch sử.
-- 141 automated tests (dataset, solver, API, database, end-to-end workflow) và benchmark Baseline/MILP.
-- CI gồm repository hygiene, TV2 dataset/feasibility, lint + pytest toàn bộ và frontend build.
+- FastAPI backend với các endpoint health liveness/readiness, datasets, allocations run/compare/simulate, benchmarks run-all và lịch sử runs; giới hạn tài nguyên cấu hình được; SQLite lưu dataset/run/allocations và seed toàn bộ 18 dataset chuẩn khi khởi động.
+- React 19 + Vite 6 + TypeScript strict + Tailwind CSS 4 frontend gọi API thật: Dashboard, quản lý kho/đơn, tối ưu và so sánh Baseline/MILP, mô phỏng What-If, báo cáo/CSV, lịch sử SQLite, provenance dữ liệu và hiển thị tiền tệ theo dataset (VND/GBP/BRL).
+- 182 automated Python tests (dataset, solver, API, health/resource limits, database, end-to-end workflow, real-world data), 13 Vitest frontend tests, 11 Playwright browser E2E tests và benchmark Baseline/MILP (10 fixture + large-scale 300 đơn).
+- CI gồm repository hygiene, TV2 dataset/feasibility, lint + pytest có coverage gate, frontend typecheck/test coverage/build và Playwright E2E.
 - Tài liệu Policy A: data dictionary, API contract, architecture, testing strategy, ADR-001..005, báo cáo audit.
 
 ### 3.2. Đang thực hiện
 
 - Rà soát tính nhất quán tài liệu với implementation sau audit 2026-12-21.
-- Củng cố kiểm thử trình duyệt E2E, TypeScript và coverage cho frontend.
+- Mở rộng kiểm thử trình duyệt ngoài Chromium, kiểm thử tải và accessibility.
 
 ### 3.3. Chưa triển khai
 
-- E2E trình duyệt tự động (Playwright).
-- TypeScript và unit test component cho frontend.
-- Xác thực người dùng, rate limit và coverage/dependency scanning bắt buộc trong CI.
+- Xác thực người dùng, rate limit theo người dùng và dependency/security scanning bắt buộc ngoài `npm audit`.
+- Đóng gói canonical validator vào wheel độc lập.
 
 ### 3.4. Dự kiến phát triển
 
-- TV6 bổ sung E2E trình duyệt, coverage và security scanning.
-- TV4 chuyển dần sang TypeScript, bổ sung test component.
-- TV5 gia cố xác thực và giới hạn request khi triển khai công khai.
+- TV6 bổ sung security scanning, kiểm thử tải và required status checks.
+- TV4 bổ sung kiểm thử mobile/accessibility và tối ưu tiếp bundle nếu cần.
+- TV5 gia cố xác thực, rate limiting và giám sát khi triển khai công khai.
 
 ---
 
@@ -167,8 +181,9 @@ Chỉ các tính năng dưới đây có bằng chứng trong repository:
 | Validator schema + semantic | Đã triển khai | [`scripts/validate_dataset.py`](scripts/validate_dataset.py) |
 | Generator deterministic, feasible by construction | Đã triển khai | [`scripts/generate_dataset.py`](scripts/generate_dataset.py) |
 | Feasibility checker vét cạn | Đã triển khai | [`scripts/check_feasibility.py`](scripts/check_feasibility.py) |
-| 141 automated tests | Đã triển khai | [`tests/`](tests/) |
-| CI hygiene + TV2 dataset/feasibility + lint/pytest + frontend build | Đã triển khai | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| 182 Python tests + 13 Vitest component tests + 11 Playwright E2E tests | Đã triển khai | [`tests/`](tests/), [`src/frontend/src/`](src/frontend/src/), [`src/frontend/e2e/`](src/frontend/e2e/) |
+| Frontend TypeScript (strict), coverage gates và bundle splitting | Đã triển khai | [`src/frontend/tsconfig.json`](src/frontend/tsconfig.json), [`src/frontend/vitest.config.js`](src/frontend/vitest.config.js), [`src/frontend/vite.config.js`](src/frontend/vite.config.js) |
+| CI hygiene + TV2 dataset/feasibility + lint/pytest coverage + frontend tests/build + Playwright E2E | Đã triển khai | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Policy A API contract & implementation | Đã triển khai | [`docs/api-contract.md`](docs/api-contract.md), `src/logimind/backend/` |
 | Legacy nearest-warehouse prototype | Có, nhưng **không phải Policy A** | [`scripts/validate_orders.py`](scripts/validate_orders.py) |
 | Baseline/MILP solver | Đã triển khai | `src/logimind/algorithms/` |
@@ -189,7 +204,7 @@ flowchart LR
         Validator["validate_dataset.py"]
         Generator["generate_dataset.py"]
         Checker["check_feasibility.py"]
-        Tests["141 automated tests"]
+        Tests["182 Python + 13 Vitest + 11 Playwright"]
         FE["React + Vite frontend"]
         API["FastAPI backend"]
         Solver["Baseline / MILP solver"]
@@ -308,12 +323,13 @@ Mô hình đầy đủ và ví dụ: [`docs/mathematical-model.md`](docs/mathema
 | Ngôn ngữ | Python `>= 3.10` | Data tooling, legacy prototype, test | Đã dùng |
 | Schema | JSON Schema Draft 2020-12 | Đặc tả dataset Policy A | Đã dùng |
 | Validation | `jsonschema>=4.18` | Validator, generator, checker | Đã dùng |
-| Testing | `unittest` (chuẩn), `pytest>=7` | 141 tests (dataset, solver, API, database, E2E workflow) | Đã dùng |
-| Lint | `ruff>=0.1` (dev extra) | `ruff check src` + test mới trong CI | Đã dùng |
-| CI/CD | GitHub Actions | Hygiene + TV2 dataset/feasibility + lint/pytest + frontend build | Đã dùng |
+| Testing | `unittest`, `pytest>=7` + `pytest-cov`, `vitest`, Testing Library, `@playwright/test` | 182 Python tests (coverage 83.74%, gate 75%) + 13 frontend tests (coverage 85.3% statements, gate 80/75/70/80) + 11 Playwright E2E | Đã dùng |
+| Typecheck | TypeScript 5.9 (`tsc --noEmit`, strict) | Kiểm tra frontend trước Vite build | Đã dùng |
+| Lint | `ruff>=0.1` (dev extra) | `ruff check src scripts tests` trong CI | Đã dùng |
+| CI/CD | GitHub Actions | Hygiene + TV2 dataset/feasibility + lint/pytest coverage + frontend tests/build + Playwright E2E | Đã dùng |
 | Backend | FastAPI | REST API `/api/v1` | Đã triển khai |
 | Database | SQLite | Persistence dataset/run/allocation | Đã triển khai |
-| Frontend | React + Vite | Giao diện quản trị, gọi API thật | Đã triển khai |
+| Frontend | React 19 + Vite 6 + TypeScript 5.9 + Tailwind CSS 4 + Recharts + lucide-react | Giao diện quản trị giàu trực quan, gọi API thật; Vitest coverage; bundle tách chunk | Đã triển khai |
 | Optimization | SciPy/HiGHS + greedy baseline | Baseline heuristic và MILP | Đã triển khai |
 
 Quyết định solver SciPy/HiGHS được ghi tại [ADR-005](docs/decisions/0005-use-scipy-highs-milp-solver.md) (thay thế ADR-001 đề xuất PuLP); ADR-002 (FastAPI) và ADR-003 (SQLite `sqlite3` trực tiếp) đã được chấp nhận; ADR-004 (Policy A) đã được chấp nhận.
@@ -345,6 +361,14 @@ LogiMind/
 │   │   ├── edge_zero_stock.json
 │   │   ├── edge_unavailable_route.json
 │   │   └── edge_infeasible_stock.json
+│   ├── real_world/              # UCI Online Retail (CC BY 4.0) scenarios
+│   │   ├── real_online_retail_observed.json
+│   │   ├── real_online_retail_derived.json
+│   │   ├── real_online_retail_simulated.json
+│   │   ├── real_online_retail_infeasible.json
+│   │   ├── olist/               # Olist-derived (CC BY-NC-SA 4.0) scenarios
+│   │   └── README.md
+│   ├── raw/                     # Local raw downloads only (git-ignored)
 │   └── schema/dataset.schema.json
 ├── docs/
 │   ├── decisions/
@@ -367,6 +391,8 @@ LogiMind/
 │   ├── api-contract.md
 │   ├── architecture.md
 │   ├── data-dictionary.md
+│   ├── data-sources.md
+│   ├── data-usage-policy.md
 │   ├── git-workflow.md
 │   ├── glossary.md
 │   ├── index.md
@@ -393,9 +419,10 @@ LogiMind/
 │   │   ├── DOCUMENTATION_AUDIT.md
 │   │   ├── IMPLEMENTATION_LOG.md
 │   │   └── FINAL_COMPLETION_REPORT.md
-│   └── optimization/
-│       ├── benchmark.md
-│       └── benchmark_results.json
+│   ├── optimization/
+│   │   ├── benchmark.md
+│   │   └── benchmark_results.json
+│   └── real-world-data/         # Source manifests, quality, experiments
 ├── src/
 │   ├── README.md
 │   ├── logimind/
@@ -407,9 +434,11 @@ LogiMind/
 │   ├── algorithms/
 │   ├── integration/
 │   ├── e2e/
+│   ├── real_world/
 │   ├── test_backend_api.py
 │   └── test_datasets.py
 ├── LICENSE
+├── THIRD_PARTY_DATA_NOTICES.md
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes
@@ -492,6 +521,9 @@ Backend đọc các biến sau (xem [`.env.example`](.env.example)):
 - `PORT`, `HOST` — cổng/địa chỉ khi chạy `uvicorn`.
 - `LOGIMIND_DB_PATH` — đường dẫn SQLite (mặc định `data/logimind_backend.sqlite3`).
 - `LOGIMIND_CORS_ORIGINS` — danh sách origin được phép, phân tách bằng dấu phẩy (mặc định Vite dev/preview trên localhost).
+- `LOGIMIND_DEFAULT_SOLVER_TIME_LIMIT_SECONDS` / `LOGIMIND_MAX_SOLVER_TIME_LIMIT_SECONDS` — thời gian giải mặc định (30 giây) và tối đa được chấp nhận (300 giây).
+- `LOGIMIND_MAX_REQUEST_BODY_BYTES` — giới hạn body JSON (mặc định `1048576`, quá giới hạn trả `413 PAYLOAD_TOO_LARGE`).
+- `LOGIMIND_MAX_DATASET_WAREHOUSES` / `LOGIMIND_MAX_DATASET_ORDERS` / `LOGIMIND_MAX_DATASET_SKUS` — giới hạn kích thước dataset (mặc định 100/1000/200, quá giới hạn trả `400 VALIDATION_ERROR`).
 
 Frontend đọc `VITE_API_BASE_URL` (mặc định `/api/v1`, được Vite proxy tới `http://127.0.0.1:8000`; đổi target proxy bằng `LOGIMIND_BACKEND_URL` khi cổng 8000 đã được dùng bởi dịch vụ khác).
 
@@ -499,9 +531,12 @@ Không cần tạo `.env` để chạy các thành phần hiện có. Không com
 
 ### 11.5. Database và dữ liệu
 
-- SQLite được khởi tạo tự động khi backend khởi động, seed dataset từ `data/samples/` và lưu run/allocation.
-- Dữ liệu mẫu đã có sẵn trong `data/samples/` và `data/legacy/`.
-- Không cần tải dữ liệu từ dịch vụ ngoài.
+- SQLite được khởi tạo tự động khi backend khởi động và seed **cả hai nhóm dữ liệu canonical**:
+  - 10 dataset synthetic trong `data/samples/` (nhãn `synthetic`),
+  - 8 dataset thực-derived trong `data/real_world/` (UCI) và `data/real_world/olist/` (Olist) (nhãn `real-derived`).
+- API `/api/v1/datasets` trả kèm `source`, `source_license`, `is_synthetic`, `is_derived`, `scenario_type`, `currency`; UI hiển thị nhãn nguồn/giấy phép của dataset đang chọn, định dạng tiền theo currency (`₫`, `£`, `R$`) và cho phép chạy Baseline/MILP/Compare trên cả dữ liệu ảo lẫn dữ liệu thực-derived mà không cần nạp thủ công.
+- Raw files trong `data/raw/` chỉ cần khi muốn tái tạo lại dataset thực từ nguồn; không bắt buộc để chạy ứng dụng.
+- Dữ liệu legacy (`data/legacy/benchmark_data.json`) chỉ dành cho prototype, không được seed vào backend Policy A.
 
 ---
 
@@ -516,6 +551,15 @@ python scripts/validate_dataset.py data/samples/
 ```
 
 Kết quả mong đợi: 10 dòng `[PASS]`, `10 datasets validated.`, `0 validation errors.`, exit code `0`.
+
+Validate thêm hai bộ dữ liệu thực-derived canonical:
+
+```bash
+python scripts/validate_dataset.py data/real_world/
+python scripts/validate_dataset.py data/real_world/olist/
+```
+
+Kết quả mong đợi: mỗi lệnh `4 datasets validated.` và `0 validation errors.`.
 
 ### 12.2. Kiểm tra feasibility cho bài toán nhỏ
 
@@ -580,6 +624,16 @@ PYTHONPATH=src uvicorn logimind.backend.main:app --host 127.0.0.1 --port 8010
 LOGIMIND_BACKEND_URL=http://127.0.0.1:8010 npm --prefix src/frontend run dev
 ```
 
+Chụp lại bộ ảnh/video demo UI (tự khởi động backend + Vite với SQLite tạm, thay thế
+`docs/audit/ui-demo/`):
+
+```bash
+npm --prefix src/frontend run demo:capture
+```
+
+Xem gallery ảnh/video tại [`docs/audit/ui-demo/index.html`](docs/audit/ui-demo/index.html)
+và mô tả chi tiết trong [`docs/audit/ui-demo/README.md`](docs/audit/ui-demo/README.md).
+
 ### 12.6. Kiểm tra cú pháp JSON
 
 ```bash
@@ -593,15 +647,16 @@ python -m json.tool data/legacy/benchmark_data.json > /dev/null
 
 ### 13.1. Bộ test hiện có
 
-- Files: [`tests/test_datasets.py`](tests/test_datasets.py), [`tests/test_backend_api.py`](tests/test_backend_api.py), [`tests/algorithms/`](tests/algorithms/), [`tests/integration/`](tests/integration/), [`tests/e2e/`](tests/e2e/).
-- Số lượng: **141 tests**.
-- Công cụ: `unittest` (chuẩn), tương thích `pytest`.
+- Files: [`tests/test_datasets.py`](tests/test_datasets.py), [`tests/test_backend_api.py`](tests/test_backend_api.py), [`tests/algorithms/`](tests/algorithms/), [`tests/integration/`](tests/integration/), [`tests/e2e/`](tests/e2e/), [`src/frontend/src/`](src/frontend/src/), [`src/frontend/e2e/`](src/frontend/e2e/).
+- Số lượng: **182 Python tests** (`pytest`), **13 Vitest frontend tests** và **11 Playwright browser E2E tests**.
+- Công cụ: `unittest` (chuẩn), tương thích `pytest`; Vitest + React Testing Library + jsdom; Playwright cho trình duyệt.
 - Phạm vi:
   - Dataset: schema và semantic validation; duplicate ID, unknown field, inventory thiếu, stock/capacity/cost âm; `NaN`/`Infinity`, boolean trong trường số; Policy B fields bị reject; generator deterministic và feasible; feasibility statuses cho toàn bộ fixture; search limit trả `UNKNOWN`, không trả `INFEASIBLE`.
   - Solver: ràng buộc Policy A, objective, MILP, edge cases, timeout/status mapping, randomized đối chiếu vét cạn.
-  - API: contract `POST /allocations/run`, `POST /allocations/compare`, `GET /datasets`, `GET /runs`, `GET /runs/{run_id}`, validation/lỗi/404/422/500.
+  - API: contract `POST /allocations/run`, `POST /allocations/compare`, `POST /allocations/simulate`, `POST /benchmarks/run-all`, `GET /datasets`, `GET /runs`, `GET /runs/{run_id}`, health liveness/readiness với kiểm tra SQLite thực tế, giới hạn thời gian/body/kích thước dataset, validation/lỗi/404/413/422/500/503.
   - Database: transaction, foreign key cascade, unique constraint, round-trip run/allocation, connection đóng đúng.
-  - E2E: dataset → validate → optimize → verify → API → SQLite → history.
+  - Frontend unit/component: API client errors/envelopes; format tiền tệ/CSV/provenance; App dashboard, provenance, chọn dataset synthetic và real-world, compare, điều hướng lịch sử/báo cáo.
+  - E2E: dataset → validate → optimize → verify → API → SQLite → history; và 11 kịch bản trình duyệt (khởi động/provenance, 18 dataset synthetic + real-world, compare sample-medium, infeasible, lịch sử SQLite sau reload, What-If simulate, benchmark run-all, UCI observed, Olist derived/BRL, Olist infeasible).
 
 ### 13.2. Chạy test
 
@@ -609,8 +664,16 @@ python -m json.tool data/legacy/benchmark_data.json > /dev/null
 # unittest (CI dùng lệnh này)
 python -m unittest discover -s tests -v
 
-# pytest (tùy chọn)
-python -m pytest tests/ -v
+# pytest (tùy chọn; CI dùng coverage gate 75%)
+python -m pytest -q --cov=logimind --cov=scripts --cov-fail-under=75
+
+# Frontend typecheck, component tests + coverage gate, build
+npm --prefix src/frontend run typecheck
+npm --prefix src/frontend run test:coverage
+npm --prefix src/frontend run build
+
+# Playwright browser E2E (tự khởi động backend + Vite với SQLite tạm)
+npm --prefix src/frontend run test:e2e
 ```
 
 ### 13.3. Trạng thái kiểm thử thực tế
@@ -618,19 +681,23 @@ python -m pytest tests/ -v
 Đã chạy trong quá trình phát triển:
 
 ```text
-python -m pytest -q
-141 passed
+python -m pytest -q --cov=logimind --cov=scripts --cov-fail-under=75
+182 passed, coverage 83.74%
 
-python -m unittest discover -s tests
+npm --prefix src/frontend run test:coverage
+13 passed, coverage 85.3% statements / 82% branches / 73.52% functions / 86.72% lines
+
+npm --prefix src/frontend run test:e2e
+11 passed
 ```
 
-Lần kiểm chứng 2026-12-21: `141 passed`, `ruff check src` sạch, `npm --prefix src/frontend run build` thành công. Chi tiết lệnh và môi trường: [`reports/audit/TESTING_REPORT.md`](reports/audit/TESTING_REPORT.md).
+Lần kiểm chứng 2026-12-22 (giao diện tích hợp + real-world data): `182 passed` (Python coverage 83.74%), `13 passed` (Vitest coverage đạt gate 80/75/70/80), `11 Playwright passed`, `ruff check src scripts tests` sạch, `npm --prefix src/frontend run build` thành công không còn cảnh báo chunk >500 kB (chunk lớn nhất `charts` ~446,55 kB). Báo cáo lịch sử audit: [`reports/audit/POST_AUDIT_IMPROVEMENTS.md`](reports/audit/POST_AUDIT_IMPROVEMENTS.md) và [`reports/audit/TESTING_REPORT.md`](reports/audit/TESTING_REPORT.md).
 
 ### 13.4. Chưa có test cho
 
-- Frontend unit test và E2E trình duyệt tự động (TV4/TV6).
+- Trình duyệt khác Chromium, mobile viewport và accessibility tự động.
 - Kiểm thử tải và hành vi nhiều request đồng thời.
-- Ngưỡng coverage bắt buộc trong CI và TypeScript check.
+- Dependency/security scanning ngoài `npm audit` và kiểm thử xác thực/rate limit.
 
 Không có tuyên bố các phần này đã được kiểm thử.
 
@@ -657,16 +724,17 @@ Không có tuyên bố các phần này đã được kiểm thử.
 
 Validator: **10 datasets validated, 0 validation errors**.
 
-Test suite: **141 tests pass**.
+Test suite: **182 Python tests pass** (coverage 83.74%); **13 Vitest frontend tests pass** (coverage 85.3% statements); **11 Playwright browser E2E tests pass**.
 
 ### 14.2. Kết quả benchmark Baseline và MILP
 
-Kết quả chạy trên 10 fixture (3 lần mỗi thuật toán, SciPy/HiGHS, giới hạn 30 giây) được lưu tại [`reports/optimization/benchmark.md`](reports/optimization/benchmark.md) và [`reports/optimization/benchmark_results.json`](reports/optimization/benchmark_results.json). Tóm tắt:
+Kết quả chạy trên 10 fixture (3 lần mỗi thuật toán, SciPy/HiGHS, giới hạn 30 giây) được lưu tại [`reports/optimization/benchmark.md`](reports/optimization/benchmark.md) và [`reports/optimization/benchmark_results.json`](reports/optimization/benchmark_results.json). Benchmark quy mô lớn (300 đơn / 12 kho / 15 SKU, seed 20261221) nằm tại [`reports/optimization/large_scale_benchmark.md`](reports/optimization/large_scale_benchmark.md) và [`large_scale_benchmark_results.json`](reports/optimization/large_scale_benchmark_results.json). Tóm tắt:
 
 - `sample_small`: Baseline và MILP cùng chi phí `12.0`.
 - `sample_medium`: MILP giảm chi phí so với Baseline (`192.82` → `172.14`).
 - `sample_large`: Baseline không tìm được nghiệm đầy đủ; MILP tìm được nghiệm tối ưu chi phí `406.02`.
 - `sample_infeasible` và `edge_infeasible_stock`: MILP kết luận `INFEASIBLE`; Baseline chỉ báo `NO_SOLUTION_FOUND`.
+- `generated 300x12x15`: Baseline `NO_SOLUTION_FOUND` (0/300); MILP `OPTIMAL` chi phí `1686.92` (300/300, gap 0.0, trung vị ~4.13 giây).
 
 Số liệu chi tiết và cách tái lập nằm trong báo cáo benchmark.
 
@@ -683,7 +751,7 @@ Theo [`docs/team-responsibilities.md`](docs/team-responsibilities.md), dự án 
 | **TV3** | Thuật toán tối ưu | Baseline/MILP, unit test, benchmark trong `src/logimind/algorithms/` |
 | **TV4** | Frontend | React + Vite trong `src/frontend/`, gọi API thật |
 | **TV5** | Backend và database | FastAPI + SQLite trong `src/logimind/backend/` |
-| **TV6** | Tích hợp, kiểm thử, báo cáo | Có test dataset, solver, API và benchmark; E2E trình duyệt chưa có |
+| **TV6** | Tích hợp, kiểm thử, báo cáo | Có test dataset, solver, API, benchmark; 11 Playwright E2E trình duyệt với backend thật |
 
 Tên thành viên, GitHub handle và deadline hiện là `TBD` trong tài liệu chính thức; README không tự gán tên hoặc tài khoản.
 
@@ -698,28 +766,26 @@ Tên thành viên, GitHub handle và deadline hiện là `TBD` trong tài liệu
 - Validator, generator, feasibility checker.
 - Baseline heuristic và MILP solver.
 - FastAPI backend, SQLite persistence và API contract tests.
-- React + Vite frontend gọi API thật, chọn thuật toán, hiển thị kết quả và lịch sử từ SQLite.
-- 141 automated tests và báo cáo benchmark Baseline/MILP.
-- CI hygiene + TV2 dataset/feasibility + lint/pytest + frontend build.
+- React 19 + Vite 6 + TypeScript strict + Tailwind CSS 4 frontend gọi API thật, hiển thị provenance/tiền tệ, so sánh Baseline/MILP, What-If và lịch sử từ SQLite; 13 Vitest test với coverage gate và bundle splitting.
+- 182 Python tests (coverage gate 75%) + 11 Playwright browser E2E tests + benchmark Baseline/MILP (gồm large-scale 300 đơn).
+- CI hygiene + TV2 dataset/feasibility + lint/pytest coverage + frontend test/build + Playwright E2E.
 - ADR-004 và ADR-005, tài liệu Policy A và báo cáo audit trong `reports/audit/`.
 
 ### 16.2. Đang thực hiện
 
 - Rà soát tài liệu dự án đồng bộ với implementation sau audit 2026-12-21.
-- Bổ sung test component frontend và kiểm thử E2E trình duyệt.
+- Mở rộng E2E sang trình duyệt khác Chromium, mobile/accessibility và kiểm thử tải.
 
 ### 16.3. Chưa triển khai
 
-- E2E trình duyệt tự động (Playwright).
-- TypeScript và unit test component cho frontend.
-- Ngưỡng coverage và dependency/security scanning trong CI.
-- Xác thực người dùng và giới hạn tải cho API khi triển khai nhiều người dùng.
+- Xác thực người dùng, rate limit theo người dùng và dependency/security scanning bắt buộc ngoài `npm audit`.
+- Đóng gói canonical validator vào wheel độc lập.
 
 ### 16.4. Dự kiến
 
-- TV6 bổ sung E2E trình duyệt, coverage và security scanning.
-- TV5 gia cố xác thực và giới hạn request khi triển khai công khai.
-- TV4 chuyển dần sang TypeScript và bổ sung test component.
+- TV6 bổ sung security scanning, load tests và required status checks.
+- TV5 gia cố xác thực, rate limiting và giám sát khi triển khai công khai.
+- TV4 bổ sung E2E đa trình duyệt/accessibility và tối ưu UI nếu cần.
 
 ---
 
@@ -756,6 +822,9 @@ Nếu chưa có test cho module đang sửa, hãy nêu rõ thay vì tuyên bố 
 | [docs/requirements.md](docs/requirements.md) | Yêu cầu nghiệp vụ và tiêu chí nghiệm thu |
 | [docs/mathematical-model.md](docs/mathematical-model.md) | Mô hình Policy A, ràng buộc và ví dụ |
 | [docs/data-dictionary.md](docs/data-dictionary.md) | Canonical data contract và legacy appendix |
+| [docs/data-sources.md](docs/data-sources.md) | Nguồn dữ liệu, giấy phép, raw manifest và phân loại observed/derived/simulated/assumed |
+| [docs/data-usage-policy.md](docs/data-usage-policy.md) | Chuẩn sử dụng dữ liệu: phân loại, PII, raw local-only, attribution và giới hạn thương mại |
+| [THIRD_PARTY_DATA_NOTICES.md](THIRD_PARTY_DATA_NOTICES.md) | Ghi công và giấy phép dữ liệu bên thứ ba (UCI, Olist) |
 | [docs/api-contract.md](docs/api-contract.md) | Hợp đồng API Policy A và trạng thái solver |
 | [docs/architecture.md](docs/architecture.md) | Kiến trúc thành phần và luồng dữ liệu |
 | [docs/integration-guide.md](docs/integration-guide.md) | Checklist bàn giao giữa các module |
@@ -765,6 +834,8 @@ Nếu chưa có test cho module đang sửa, hãy nêu rõ thay vì tuyên bố 
 | [docs/decisions/0004-allocation-policy-a.md](docs/decisions/0004-allocation-policy-a.md) | Quyết định chọn Policy A |
 | [docs/project-management/project-status.md](docs/project-management/project-status.md) | Trạng thái dự án và blocker |
 | [data/README.md](data/README.md) | Danh mục fixture và lệnh dữ liệu |
+| [reports/real-world-data/FINAL_REPORT.md](reports/real-world-data/FINAL_REPORT.md) | Báo cáo validation dữ liệu UCI Online Retail |
+| [reports/real-world-data/OLIST_FINAL_REPORT.md](reports/real-world-data/OLIST_FINAL_REPORT.md) | Báo cáo validation dữ liệu Olist |
 | [scripts/README.md](scripts/README.md) | Hướng dẫn validator/generator/checker/prototype |
 | [tests/README.md](tests/README.md) | Hướng dẫn chạy và mở rộng test |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Quy trình branch, commit, PR và review |
@@ -773,4 +844,4 @@ Nếu chưa có test cho module đang sửa, hãy nêu rõ thay vì tuyên bố 
 
 ## 19. Giấy phép
 
-Repository được cấp phép theo **MIT License** — xem file [`LICENSE`](LICENSE). Khai báo trong [`pyproject.toml`](pyproject.toml) là `license = { text = "MIT" }`.
+Repository được cấp phép theo **MIT License** — xem file [`LICENSE`](LICENSE). Khai báo trong [`pyproject.toml`](pyproject.toml) là `license = { text = "MIT" }`. Giấy phép MIT chỉ áp dụng cho code và fixture synthetic của LogiMind; dữ liệu bên thứ ba trong `data/real_world/` giữ giấy phép riêng (UCI Online Retail: CC BY 4.0; Olist: CC BY-NC-SA 4.0). Xem [`THIRD_PARTY_DATA_NOTICES.md`](THIRD_PARTY_DATA_NOTICES.md) và [`docs/data-usage-policy.md`](docs/data-usage-policy.md).

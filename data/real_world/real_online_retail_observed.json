@@ -1,0 +1,1544 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "real_online_retail_observed",
+  "name": "UCI Online Retail observed order subset (single-origin structural completion)",
+  "description": "Observed invoices, product SKUs, and quantities from UCI Online Retail (November 2011 subset). Warehouse, inventory, capacity, and shipping cost are structural placeholders because the source does not observe them.",
+  "policy": "A",
+  "metadata": {
+    "generator": "logimind.data.real_world.pipeline",
+    "source": "UCI Online Retail",
+    "source_url": "https://archive.ics.uci.edu/dataset/352/online+retail",
+    "source_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+    "downloaded_at": "2026-12-22",
+    "data_period": "2011-11-01/2011-11-30",
+    "is_synthetic": false,
+    "is_derived": false,
+    "transformation_version": "1.0.0",
+    "inventory_snapshot_at": null,
+    "currency": "GBP",
+    "unit_system": "integer product units for order items; order count for warehouse capacity",
+    "scenario_type": "observed_data_subset",
+    "assumptions": [
+      "A single structural dispatch origin ORIGIN-UK is used because the source describes one UK-based online retailer and provides no facility IDs.",
+      "orders[].shipping_costs uses 0.0 as a placeholder because no freight cost exists in the source; it is not evidence of free shipping.",
+      "Warehouse capacity equals the observed order count and inventory equals observed aggregate SKU demand solely to satisfy the canonical schema for the observed set."
+    ],
+    "limitations": [
+      "UCI Online Retail is a single UK-based online retailer's transaction log, not a multi-warehouse fulfillment dataset.",
+      "The source contains no warehouse identifiers, locations, inventory snapshots, warehouse capacity, freight cost, delivery promise, returns status, package weight, or package dimensions.",
+      "Invoice numbers are treated as observed orders; cancellation invoices and non-product stock codes are excluded during cleaning.",
+      "CustomerID is not exported; all output records are aggregated at invoice/order level.",
+      "Scenario A has only one route per order, so it cannot demonstrate a real multi-warehouse allocation decision or cost comparison."
+    ],
+    "field_provenance": {
+      "observed": [
+        "skus[].sku_id",
+        "skus[].name",
+        "orders[].order_id",
+        "orders[].items"
+      ],
+      "derived": [
+        "warehouses[].capacity_orders",
+        "warehouses[].inventory"
+      ],
+      "simulated": [],
+      "assumed": [
+        "warehouses[].warehouse_id",
+        "warehouses[].name",
+        "orders[].shipping_costs"
+      ]
+    },
+    "subset_rule": "November 2011 invoices with 1-3 distinct product SKUs and total quantity <= 50; top 100 SKUs by invoice count; first 200 invoices ordered by timestamp then InvoiceNo."
+  },
+  "skus": [
+    {
+      "sku_id": "OR-15036",
+      "name": "ASSORTED COLOURS SILK FAN"
+    },
+    {
+      "sku_id": "OR-20668",
+      "name": "DISCO BALL CHRISTMAS DECORATION"
+    },
+    {
+      "sku_id": "OR-20686",
+      "name": "DOLLY MIXTURE CHILDREN'S UMBRELLA"
+    },
+    {
+      "sku_id": "OR-20726",
+      "name": "LUNCH BAG WOODLAND"
+    },
+    {
+      "sku_id": "OR-20728",
+      "name": "LUNCH BAG CARS BLUE"
+    },
+    {
+      "sku_id": "OR-20914",
+      "name": "SET/5 RED RETROSPOT LID GLASS BOWLS"
+    },
+    {
+      "sku_id": "OR-20936",
+      "name": "FORKED CACTUS CANDLE"
+    },
+    {
+      "sku_id": "OR-20975",
+      "name": "12 PENCILS SMALL TUBE RED RETROSPOT"
+    },
+    {
+      "sku_id": "OR-21014",
+      "name": "SWISS CHALET TREE DECORATION"
+    },
+    {
+      "sku_id": "OR-21070",
+      "name": "VINTAGE BILLBOARD MUG"
+    },
+    {
+      "sku_id": "OR-21080",
+      "name": "SET/20 RED RETROSPOT PAPER NAPKINS"
+    },
+    {
+      "sku_id": "OR-21086",
+      "name": "SET/6 RED SPOTTY PAPER CUPS"
+    },
+    {
+      "sku_id": "OR-21094",
+      "name": "SET/6 RED SPOTTY PAPER PLATES"
+    },
+    {
+      "sku_id": "OR-21116",
+      "name": "OWL DOORSTOP"
+    },
+    {
+      "sku_id": "OR-21166",
+      "name": "COOK WITH WINE METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21181",
+      "name": "PLEASE ONE PERSON METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21238",
+      "name": "RED RETROSPOT CUP"
+    },
+    {
+      "sku_id": "OR-21242",
+      "name": "RED RETROSPOT PLATE"
+    },
+    {
+      "sku_id": "OR-21258",
+      "name": "VICTORIAN SEWING BOX LARGE"
+    },
+    {
+      "sku_id": "OR-21326",
+      "name": "AGED GLASS SILVER T-LIGHT HOLDER"
+    },
+    {
+      "sku_id": "OR-21463",
+      "name": "MIRRORED DISCO BALL"
+    },
+    {
+      "sku_id": "OR-21464",
+      "name": "DISCO BALL ROTATOR BATTERY OPERATED"
+    },
+    {
+      "sku_id": "OR-21479",
+      "name": "WHITE SKULL HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21484",
+      "name": "CHICK GREY HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21485",
+      "name": "RETROSPOT HEART HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21523",
+      "name": "DOORMAT FANCY FONT HOME SWEET HOME"
+    },
+    {
+      "sku_id": "OR-21638",
+      "name": "ASSORTED TUTTI FRUTTI NOTEBOOK"
+    },
+    {
+      "sku_id": "OR-21733",
+      "name": "RED HANGING HEART T-LIGHT HOLDER"
+    },
+    {
+      "sku_id": "OR-21770",
+      "name": "OPEN CLOSED METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21822",
+      "name": "GLITTER CHRISTMAS TREE WITH BELLS"
+    },
+    {
+      "sku_id": "OR-21843",
+      "name": "RED RETROSPOT CAKE STAND"
+    },
+    {
+      "sku_id": "OR-21876",
+      "name": "POTTERING MUG"
+    },
+    {
+      "sku_id": "OR-22061",
+      "name": "LARGE CAKE STAND  HANGING STRAWBERY"
+    },
+    {
+      "sku_id": "OR-22086",
+      "name": "PAPER CHAIN KIT 50'S CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-22111",
+      "name": "SCOTTIE DOG HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-22112",
+      "name": "CHOCOLATE HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-22114",
+      "name": "HOT WATER BOTTLE TEA AND SYMPATHY"
+    },
+    {
+      "sku_id": "OR-22138",
+      "name": "BAKING SET 9 PIECE RETROSPOT"
+    },
+    {
+      "sku_id": "OR-22178",
+      "name": "VICTORIAN GLASS HANGING T-LIGHT"
+    },
+    {
+      "sku_id": "OR-22236",
+      "name": "CAKE STAND 3 TIER MAGIC GARDEN"
+    },
+    {
+      "sku_id": "OR-22465",
+      "name": "HANGING METAL STAR LANTERN"
+    },
+    {
+      "sku_id": "OR-22470",
+      "name": "HEART OF WICKER LARGE"
+    },
+    {
+      "sku_id": "OR-22483",
+      "name": "RED GINGHAM TEDDY BEAR"
+    },
+    {
+      "sku_id": "OR-22720",
+      "name": "SET OF 3 CAKE TINS PANTRY DESIGN"
+    },
+    {
+      "sku_id": "OR-22722",
+      "name": "SET OF 6 SPICE TINS PANTRY DESIGN"
+    },
+    {
+      "sku_id": "OR-22776",
+      "name": "SWEETHEART 3 TIER CAKE STAND"
+    },
+    {
+      "sku_id": "OR-22791",
+      "name": "T-LIGHT GLASS FLUTED ANTIQUE"
+    },
+    {
+      "sku_id": "OR-22826",
+      "name": "LOVE SEAT ANTIQUE WHITE METAL"
+    },
+    {
+      "sku_id": "OR-22847",
+      "name": "BREAD BIN DINER STYLE IVORY"
+    },
+    {
+      "sku_id": "OR-22910",
+      "name": "PAPER CHAIN KIT VINTAGE CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-22947",
+      "name": "WOODEN ADVENT CALENDAR RED"
+    },
+    {
+      "sku_id": "OR-23084",
+      "name": "RABBIT NIGHT LIGHT"
+    },
+    {
+      "sku_id": "OR-23165",
+      "name": "LARGE CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23166",
+      "name": "MEDIUM CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23167",
+      "name": "SMALL CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23203",
+      "name": "JUMBO BAG VINTAGE DOILY"
+    },
+    {
+      "sku_id": "OR-23227",
+      "name": "FILIGREE HEART BUTTERFLY WHITE"
+    },
+    {
+      "sku_id": "OR-23283",
+      "name": "DOORMAT VINTAGE LEAF"
+    },
+    {
+      "sku_id": "OR-23313",
+      "name": "VINTAGE CHRISTMAS BUNTING"
+    },
+    {
+      "sku_id": "OR-23322",
+      "name": "LARGE WHITE HEART OF WICKER"
+    },
+    {
+      "sku_id": "OR-23344",
+      "name": "JUMBO BAG 50'S CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-23356",
+      "name": "LOVE HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-23382",
+      "name": "BOX OF 6 CHRISTMAS CAKE DECORATIONS"
+    },
+    {
+      "sku_id": "OR-23404",
+      "name": "HOME SWEET HOME BLACKBOARD"
+    },
+    {
+      "sku_id": "OR-23444",
+      "name": "Next Day Carriage"
+    },
+    {
+      "sku_id": "OR-23480",
+      "name": "MINI LIGHTS WOODLAND MUSHROOMS"
+    },
+    {
+      "sku_id": "OR-23489",
+      "name": "VINTAGE BELLS GARLAND"
+    },
+    {
+      "sku_id": "OR-23493",
+      "name": "VINTAGE DOILY TRAVEL SEWING KIT"
+    },
+    {
+      "sku_id": "OR-23497",
+      "name": "CLASSIC CHROME BICYCLE BELL"
+    },
+    {
+      "sku_id": "OR-23498",
+      "name": "CLASSIC BICYCLE CLIPS"
+    },
+    {
+      "sku_id": "OR-23503",
+      "name": "PLAYING CARDS KEEP CALM & CARRY ON"
+    },
+    {
+      "sku_id": "OR-23531",
+      "name": "WALL ART BIG LOVE"
+    },
+    {
+      "sku_id": "OR-23552",
+      "name": "BICYCLE PUNCTURE REPAIR KIT"
+    },
+    {
+      "sku_id": "OR-23553",
+      "name": "LANDMARK FRAME CAMDEN TOWN"
+    },
+    {
+      "sku_id": "OR-23569",
+      "name": "TRADTIONAL ALPHABET STAMP SET"
+    },
+    {
+      "sku_id": "OR-23570",
+      "name": "TRADITIONAL PICK UP STICKS GAME"
+    },
+    {
+      "sku_id": "OR-23581",
+      "name": "JUMBO BAG PAISLEY PARK"
+    },
+    {
+      "sku_id": "OR-23582",
+      "name": "VINTAGE DOILY JUMBO BAG RED"
+    },
+    {
+      "sku_id": "OR-23583",
+      "name": "LUNCH BAG PAISLEY PARK"
+    },
+    {
+      "sku_id": "OR-23681",
+      "name": "LUNCH BAG RED VINTAGE DOILY"
+    },
+    {
+      "sku_id": "OR-23702",
+      "name": "High Resolution Image"
+    },
+    {
+      "sku_id": "OR-46000S",
+      "name": "POLYESTER FILLER PAD 40x40cm"
+    },
+    {
+      "sku_id": "OR-79321",
+      "name": "CHILLI LIGHTS"
+    },
+    {
+      "sku_id": "OR-84029E",
+      "name": "RED WOOLLY HOTTIE WHITE HEART."
+    },
+    {
+      "sku_id": "OR-84946",
+      "name": "ANTIQUE SILVER T-LIGHT GLASS"
+    }
+  ],
+  "warehouses": [
+    {
+      "warehouse_id": "ORIGIN-UK",
+      "name": "Single UK dispatch origin (structural placeholder)",
+      "capacity_orders": 112,
+      "inventory": {
+        "OR-15036": 24,
+        "OR-20668": 24,
+        "OR-20686": 24,
+        "OR-20726": 30,
+        "OR-20728": 1,
+        "OR-20914": 6,
+        "OR-20936": 6,
+        "OR-20975": 24,
+        "OR-21014": 24,
+        "OR-21070": 24,
+        "OR-21080": 2,
+        "OR-21086": 6,
+        "OR-21094": 8,
+        "OR-21116": 12,
+        "OR-21166": 12,
+        "OR-21181": 12,
+        "OR-21238": 16,
+        "OR-21242": 16,
+        "OR-21258": 4,
+        "OR-21326": 24,
+        "OR-21463": 6,
+        "OR-21464": 6,
+        "OR-21479": 1,
+        "OR-21484": 12,
+        "OR-21485": 6,
+        "OR-21523": 4,
+        "OR-21638": 18,
+        "OR-21733": 12,
+        "OR-21770": 7,
+        "OR-21822": 48,
+        "OR-21843": 12,
+        "OR-21876": 12,
+        "OR-22061": 12,
+        "OR-22086": 64,
+        "OR-22111": 14,
+        "OR-22112": 80,
+        "OR-22114": 8,
+        "OR-22138": 21,
+        "OR-22178": 60,
+        "OR-22236": 2,
+        "OR-22465": 48,
+        "OR-22470": 6,
+        "OR-22483": 1,
+        "OR-22720": 5,
+        "OR-22722": 12,
+        "OR-22776": 6,
+        "OR-22791": 24,
+        "OR-22826": 12,
+        "OR-22847": 1,
+        "OR-22910": 52,
+        "OR-22947": 12,
+        "OR-23084": 208,
+        "OR-23165": 7,
+        "OR-23166": 8,
+        "OR-23167": 12,
+        "OR-23203": 1,
+        "OR-23227": 27,
+        "OR-23283": 11,
+        "OR-23313": 95,
+        "OR-23322": 6,
+        "OR-23344": 110,
+        "OR-23356": 63,
+        "OR-23382": 16,
+        "OR-23404": 2,
+        "OR-23444": 2,
+        "OR-23480": 8,
+        "OR-23489": 18,
+        "OR-23493": 11,
+        "OR-23497": 49,
+        "OR-23498": 25,
+        "OR-23503": 12,
+        "OR-23531": 40,
+        "OR-23552": 8,
+        "OR-23553": 7,
+        "OR-23569": 10,
+        "OR-23570": 12,
+        "OR-23581": 40,
+        "OR-23582": 52,
+        "OR-23583": 20,
+        "OR-23681": 30,
+        "OR-23702": 3,
+        "OR-46000S": 20,
+        "OR-79321": 144,
+        "OR-84029E": 15,
+        "OR-84946": 30
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "INV-573912",
+      "items": {
+        "OR-84946": 30
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-573933",
+      "items": {
+        "OR-22826": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574022",
+      "items": {
+        "OR-23084": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574041",
+      "items": {
+        "OR-15036": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574161",
+      "items": {
+        "OR-23203": 1,
+        "OR-23582": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574175",
+      "items": {
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574246",
+      "items": {
+        "OR-23382": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574274",
+      "items": {
+        "OR-22791": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574282",
+      "items": {
+        "OR-23356": 15,
+        "OR-23444": 1,
+        "OR-84029E": 5
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574467",
+      "items": {
+        "OR-23582": 20
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574519",
+      "items": {
+        "OR-23283": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574549",
+      "items": {
+        "OR-46000S": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574576",
+      "items": {
+        "OR-46000S": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574668",
+      "items": {
+        "OR-23569": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574688",
+      "items": {
+        "OR-46000S": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574708",
+      "items": {
+        "OR-23283": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574724",
+      "items": {
+        "OR-23313": 20
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574751",
+      "items": {
+        "OR-22720": 3,
+        "OR-23227": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574752",
+      "items": {
+        "OR-21166": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574879",
+      "items": {
+        "OR-21258": 4,
+        "OR-22236": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574884",
+      "items": {
+        "OR-22112": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-574913",
+      "items": {
+        "OR-21484": 12,
+        "OR-21485": 6,
+        "OR-22114": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575053",
+      "items": {
+        "OR-23480": 4,
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575061",
+      "items": {
+        "OR-22111": 2,
+        "OR-22112": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575134",
+      "items": {
+        "OR-21733": 12,
+        "OR-22111": 4,
+        "OR-84029E": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575182",
+      "items": {
+        "OR-23583": 10,
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575196",
+      "items": {
+        "OR-23344": 40
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575198",
+      "items": {
+        "OR-22086": 12,
+        "OR-23480": 4,
+        "OR-23531": 3
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575200",
+      "items": {
+        "OR-23084": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575203",
+      "items": {
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575205",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575208",
+      "items": {
+        "OR-20975": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575332",
+      "items": {
+        "OR-23084": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575356",
+      "items": {
+        "OR-22111": 5,
+        "OR-22112": 5
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575415",
+      "items": {
+        "OR-23313": 50
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575497",
+      "items": {
+        "OR-23489": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575658",
+      "items": {
+        "OR-23084": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575675",
+      "items": {
+        "OR-23493": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575830",
+      "items": {
+        "OR-22847": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575869",
+      "items": {
+        "OR-22722": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575910",
+      "items": {
+        "OR-23702": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-575974",
+      "items": {
+        "OR-22722": 8
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576084",
+      "items": {
+        "OR-23503": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576111",
+      "items": {
+        "OR-20686": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576225",
+      "items": {
+        "OR-20726": 30
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576358",
+      "items": {
+        "OR-23489": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576382",
+      "items": {
+        "OR-20914": 6,
+        "OR-22111": 3
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576385",
+      "items": {
+        "OR-21770": 7
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576395",
+      "items": {
+        "OR-21463": 6,
+        "OR-21464": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576539",
+      "items": {
+        "OR-22776": 1,
+        "OR-23313": 25
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576588",
+      "items": {
+        "OR-23165": 1,
+        "OR-23166": 2,
+        "OR-23167": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576612",
+      "items": {
+        "OR-22910": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576659",
+      "items": {
+        "OR-23702": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576691",
+      "items": {
+        "OR-23356": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576782",
+      "items": {
+        "OR-22826": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576790",
+      "items": {
+        "OR-22776": 5
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576826",
+      "items": {
+        "OR-23497": 24,
+        "OR-23570": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576849",
+      "items": {
+        "OR-22720": 2,
+        "OR-23227": 3,
+        "OR-23404": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576877",
+      "items": {
+        "OR-21014": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576915",
+      "items": {
+        "OR-23165": 6,
+        "OR-23166": 6,
+        "OR-23167": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-576958",
+      "items": {
+        "OR-46000S": 9
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577100",
+      "items": {
+        "OR-22086": 20
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577129",
+      "items": {
+        "OR-22178": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577138",
+      "items": {
+        "OR-20936": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577140",
+      "items": {
+        "OR-23382": 4,
+        "OR-23569": 4,
+        "OR-23581": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577166",
+      "items": {
+        "OR-22910": 40
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577177",
+      "items": {
+        "OR-23084": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577179",
+      "items": {
+        "OR-21116": 12,
+        "OR-21523": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577382",
+      "items": {
+        "OR-21080": 2,
+        "OR-21086": 6,
+        "OR-21094": 8
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577510",
+      "items": {
+        "OR-21876": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577553",
+      "items": {
+        "OR-22178": 36
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577607",
+      "items": {
+        "OR-22947": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577780",
+      "items": {
+        "OR-22483": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577792",
+      "items": {
+        "OR-22112": 3,
+        "OR-22114": 4
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577802",
+      "items": {
+        "OR-22910": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577840",
+      "items": {
+        "OR-21238": 16,
+        "OR-21242": 16
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577843",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-577848",
+      "items": {
+        "OR-22138": 9
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578012",
+      "items": {
+        "OR-22138": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578042",
+      "items": {
+        "OR-22826": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578064",
+      "items": {
+        "OR-23344": 50
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578070",
+      "items": {
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578096",
+      "items": {
+        "OR-22086": 20,
+        "OR-23084": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578150",
+      "items": {
+        "OR-23583": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578152",
+      "items": {
+        "OR-21843": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578154",
+      "items": {
+        "OR-20728": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578192",
+      "items": {
+        "OR-22061": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578232",
+      "items": {
+        "OR-22826": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578291",
+      "items": {
+        "OR-22086": 12,
+        "OR-23493": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578311",
+      "items": {
+        "OR-23581": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578451",
+      "items": {
+        "OR-22465": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578684",
+      "items": {
+        "OR-22470": 6,
+        "OR-23322": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578708",
+      "items": {
+        "OR-23344": 20,
+        "OR-23444": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578745",
+      "items": {
+        "OR-21638": 18
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578823",
+      "items": {
+        "OR-23553": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578847",
+      "items": {
+        "OR-21479": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578857",
+      "items": {
+        "OR-23497": 12,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-578938",
+      "items": {
+        "OR-21181": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579015",
+      "items": {
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579107",
+      "items": {
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579109",
+      "items": {
+        "OR-23497": 12,
+        "OR-23498": 12
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579263",
+      "items": {
+        "OR-23498": 12,
+        "OR-23552": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579265",
+      "items": {
+        "OR-21326": 24,
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579289",
+      "items": {
+        "OR-23497": 1,
+        "OR-23498": 1,
+        "OR-23552": 2
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579365",
+      "items": {
+        "OR-23084": 6
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579409",
+      "items": {
+        "OR-23531": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579436",
+      "items": {
+        "OR-21822": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579451",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579452",
+      "items": {
+        "OR-23531": 36
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579494",
+      "items": {
+        "OR-21070": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579543",
+      "items": {
+        "OR-23084": 2,
+        "OR-23553": 1
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    },
+    {
+      "order_id": "INV-579725",
+      "items": {
+        "OR-20668": 24
+      },
+      "shipping_costs": {
+        "ORIGIN-UK": 0.0
+      }
+    }
+  ]
+}

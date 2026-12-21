@@ -2,7 +2,7 @@
 
 > **Chủ sở hữu:** TV6 (Tích hợp, Kiểm thử & Báo cáo)
 > **Kiểm chứng lần cuối:** 2026-12-21
-> **Baseline:** nhánh `feat/integration-audit` (xem [`reports/audit/TESTING_REPORT.md`](../../reports/audit/TESTING_REPORT.md) cho kết quả thực tế)
+> **Baseline:** nhánh `fix/post-audit-improvements` dựa trên `main` (`3d25607`; xem [`reports/audit/POST_AUDIT_IMPROVEMENTS.md`](../../reports/audit/POST_AUDIT_IMPROVEMENTS.md) và [`reports/audit/TESTING_REPORT.md`](../../reports/audit/TESTING_REPORT.md) cho kết quả thực tế)
 > **Nguyên tắc:** Không báo một test là pass nếu chưa thực sự chạy và quan sát output. Test dự kiến được đánh dấu là dự kiến, không phải đã hoàn thành.
 
 ---
@@ -20,18 +20,18 @@ Kế hoạch này định nghĩa cách TV6 kiểm chứng LogiMind đáp ứng y
 
 | Hạng mục | Trạng thái | Minh chứng |
 | :--- | :--- | :--- |
-| Bộ test tự động | **Đã triển khai đầy đủ** | 141 test (dataset 60, solver 54, API 14, DB 10, E2E workflow 3); chạy pass 2026-12-21 |
-| Cấu hình framework test | **Đã có** | `pyproject.toml` có `[tool.pytest.ini_options]` |
-| CI chạy test | **Đã có (4 job)** | [.github/workflows/ci.yml](../../.github/workflows/ci.yml): hygiene, TV2, ruff + pytest toàn bộ, frontend build |
+| Bộ test tự động | **Đã triển khai đầy đủ** | 182 Python test (dataset, solver, API/health/limits, DB, E2E workflow, real-world data) + 13 Vitest frontend test + 11 Playwright browser E2E test; coverage gate Python 75% (đo 83.74%), frontend 80/75/70/80 (đo 85.3%); chạy pass 2026-12-22 |
+| Cấu hình framework test | **Đã có** | `pyproject.toml` (`pytest`, `pytest-cov`); `src/frontend/vitest.config.js`; `src/frontend/playwright.config.js`; `src/frontend/tsconfig.json` |
+| CI chạy test | **Đã có (5 job)** | [.github/workflows/ci.yml](../../.github/workflows/ci.yml): hygiene, TV2, ruff toàn bộ + pytest coverage, frontend Vitest coverage/typecheck/build, Playwright E2E |
 | Kiểm tra cú pháp JSON | **Có trong CI** | Fixture trong `data/samples/` và `data/legacy/` được parse bằng `python -m json.tool` |
 | Kiểm tra liên kết Markdown | **Có trong CI** | Liên kết tương đối nội bộ được kiểm tra |
 | Kiểm tra file thiết yếu | **Có trong CI** | README, CLAUDE, CONTRIBUTING, CHANGELOG, `.gitignore`, `.editorconfig`, `.gitattributes` |
 | Smoke prototype | **Có trong CI (không assertion)** | `python scripts/validate_orders.py` |
 | Test theo yêu cầu (T1–T9) | **Đã triển khai** | `tests/algorithms/`, `tests/integration/`, `tests/e2e/`, benchmark; xem `reports/audit/REQUIREMENTS_AUDIT.md` |
 | Test edge case (EDGE-01–10) | **Đã triển khai** | `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/`, `tests/e2e/` |
-| Test API/DB/frontend/solver | **Đã triển khai (trừ component/browser frontend)** | Solver, API, SQLite, E2E workflow có test; frontend mới có build check |
+| Test API/DB/frontend/solver | **Đã triển khai** | Solver, API, health, resource limits, SQLite, E2E workflow, Vitest component/unit, Playwright browser E2E, TypeScript strict; coverage gate Python/frontend |
 
-**Kết luận (2026-12-21):** Toàn bộ 141 test pass; `ruff check src` sạch; Vite build thành công. Chưa có E2E trình duyệt tự động, unit test component frontend và coverage bắt buộc.
+**Kết luận (2026-12-22):** Toàn bộ 182 Python test (coverage 83.74%, gate 75%), 13 Vitest frontend test (coverage 85.3% stmts, gate 80/75/70/80) và 11 Playwright E2E test pass; `ruff check src scripts tests` sạch; `tsc --noEmit` và Vite build thành công; `npm audit` 0 lỗ hổng.
 
 ---
 
@@ -46,7 +46,7 @@ Kế hoạch này định nghĩa cách TV6 kiểm chứng LogiMind đáp ứng y
 | **E2E** | Kiểm tra luồng người dùng từ chọn dữ liệu đến hiển thị kết quả | TV6 cùng TV4 | Frontend G5; backend thật | Bản ghi walkthrough; output E2E test |
 | **Benchmark/hiệu năng** | Ghi chi phí Baseline và MILP, thời gian, trạng thái và mức sử dụng | TV3 cung cấp; TV6 kiểm chứng | Bộ giải G3; fixture G2 | Bảng benchmark kèm môi trường và cấu hình chạy |
 
-Các bậc trong [testing-strategy.md §3](../testing-strategy.md) vẫn là tham chiếu chính. Công cụ nêu ở đó (`pytest`, Playwright/request test tùy chọn) là **đề xuất**; `pytest` đã có trong extra `dev`, các công cụ còn lại chưa cấu hình.
+Các bậc trong [testing-strategy.md §3](../testing-strategy.md) vẫn là tham chiếu chính. `pytest`/`pytest-cov` đã có trong extra `dev`; Vitest + Testing Library (`vitest.config.js`, `src/frontend/src/**/*.test.ts[x]`) và Playwright (`@playwright/test`, `playwright.config.js`, `e2e/run-e2e.mjs`) đã được cấu hình; coverage gate được thực thi trong CI.
 
 ---
 
@@ -99,7 +99,7 @@ Nguồn: [testing-strategy.md §4](../testing-strategy.md).
 | Ca không khả thi | Cầu vượt nguồn lực | `sample_infeasible.json`, `edge_infeasible_stock.json` |
 | Ca tài nguyên căng | T5 | `edge_tight_capacity.json`, `edge_tight_inventory.json` |
 | Ca phá hòa | T8 | `edge_equal_costs.json` |
-| Ca quy mô | T9 | Chưa xác định |
+| Ca quy mô | T9 | `reports/optimization/large_benchmark.py` (300 đơn / 12 kho / 15 SKU, seed 20261221); báo cáo `large_scale_benchmark.md` |
 | Ca dữ liệu lỗi | T7 | Đã bao phủ bằng test mutation dataset/validator (`tests/test_datasets.py`, `tests/algorithms/test_policy_a_edge_cases.py`) và API validation (`tests/integration/test_backend_extended.py`) |
 
 TV2 sở hữu sinh dữ liệu và kiểm tra schema. TV6 sẽ kiểm chứng độc lập fixture theo schema đã duyệt; TV6 không tự tạo dữ liệu nghiệp vụ chuẩn trừ khi nhóm giao việc.
@@ -165,7 +165,7 @@ Mọi test đã chạy phải ghi:
 - **Tái lập:** cùng đầu vào/cấu hình cho kết quả so sánh được như đã ghi.
 - **Báo cáo:** benchmark và báo cáo cuối kỳ trích dẫn minh chứng đã chạy, không phải việc dự kiến.
 
-Không đặt mục tiêu coverage số học vì repository không định nghĩa; coverage có thể báo cáo như minh chứng bổ sung, không thay thế việc thực thi T1–T9/EDGE.
+Đã đặt coverage gate trong CI: Python 75% trên `logimind` + `scripts` (đo 78.13%) và frontend 95% statements / 80% branches / 90% functions / 95% lines (đo 95.12% / 84.05% / 96.42% / 97.33%). Coverage bổ sung cho minh chứng thực thi T1–T9/EDGE, không thay thế chúng.
 
 ---
 

@@ -1,0 +1,2156 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "real_online_retail_derived",
+  "name": "UCI Online Retail derived multi-warehouse scenario",
+  "description": "Observed UCI Online Retail orders/SKUs combined with deterministic derived virtual warehouses (4), round-robin derived stock/capacity, and a derived merchandise-value-based shipping-cost proxy. Not observed logistics data.",
+  "policy": "A",
+  "metadata": {
+    "generator": "logimind.data.real_world.pipeline",
+    "source": "UCI Online Retail",
+    "source_url": "https://archive.ics.uci.edu/dataset/352/online+retail",
+    "source_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+    "downloaded_at": "2026-12-22",
+    "data_period": "2011-11-01/2011-11-30",
+    "is_synthetic": false,
+    "is_derived": true,
+    "transformation_version": "1.0.0",
+    "inventory_snapshot_at": null,
+    "currency": "GBP",
+    "unit_system": "integer product units for order items; order count for warehouse capacity",
+    "scenario_type": "derived_data",
+    "assumptions": [
+      "4 virtual warehouses are derived deterministically; they are not observed sellers or facilities.",
+      "Orders are assigned round-robin by sorted order_id to derive minimum required stock and capacity, then buffered by 10% inventory and 10% capacity (ceiling).",
+      "Shipping cost is a deterministic formula, not observed freight: max(1.0, 0.05 * observed_order_merchandise_value_gbp * (1 + 0.15 * warehouse_index) + 0.50 * observed_order_total_quantity + ((sum(character ordinals of order_id) + 17 * warehouse_index) mod 11) * 0.35).",
+      "No route is omitted; every order can be served by every virtual warehouse."
+    ],
+    "limitations": [
+      "UCI Online Retail is a single UK-based online retailer's transaction log, not a multi-warehouse fulfillment dataset.",
+      "The source contains no warehouse identifiers, locations, inventory snapshots, warehouse capacity, freight cost, delivery promise, returns status, package weight, or package dimensions.",
+      "Invoice numbers are treated as observed orders; cancellation invoices and non-product stock codes are excluded during cleaning.",
+      "CustomerID is not exported; all output records are aggregated at invoice/order level.",
+      "Shipping costs are derived proxies in GBP and must not be interpreted as actual carrier or Olist-style freight values.",
+      "The warehouses have no geographic locations, so the cost formula does not model distance."
+    ],
+    "field_provenance": {
+      "observed": [
+        "skus[].sku_id",
+        "skus[].name",
+        "orders[].order_id",
+        "orders[].items"
+      ],
+      "derived": [
+        "warehouses[]",
+        "warehouses[].inventory",
+        "warehouses[].capacity_orders",
+        "orders[].shipping_costs"
+      ],
+      "simulated": [],
+      "assumed": []
+    },
+    "subset_rule": "November 2011 invoices with 1-3 distinct product SKUs and total quantity <= 50; top 100 SKUs by invoice count; first 200 invoices ordered by timestamp then InvoiceNo."
+  },
+  "skus": [
+    {
+      "sku_id": "OR-15036",
+      "name": "ASSORTED COLOURS SILK FAN"
+    },
+    {
+      "sku_id": "OR-20668",
+      "name": "DISCO BALL CHRISTMAS DECORATION"
+    },
+    {
+      "sku_id": "OR-20686",
+      "name": "DOLLY MIXTURE CHILDREN'S UMBRELLA"
+    },
+    {
+      "sku_id": "OR-20726",
+      "name": "LUNCH BAG WOODLAND"
+    },
+    {
+      "sku_id": "OR-20728",
+      "name": "LUNCH BAG CARS BLUE"
+    },
+    {
+      "sku_id": "OR-20914",
+      "name": "SET/5 RED RETROSPOT LID GLASS BOWLS"
+    },
+    {
+      "sku_id": "OR-20936",
+      "name": "FORKED CACTUS CANDLE"
+    },
+    {
+      "sku_id": "OR-20975",
+      "name": "12 PENCILS SMALL TUBE RED RETROSPOT"
+    },
+    {
+      "sku_id": "OR-21014",
+      "name": "SWISS CHALET TREE DECORATION"
+    },
+    {
+      "sku_id": "OR-21070",
+      "name": "VINTAGE BILLBOARD MUG"
+    },
+    {
+      "sku_id": "OR-21080",
+      "name": "SET/20 RED RETROSPOT PAPER NAPKINS"
+    },
+    {
+      "sku_id": "OR-21086",
+      "name": "SET/6 RED SPOTTY PAPER CUPS"
+    },
+    {
+      "sku_id": "OR-21094",
+      "name": "SET/6 RED SPOTTY PAPER PLATES"
+    },
+    {
+      "sku_id": "OR-21116",
+      "name": "OWL DOORSTOP"
+    },
+    {
+      "sku_id": "OR-21166",
+      "name": "COOK WITH WINE METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21181",
+      "name": "PLEASE ONE PERSON METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21238",
+      "name": "RED RETROSPOT CUP"
+    },
+    {
+      "sku_id": "OR-21242",
+      "name": "RED RETROSPOT PLATE"
+    },
+    {
+      "sku_id": "OR-21258",
+      "name": "VICTORIAN SEWING BOX LARGE"
+    },
+    {
+      "sku_id": "OR-21326",
+      "name": "AGED GLASS SILVER T-LIGHT HOLDER"
+    },
+    {
+      "sku_id": "OR-21463",
+      "name": "MIRRORED DISCO BALL"
+    },
+    {
+      "sku_id": "OR-21464",
+      "name": "DISCO BALL ROTATOR BATTERY OPERATED"
+    },
+    {
+      "sku_id": "OR-21479",
+      "name": "WHITE SKULL HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21484",
+      "name": "CHICK GREY HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21485",
+      "name": "RETROSPOT HEART HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-21523",
+      "name": "DOORMAT FANCY FONT HOME SWEET HOME"
+    },
+    {
+      "sku_id": "OR-21638",
+      "name": "ASSORTED TUTTI FRUTTI NOTEBOOK"
+    },
+    {
+      "sku_id": "OR-21733",
+      "name": "RED HANGING HEART T-LIGHT HOLDER"
+    },
+    {
+      "sku_id": "OR-21770",
+      "name": "OPEN CLOSED METAL SIGN"
+    },
+    {
+      "sku_id": "OR-21822",
+      "name": "GLITTER CHRISTMAS TREE WITH BELLS"
+    },
+    {
+      "sku_id": "OR-21843",
+      "name": "RED RETROSPOT CAKE STAND"
+    },
+    {
+      "sku_id": "OR-21876",
+      "name": "POTTERING MUG"
+    },
+    {
+      "sku_id": "OR-22061",
+      "name": "LARGE CAKE STAND  HANGING STRAWBERY"
+    },
+    {
+      "sku_id": "OR-22086",
+      "name": "PAPER CHAIN KIT 50'S CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-22111",
+      "name": "SCOTTIE DOG HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-22112",
+      "name": "CHOCOLATE HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-22114",
+      "name": "HOT WATER BOTTLE TEA AND SYMPATHY"
+    },
+    {
+      "sku_id": "OR-22138",
+      "name": "BAKING SET 9 PIECE RETROSPOT"
+    },
+    {
+      "sku_id": "OR-22178",
+      "name": "VICTORIAN GLASS HANGING T-LIGHT"
+    },
+    {
+      "sku_id": "OR-22236",
+      "name": "CAKE STAND 3 TIER MAGIC GARDEN"
+    },
+    {
+      "sku_id": "OR-22465",
+      "name": "HANGING METAL STAR LANTERN"
+    },
+    {
+      "sku_id": "OR-22470",
+      "name": "HEART OF WICKER LARGE"
+    },
+    {
+      "sku_id": "OR-22483",
+      "name": "RED GINGHAM TEDDY BEAR"
+    },
+    {
+      "sku_id": "OR-22720",
+      "name": "SET OF 3 CAKE TINS PANTRY DESIGN"
+    },
+    {
+      "sku_id": "OR-22722",
+      "name": "SET OF 6 SPICE TINS PANTRY DESIGN"
+    },
+    {
+      "sku_id": "OR-22776",
+      "name": "SWEETHEART 3 TIER CAKE STAND"
+    },
+    {
+      "sku_id": "OR-22791",
+      "name": "T-LIGHT GLASS FLUTED ANTIQUE"
+    },
+    {
+      "sku_id": "OR-22826",
+      "name": "LOVE SEAT ANTIQUE WHITE METAL"
+    },
+    {
+      "sku_id": "OR-22847",
+      "name": "BREAD BIN DINER STYLE IVORY"
+    },
+    {
+      "sku_id": "OR-22910",
+      "name": "PAPER CHAIN KIT VINTAGE CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-22947",
+      "name": "WOODEN ADVENT CALENDAR RED"
+    },
+    {
+      "sku_id": "OR-23084",
+      "name": "RABBIT NIGHT LIGHT"
+    },
+    {
+      "sku_id": "OR-23165",
+      "name": "LARGE CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23166",
+      "name": "MEDIUM CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23167",
+      "name": "SMALL CERAMIC TOP STORAGE JAR"
+    },
+    {
+      "sku_id": "OR-23203",
+      "name": "JUMBO BAG VINTAGE DOILY"
+    },
+    {
+      "sku_id": "OR-23227",
+      "name": "FILIGREE HEART BUTTERFLY WHITE"
+    },
+    {
+      "sku_id": "OR-23283",
+      "name": "DOORMAT VINTAGE LEAF"
+    },
+    {
+      "sku_id": "OR-23313",
+      "name": "VINTAGE CHRISTMAS BUNTING"
+    },
+    {
+      "sku_id": "OR-23322",
+      "name": "LARGE WHITE HEART OF WICKER"
+    },
+    {
+      "sku_id": "OR-23344",
+      "name": "JUMBO BAG 50'S CHRISTMAS"
+    },
+    {
+      "sku_id": "OR-23356",
+      "name": "LOVE HOT WATER BOTTLE"
+    },
+    {
+      "sku_id": "OR-23382",
+      "name": "BOX OF 6 CHRISTMAS CAKE DECORATIONS"
+    },
+    {
+      "sku_id": "OR-23404",
+      "name": "HOME SWEET HOME BLACKBOARD"
+    },
+    {
+      "sku_id": "OR-23444",
+      "name": "Next Day Carriage"
+    },
+    {
+      "sku_id": "OR-23480",
+      "name": "MINI LIGHTS WOODLAND MUSHROOMS"
+    },
+    {
+      "sku_id": "OR-23489",
+      "name": "VINTAGE BELLS GARLAND"
+    },
+    {
+      "sku_id": "OR-23493",
+      "name": "VINTAGE DOILY TRAVEL SEWING KIT"
+    },
+    {
+      "sku_id": "OR-23497",
+      "name": "CLASSIC CHROME BICYCLE BELL"
+    },
+    {
+      "sku_id": "OR-23498",
+      "name": "CLASSIC BICYCLE CLIPS"
+    },
+    {
+      "sku_id": "OR-23503",
+      "name": "PLAYING CARDS KEEP CALM & CARRY ON"
+    },
+    {
+      "sku_id": "OR-23531",
+      "name": "WALL ART BIG LOVE"
+    },
+    {
+      "sku_id": "OR-23552",
+      "name": "BICYCLE PUNCTURE REPAIR KIT"
+    },
+    {
+      "sku_id": "OR-23553",
+      "name": "LANDMARK FRAME CAMDEN TOWN"
+    },
+    {
+      "sku_id": "OR-23569",
+      "name": "TRADTIONAL ALPHABET STAMP SET"
+    },
+    {
+      "sku_id": "OR-23570",
+      "name": "TRADITIONAL PICK UP STICKS GAME"
+    },
+    {
+      "sku_id": "OR-23581",
+      "name": "JUMBO BAG PAISLEY PARK"
+    },
+    {
+      "sku_id": "OR-23582",
+      "name": "VINTAGE DOILY JUMBO BAG RED"
+    },
+    {
+      "sku_id": "OR-23583",
+      "name": "LUNCH BAG PAISLEY PARK"
+    },
+    {
+      "sku_id": "OR-23681",
+      "name": "LUNCH BAG RED VINTAGE DOILY"
+    },
+    {
+      "sku_id": "OR-23702",
+      "name": "High Resolution Image"
+    },
+    {
+      "sku_id": "OR-46000S",
+      "name": "POLYESTER FILLER PAD 40x40cm"
+    },
+    {
+      "sku_id": "OR-79321",
+      "name": "CHILLI LIGHTS"
+    },
+    {
+      "sku_id": "OR-84029E",
+      "name": "RED WOOLLY HOTTIE WHITE HEART."
+    },
+    {
+      "sku_id": "OR-84946",
+      "name": "ANTIQUE SILVER T-LIGHT GLASS"
+    }
+  ],
+  "warehouses": [
+    {
+      "warehouse_id": "DERIVED-WH-1",
+      "name": "Derived virtual warehouse 1 (not a real facility)",
+      "capacity_orders": 31,
+      "inventory": {
+        "OR-15036": 0,
+        "OR-20668": 0,
+        "OR-20686": 0,
+        "OR-20726": 33,
+        "OR-20728": 0,
+        "OR-20914": 0,
+        "OR-20936": 0,
+        "OR-20975": 0,
+        "OR-21014": 0,
+        "OR-21070": 0,
+        "OR-21080": 3,
+        "OR-21086": 7,
+        "OR-21094": 9,
+        "OR-21116": 0,
+        "OR-21166": 0,
+        "OR-21181": 0,
+        "OR-21238": 0,
+        "OR-21242": 0,
+        "OR-21258": 0,
+        "OR-21326": 0,
+        "OR-21463": 7,
+        "OR-21464": 7,
+        "OR-21479": 0,
+        "OR-21484": 0,
+        "OR-21485": 0,
+        "OR-21523": 0,
+        "OR-21638": 0,
+        "OR-21733": 14,
+        "OR-21770": 0,
+        "OR-21822": 0,
+        "OR-21843": 14,
+        "OR-21876": 0,
+        "OR-22061": 0,
+        "OR-22086": 14,
+        "OR-22111": 5,
+        "OR-22112": 53,
+        "OR-22114": 0,
+        "OR-22138": 0,
+        "OR-22178": 0,
+        "OR-22236": 0,
+        "OR-22465": 0,
+        "OR-22470": 0,
+        "OR-22483": 2,
+        "OR-22720": 0,
+        "OR-22722": 0,
+        "OR-22776": 0,
+        "OR-22791": 0,
+        "OR-22826": 0,
+        "OR-22847": 0,
+        "OR-22910": 0,
+        "OR-22947": 0,
+        "OR-23084": 80,
+        "OR-23165": 0,
+        "OR-23166": 0,
+        "OR-23167": 0,
+        "OR-23203": 2,
+        "OR-23227": 0,
+        "OR-23283": 0,
+        "OR-23313": 22,
+        "OR-23322": 0,
+        "OR-23344": 77,
+        "OR-23356": 17,
+        "OR-23382": 5,
+        "OR-23404": 0,
+        "OR-23444": 3,
+        "OR-23480": 0,
+        "OR-23489": 0,
+        "OR-23493": 11,
+        "OR-23497": 53,
+        "OR-23498": 14,
+        "OR-23503": 0,
+        "OR-23531": 40,
+        "OR-23552": 0,
+        "OR-23553": 0,
+        "OR-23569": 5,
+        "OR-23570": 14,
+        "OR-23581": 11,
+        "OR-23582": 14,
+        "OR-23583": 0,
+        "OR-23681": 0,
+        "OR-23702": 4,
+        "OR-46000S": 17,
+        "OR-79321": 53,
+        "OR-84029E": 17,
+        "OR-84946": 33
+      }
+    },
+    {
+      "warehouse_id": "DERIVED-WH-2",
+      "name": "Derived virtual warehouse 2 (not a real facility)",
+      "capacity_orders": 31,
+      "inventory": {
+        "OR-15036": 0,
+        "OR-20668": 0,
+        "OR-20686": 0,
+        "OR-20726": 0,
+        "OR-20728": 2,
+        "OR-20914": 0,
+        "OR-20936": 0,
+        "OR-20975": 0,
+        "OR-21014": 0,
+        "OR-21070": 27,
+        "OR-21080": 0,
+        "OR-21086": 0,
+        "OR-21094": 0,
+        "OR-21116": 0,
+        "OR-21166": 0,
+        "OR-21181": 14,
+        "OR-21238": 0,
+        "OR-21242": 0,
+        "OR-21258": 0,
+        "OR-21326": 0,
+        "OR-21463": 0,
+        "OR-21464": 0,
+        "OR-21479": 0,
+        "OR-21484": 14,
+        "OR-21485": 7,
+        "OR-21523": 0,
+        "OR-21638": 20,
+        "OR-21733": 0,
+        "OR-21770": 0,
+        "OR-21822": 0,
+        "OR-21843": 0,
+        "OR-21876": 14,
+        "OR-22061": 0,
+        "OR-22086": 22,
+        "OR-22111": 6,
+        "OR-22112": 9,
+        "OR-22114": 9,
+        "OR-22138": 10,
+        "OR-22178": 0,
+        "OR-22236": 0,
+        "OR-22465": 0,
+        "OR-22470": 0,
+        "OR-22483": 0,
+        "OR-22720": 6,
+        "OR-22722": 9,
+        "OR-22776": 2,
+        "OR-22791": 0,
+        "OR-22826": 2,
+        "OR-22847": 0,
+        "OR-22910": 44,
+        "OR-22947": 0,
+        "OR-23084": 27,
+        "OR-23165": 0,
+        "OR-23166": 0,
+        "OR-23167": 0,
+        "OR-23203": 0,
+        "OR-23227": 30,
+        "OR-23283": 0,
+        "OR-23313": 28,
+        "OR-23322": 0,
+        "OR-23344": 0,
+        "OR-23356": 53,
+        "OR-23382": 0,
+        "OR-23404": 3,
+        "OR-23444": 0,
+        "OR-23480": 0,
+        "OR-23489": 7,
+        "OR-23493": 2,
+        "OR-23497": 0,
+        "OR-23498": 14,
+        "OR-23503": 0,
+        "OR-23531": 2,
+        "OR-23552": 7,
+        "OR-23553": 0,
+        "OR-23569": 7,
+        "OR-23570": 0,
+        "OR-23581": 22,
+        "OR-23582": 33,
+        "OR-23583": 11,
+        "OR-23681": 22,
+        "OR-23702": 0,
+        "OR-46000S": 0,
+        "OR-79321": 0,
+        "OR-84029E": 0,
+        "OR-84946": 0
+      }
+    },
+    {
+      "warehouse_id": "DERIVED-WH-3",
+      "name": "Derived virtual warehouse 3 (not a real facility)",
+      "capacity_orders": 31,
+      "inventory": {
+        "OR-15036": 0,
+        "OR-20668": 0,
+        "OR-20686": 0,
+        "OR-20726": 0,
+        "OR-20728": 0,
+        "OR-20914": 7,
+        "OR-20936": 0,
+        "OR-20975": 0,
+        "OR-21014": 27,
+        "OR-21070": 0,
+        "OR-21080": 0,
+        "OR-21086": 0,
+        "OR-21094": 0,
+        "OR-21116": 0,
+        "OR-21166": 14,
+        "OR-21181": 0,
+        "OR-21238": 0,
+        "OR-21242": 0,
+        "OR-21258": 0,
+        "OR-21326": 27,
+        "OR-21463": 0,
+        "OR-21464": 0,
+        "OR-21479": 0,
+        "OR-21484": 0,
+        "OR-21485": 0,
+        "OR-21523": 0,
+        "OR-21638": 0,
+        "OR-21733": 0,
+        "OR-21770": 0,
+        "OR-21822": 53,
+        "OR-21843": 0,
+        "OR-21876": 0,
+        "OR-22061": 14,
+        "OR-22086": 22,
+        "OR-22111": 4,
+        "OR-22112": 0,
+        "OR-22114": 0,
+        "OR-22138": 14,
+        "OR-22178": 66,
+        "OR-22236": 0,
+        "OR-22465": 53,
+        "OR-22470": 0,
+        "OR-22483": 0,
+        "OR-22720": 0,
+        "OR-22722": 0,
+        "OR-22776": 0,
+        "OR-22791": 0,
+        "OR-22826": 5,
+        "OR-22847": 2,
+        "OR-22910": 11,
+        "OR-22947": 0,
+        "OR-23084": 124,
+        "OR-23165": 2,
+        "OR-23166": 3,
+        "OR-23167": 3,
+        "OR-23203": 0,
+        "OR-23227": 0,
+        "OR-23283": 2,
+        "OR-23313": 55,
+        "OR-23322": 0,
+        "OR-23344": 44,
+        "OR-23356": 0,
+        "OR-23382": 14,
+        "OR-23404": 0,
+        "OR-23444": 0,
+        "OR-23480": 5,
+        "OR-23489": 0,
+        "OR-23493": 0,
+        "OR-23497": 0,
+        "OR-23498": 0,
+        "OR-23503": 14,
+        "OR-23531": 0,
+        "OR-23552": 0,
+        "OR-23553": 8,
+        "OR-23569": 0,
+        "OR-23570": 0,
+        "OR-23581": 11,
+        "OR-23582": 11,
+        "OR-23583": 0,
+        "OR-23681": 0,
+        "OR-23702": 0,
+        "OR-46000S": 5,
+        "OR-79321": 53,
+        "OR-84029E": 0,
+        "OR-84946": 0
+      }
+    },
+    {
+      "warehouse_id": "DERIVED-WH-4",
+      "name": "Derived virtual warehouse 4 (not a real facility)",
+      "capacity_orders": 31,
+      "inventory": {
+        "OR-15036": 27,
+        "OR-20668": 27,
+        "OR-20686": 27,
+        "OR-20726": 0,
+        "OR-20728": 0,
+        "OR-20914": 0,
+        "OR-20936": 7,
+        "OR-20975": 27,
+        "OR-21014": 0,
+        "OR-21070": 0,
+        "OR-21080": 0,
+        "OR-21086": 0,
+        "OR-21094": 0,
+        "OR-21116": 14,
+        "OR-21166": 0,
+        "OR-21181": 0,
+        "OR-21238": 18,
+        "OR-21242": 18,
+        "OR-21258": 5,
+        "OR-21326": 0,
+        "OR-21463": 0,
+        "OR-21464": 0,
+        "OR-21479": 2,
+        "OR-21484": 0,
+        "OR-21485": 0,
+        "OR-21523": 5,
+        "OR-21638": 0,
+        "OR-21733": 0,
+        "OR-21770": 8,
+        "OR-21822": 0,
+        "OR-21843": 0,
+        "OR-21876": 0,
+        "OR-22061": 0,
+        "OR-22086": 14,
+        "OR-22111": 3,
+        "OR-22112": 27,
+        "OR-22114": 0,
+        "OR-22138": 0,
+        "OR-22178": 0,
+        "OR-22236": 3,
+        "OR-22465": 0,
+        "OR-22470": 7,
+        "OR-22483": 0,
+        "OR-22720": 0,
+        "OR-22722": 5,
+        "OR-22776": 6,
+        "OR-22791": 27,
+        "OR-22826": 8,
+        "OR-22847": 0,
+        "OR-22910": 3,
+        "OR-22947": 14,
+        "OR-23084": 0,
+        "OR-23165": 7,
+        "OR-23166": 7,
+        "OR-23167": 11,
+        "OR-23203": 0,
+        "OR-23227": 0,
+        "OR-23283": 11,
+        "OR-23313": 0,
+        "OR-23322": 7,
+        "OR-23344": 0,
+        "OR-23356": 0,
+        "OR-23382": 0,
+        "OR-23404": 0,
+        "OR-23444": 0,
+        "OR-23480": 5,
+        "OR-23489": 14,
+        "OR-23493": 0,
+        "OR-23497": 2,
+        "OR-23498": 2,
+        "OR-23503": 0,
+        "OR-23531": 4,
+        "OR-23552": 3,
+        "OR-23553": 0,
+        "OR-23569": 0,
+        "OR-23570": 0,
+        "OR-23581": 0,
+        "OR-23582": 0,
+        "OR-23583": 11,
+        "OR-23681": 11,
+        "OR-23702": 0,
+        "OR-46000S": 2,
+        "OR-79321": 53,
+        "OR-84029E": 0,
+        "OR-84946": 0
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "INV-573912",
+      "items": {
+        "OR-84946": 30
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 17.93,
+        "DERIVED-WH-2": 20.31,
+        "DERIVED-WH-3": 18.84,
+        "DERIVED-WH-4": 21.22
+      }
+    },
+    {
+      "order_id": "INV-573933",
+      "items": {
+        "OR-22826": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.85,
+        "DERIVED-WH-2": 5.74,
+        "DERIVED-WH-3": 8.47,
+        "DERIVED-WH-4": 7.36
+      }
+    },
+    {
+      "order_id": "INV-574022",
+      "items": {
+        "OR-23084": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 30.75,
+        "DERIVED-WH-2": 29.64,
+        "DERIVED-WH-3": 32.38,
+        "DERIVED-WH-4": 31.28
+      }
+    },
+    {
+      "order_id": "INV-574041",
+      "items": {
+        "OR-15036": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.8,
+        "DERIVED-WH-2": 14.2,
+        "DERIVED-WH-3": 16.44,
+        "DERIVED-WH-4": 14.84
+      }
+    },
+    {
+      "order_id": "INV-574161",
+      "items": {
+        "OR-23203": 1,
+        "OR-23582": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 1.81,
+        "DERIVED-WH-2": 3.96,
+        "DERIVED-WH-3": 2.26,
+        "DERIVED-WH-4": 4.4
+      }
+    },
+    {
+      "order_id": "INV-574175",
+      "items": {
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.83,
+        "DERIVED-WH-2": 12.39,
+        "DERIVED-WH-3": 14.8,
+        "DERIVED-WH-4": 13.37
+      }
+    },
+    {
+      "order_id": "INV-574246",
+      "items": {
+        "OR-23382": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.65,
+        "DERIVED-WH-2": 12.09,
+        "DERIVED-WH-3": 10.68,
+        "DERIVED-WH-4": 9.26
+      }
+    },
+    {
+      "order_id": "INV-574274",
+      "items": {
+        "OR-22791": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.25,
+        "DERIVED-WH-2": 13.72,
+        "DERIVED-WH-3": 16.05,
+        "DERIVED-WH-4": 14.53
+      }
+    },
+    {
+      "order_id": "INV-574282",
+      "items": {
+        "OR-23356": 15,
+        "OR-23444": 1,
+        "OR-84029E": 5
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 18.17,
+        "DERIVED-WH-2": 21.22,
+        "DERIVED-WH-3": 20.41,
+        "DERIVED-WH-4": 19.6
+      }
+    },
+    {
+      "order_id": "INV-574467",
+      "items": {
+        "OR-23582": 20
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.23,
+        "DERIVED-WH-2": 13.79,
+        "DERIVED-WH-3": 16.2,
+        "DERIVED-WH-4": 14.77
+      }
+    },
+    {
+      "order_id": "INV-574519",
+      "items": {
+        "OR-23283": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 3.36,
+        "DERIVED-WH-2": 1.67,
+        "DERIVED-WH-3": 3.84,
+        "DERIVED-WH-4": 2.15
+      }
+    },
+    {
+      "order_id": "INV-574549",
+      "items": {
+        "OR-46000S": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.07,
+        "DERIVED-WH-2": 2.33,
+        "DERIVED-WH-3": 1.0,
+        "DERIVED-WH-4": 2.71
+      }
+    },
+    {
+      "order_id": "INV-574576",
+      "items": {
+        "OR-46000S": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.94,
+        "DERIVED-WH-2": 5.25,
+        "DERIVED-WH-3": 3.57,
+        "DERIVED-WH-4": 5.73
+      }
+    },
+    {
+      "order_id": "INV-574668",
+      "items": {
+        "OR-23569": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.83,
+        "DERIVED-WH-2": 7.16,
+        "DERIVED-WH-3": 5.63,
+        "DERIVED-WH-4": 7.95
+      }
+    },
+    {
+      "order_id": "INV-574688",
+      "items": {
+        "OR-46000S": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 3.34,
+        "DERIVED-WH-2": 5.48,
+        "DERIVED-WH-3": 3.78,
+        "DERIVED-WH-4": 5.92
+      }
+    },
+    {
+      "order_id": "INV-574708",
+      "items": {
+        "OR-23283": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 10.99,
+        "DERIVED-WH-2": 9.77,
+        "DERIVED-WH-3": 12.4,
+        "DERIVED-WH-4": 11.18
+      }
+    },
+    {
+      "order_id": "INV-574724",
+      "items": {
+        "OR-23313": 20
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 16.7,
+        "DERIVED-WH-2": 15.69,
+        "DERIVED-WH-3": 18.54,
+        "DERIVED-WH-4": 17.53
+      }
+    },
+    {
+      "order_id": "INV-574751",
+      "items": {
+        "OR-22720": 3,
+        "OR-23227": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 17.49,
+        "DERIVED-WH-2": 16.08,
+        "DERIVED-WH-3": 18.52,
+        "DERIVED-WH-4": 17.1
+      }
+    },
+    {
+      "order_id": "INV-574752",
+      "items": {
+        "OR-21166": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.35,
+        "DERIVED-WH-2": 7.79,
+        "DERIVED-WH-3": 10.07,
+        "DERIVED-WH-4": 8.51
+      }
+    },
+    {
+      "order_id": "INV-574879",
+      "items": {
+        "OR-21258": 4,
+        "OR-22236": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.57,
+        "DERIVED-WH-2": 7.4,
+        "DERIVED-WH-3": 10.07,
+        "DERIVED-WH-4": 8.9
+      }
+    },
+    {
+      "order_id": "INV-574884",
+      "items": {
+        "OR-22112": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 34.55,
+        "DERIVED-WH-2": 38.18,
+        "DERIVED-WH-3": 37.96,
+        "DERIVED-WH-4": 41.59
+      }
+    },
+    {
+      "order_id": "INV-574913",
+      "items": {
+        "OR-21484": 12,
+        "OR-21485": 6,
+        "OR-22114": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 17.64,
+        "DERIVED-WH-2": 16.62,
+        "DERIVED-WH-3": 19.45,
+        "DERIVED-WH-4": 18.43
+      }
+    },
+    {
+      "order_id": "INV-575053",
+      "items": {
+        "OR-23480": 4,
+        "OR-23581": 10,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.18,
+        "DERIVED-WH-2": 17.7,
+        "DERIVED-WH-3": 16.38,
+        "DERIVED-WH-4": 18.9
+      }
+    },
+    {
+      "order_id": "INV-575061",
+      "items": {
+        "OR-22111": 2,
+        "OR-22112": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 18.59,
+        "DERIVED-WH-2": 21.53,
+        "DERIVED-WH-3": 20.62,
+        "DERIVED-WH-4": 23.56
+      }
+    },
+    {
+      "order_id": "INV-575134",
+      "items": {
+        "OR-21733": 12,
+        "OR-22111": 4,
+        "OR-84029E": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 18.24,
+        "DERIVED-WH-2": 21.07,
+        "DERIVED-WH-3": 20.05,
+        "DERIVED-WH-4": 22.88
+      }
+    },
+    {
+      "order_id": "INV-575182",
+      "items": {
+        "OR-23583": 10,
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.05,
+        "DERIVED-WH-2": 15.4,
+        "DERIVED-WH-3": 13.89,
+        "DERIVED-WH-4": 12.39
+      }
+    },
+    {
+      "order_id": "INV-575196",
+      "items": {
+        "OR-23344": 40
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 27.31,
+        "DERIVED-WH-2": 26.18,
+        "DERIVED-WH-3": 28.91,
+        "DERIVED-WH-4": 27.78
+      }
+    },
+    {
+      "order_id": "INV-575198",
+      "items": {
+        "OR-22086": 12,
+        "OR-23480": 4,
+        "OR-23531": 3
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.06,
+        "DERIVED-WH-2": 15.7,
+        "DERIVED-WH-3": 14.48,
+        "DERIVED-WH-4": 17.12
+      }
+    },
+    {
+      "order_id": "INV-575200",
+      "items": {
+        "OR-23084": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 5.72,
+        "DERIVED-WH-2": 4.07,
+        "DERIVED-WH-3": 6.26,
+        "DERIVED-WH-4": 4.6
+      }
+    },
+    {
+      "order_id": "INV-575203",
+      "items": {
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 17.3,
+        "DERIVED-WH-2": 15.87,
+        "DERIVED-WH-3": 18.29,
+        "DERIVED-WH-4": 16.86
+      }
+    },
+    {
+      "order_id": "INV-575205",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 35.88,
+        "DERIVED-WH-2": 39.76,
+        "DERIVED-WH-3": 39.79,
+        "DERIVED-WH-4": 43.68
+      }
+    },
+    {
+      "order_id": "INV-575208",
+      "items": {
+        "OR-20975": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.83,
+        "DERIVED-WH-2": 16.05,
+        "DERIVED-WH-3": 14.41,
+        "DERIVED-WH-4": 16.63
+      }
+    },
+    {
+      "order_id": "INV-575332",
+      "items": {
+        "OR-23084": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 28.65,
+        "DERIVED-WH-2": 31.39,
+        "DERIVED-WH-3": 30.28,
+        "DERIVED-WH-4": 33.03
+      }
+    },
+    {
+      "order_id": "INV-575356",
+      "items": {
+        "OR-22111": 5,
+        "OR-22112": 5
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.92,
+        "DERIVED-WH-2": 8.55,
+        "DERIVED-WH-3": 11.02,
+        "DERIVED-WH-4": 9.64
+      }
+    },
+    {
+      "order_id": "INV-575415",
+      "items": {
+        "OR-23313": 50
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 36.42,
+        "DERIVED-WH-2": 40.08,
+        "DERIVED-WH-3": 39.89,
+        "DERIVED-WH-4": 43.54
+      }
+    },
+    {
+      "order_id": "INV-575497",
+      "items": {
+        "OR-23489": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.43,
+        "DERIVED-WH-2": 10.79,
+        "DERIVED-WH-3": 9.3,
+        "DERIVED-WH-4": 11.66
+      }
+    },
+    {
+      "order_id": "INV-575658",
+      "items": {
+        "OR-23084": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 7.6,
+        "DERIVED-WH-2": 9.89,
+        "DERIVED-WH-3": 8.32,
+        "DERIVED-WH-4": 10.61
+      }
+    },
+    {
+      "order_id": "INV-575675",
+      "items": {
+        "OR-23493": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 1.0,
+        "DERIVED-WH-2": 2.71,
+        "DERIVED-WH-3": 1.0,
+        "DERIVED-WH-4": 3.09
+      }
+    },
+    {
+      "order_id": "INV-575830",
+      "items": {
+        "OR-22847": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.75,
+        "DERIVED-WH-2": 4.97,
+        "DERIVED-WH-3": 3.35,
+        "DERIVED-WH-4": 1.73
+      }
+    },
+    {
+      "order_id": "INV-575869",
+      "items": {
+        "OR-22722": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.54,
+        "DERIVED-WH-2": 2.91,
+        "DERIVED-WH-3": 5.13,
+        "DERIVED-WH-4": 3.5
+      }
+    },
+    {
+      "order_id": "INV-575910",
+      "items": {
+        "OR-23702": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.2,
+        "DERIVED-WH-2": 4.32,
+        "DERIVED-WH-3": 2.59,
+        "DERIVED-WH-4": 4.72
+      }
+    },
+    {
+      "order_id": "INV-575974",
+      "items": {
+        "OR-22722": 8
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.28,
+        "DERIVED-WH-2": 8.62,
+        "DERIVED-WH-3": 7.1,
+        "DERIVED-WH-4": 9.44
+      }
+    },
+    {
+      "order_id": "INV-576084",
+      "items": {
+        "OR-23503": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.85,
+        "DERIVED-WH-2": 7.21,
+        "DERIVED-WH-3": 9.42,
+        "DERIVED-WH-4": 7.79
+      }
+    },
+    {
+      "order_id": "INV-576111",
+      "items": {
+        "OR-20686": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 18.7,
+        "DERIVED-WH-2": 17.54,
+        "DERIVED-WH-3": 20.22,
+        "DERIVED-WH-4": 19.05
+      }
+    },
+    {
+      "order_id": "INV-576225",
+      "items": {
+        "OR-20726": 30
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 18.53,
+        "DERIVED-WH-2": 21.0,
+        "DERIVED-WH-3": 19.62,
+        "DERIVED-WH-4": 22.09
+      }
+    },
+    {
+      "order_id": "INV-576358",
+      "items": {
+        "OR-23489": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 7.37,
+        "DERIVED-WH-2": 5.75,
+        "DERIVED-WH-3": 4.13,
+        "DERIVED-WH-4": 6.36
+      }
+    },
+    {
+      "order_id": "INV-576382",
+      "items": {
+        "OR-20914": 6,
+        "OR-22111": 3
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.58,
+        "DERIVED-WH-2": 7.07,
+        "DERIVED-WH-3": 9.42,
+        "DERIVED-WH-4": 7.91
+      }
+    },
+    {
+      "order_id": "INV-576385",
+      "items": {
+        "OR-21770": 7
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.73,
+        "DERIVED-WH-2": 7.24,
+        "DERIVED-WH-3": 5.75,
+        "DERIVED-WH-4": 8.11
+      }
+    },
+    {
+      "order_id": "INV-576395",
+      "items": {
+        "OR-21463": 6,
+        "OR-21464": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.06,
+        "DERIVED-WH-2": 11.62,
+        "DERIVED-WH-3": 10.33,
+        "DERIVED-WH-4": 12.89
+      }
+    },
+    {
+      "order_id": "INV-576539",
+      "items": {
+        "OR-22776": 1,
+        "OR-23313": 25
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 19.68,
+        "DERIVED-WH-2": 22.79,
+        "DERIVED-WH-3": 22.04,
+        "DERIVED-WH-4": 25.14
+      }
+    },
+    {
+      "order_id": "INV-576588",
+      "items": {
+        "OR-23165": 1,
+        "OR-23166": 2,
+        "OR-23167": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.19,
+        "DERIVED-WH-2": 6.33,
+        "DERIVED-WH-3": 4.63,
+        "DERIVED-WH-4": 2.92
+      }
+    },
+    {
+      "order_id": "INV-576612",
+      "items": {
+        "OR-22910": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.34,
+        "DERIVED-WH-2": 4.49,
+        "DERIVED-WH-3": 2.78,
+        "DERIVED-WH-4": 4.93
+      }
+    },
+    {
+      "order_id": "INV-576659",
+      "items": {
+        "OR-23702": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.6,
+        "DERIVED-WH-2": 4.86,
+        "DERIVED-WH-3": 3.27,
+        "DERIVED-WH-4": 5.52
+      }
+    },
+    {
+      "order_id": "INV-576691",
+      "items": {
+        "OR-23356": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 39.38,
+        "DERIVED-WH-2": 39.41,
+        "DERIVED-WH-3": 39.44,
+        "DERIVED-WH-4": 43.33
+      }
+    },
+    {
+      "order_id": "INV-576782",
+      "items": {
+        "OR-22826": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 19.0,
+        "DERIVED-WH-2": 23.65,
+        "DERIVED-WH-3": 24.45,
+        "DERIVED-WH-4": 29.1
+      }
+    },
+    {
+      "order_id": "INV-576790",
+      "items": {
+        "OR-22776": 5
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.49,
+        "DERIVED-WH-2": 7.11,
+        "DERIVED-WH-3": 5.73,
+        "DERIVED-WH-4": 8.21
+      }
+    },
+    {
+      "order_id": "INV-576826",
+      "items": {
+        "OR-23497": 24,
+        "OR-23570": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 23.99,
+        "DERIVED-WH-2": 22.61,
+        "DERIVED-WH-3": 21.24,
+        "DERIVED-WH-4": 23.71
+      }
+    },
+    {
+      "order_id": "INV-576849",
+      "items": {
+        "OR-22720": 2,
+        "OR-23227": 3,
+        "OR-23404": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.08,
+        "DERIVED-WH-2": 8.35,
+        "DERIVED-WH-3": 6.78,
+        "DERIVED-WH-4": 5.21
+      }
+    },
+    {
+      "order_id": "INV-576877",
+      "items": {
+        "OR-21014": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 14.1,
+        "DERIVED-WH-2": 12.4,
+        "DERIVED-WH-3": 14.55,
+        "DERIVED-WH-4": 12.85
+      }
+    },
+    {
+      "order_id": "INV-576915",
+      "items": {
+        "OR-23165": 6,
+        "OR-23166": 6,
+        "OR-23167": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.44,
+        "DERIVED-WH-2": 13.88,
+        "DERIVED-WH-3": 16.17,
+        "DERIVED-WH-4": 14.61
+      }
+    },
+    {
+      "order_id": "INV-576958",
+      "items": {
+        "OR-46000S": 9
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.9,
+        "DERIVED-WH-2": 5.25,
+        "DERIVED-WH-3": 7.45,
+        "DERIVED-WH-4": 5.8
+      }
+    },
+    {
+      "order_id": "INV-577100",
+      "items": {
+        "OR-22086": 20
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.4,
+        "DERIVED-WH-2": 14.09,
+        "DERIVED-WH-3": 16.64,
+        "DERIVED-WH-4": 15.33
+      }
+    },
+    {
+      "order_id": "INV-577129",
+      "items": {
+        "OR-22178": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 16.79,
+        "DERIVED-WH-2": 15.39,
+        "DERIVED-WH-3": 17.84,
+        "DERIVED-WH-4": 16.44
+      }
+    },
+    {
+      "order_id": "INV-577138",
+      "items": {
+        "OR-20936": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.33,
+        "DERIVED-WH-2": 4.72,
+        "DERIVED-WH-3": 6.95,
+        "DERIVED-WH-4": 5.33
+      }
+    },
+    {
+      "order_id": "INV-577140",
+      "items": {
+        "OR-23382": 4,
+        "OR-23569": 4,
+        "OR-23581": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 11.78,
+        "DERIVED-WH-2": 14.3,
+        "DERIVED-WH-3": 12.96,
+        "DERIVED-WH-4": 15.48
+      }
+    },
+    {
+      "order_id": "INV-577166",
+      "items": {
+        "OR-22910": 40
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 27.9,
+        "DERIVED-WH-2": 26.92,
+        "DERIVED-WH-3": 29.78,
+        "DERIVED-WH-4": 28.79
+      }
+    },
+    {
+      "order_id": "INV-577177",
+      "items": {
+        "OR-23084": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.71,
+        "DERIVED-WH-2": 2.99,
+        "DERIVED-WH-3": 1.27,
+        "DERIVED-WH-4": 3.4
+      }
+    },
+    {
+      "order_id": "INV-577179",
+      "items": {
+        "OR-21116": 12,
+        "OR-21523": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 12.97,
+        "DERIVED-WH-2": 15.76,
+        "DERIVED-WH-3": 14.71,
+        "DERIVED-WH-4": 17.5
+      }
+    },
+    {
+      "order_id": "INV-577382",
+      "items": {
+        "OR-21080": 2,
+        "OR-21086": 6,
+        "OR-21094": 8
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 11.42,
+        "DERIVED-WH-2": 9.76,
+        "DERIVED-WH-3": 11.96,
+        "DERIVED-WH-4": 10.3
+      }
+    },
+    {
+      "order_id": "INV-577510",
+      "items": {
+        "OR-21876": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 7.34,
+        "DERIVED-WH-2": 9.59,
+        "DERIVED-WH-3": 7.99,
+        "DERIVED-WH-4": 10.24
+      }
+    },
+    {
+      "order_id": "INV-577553",
+      "items": {
+        "OR-22178": 36
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 24.31,
+        "DERIVED-WH-2": 23.09,
+        "DERIVED-WH-3": 25.71,
+        "DERIVED-WH-4": 24.49
+      }
+    },
+    {
+      "order_id": "INV-577607",
+      "items": {
+        "OR-22947": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.57,
+        "DERIVED-WH-2": 12.54,
+        "DERIVED-WH-3": 15.35,
+        "DERIVED-WH-4": 14.32
+      }
+    },
+    {
+      "order_id": "INV-577780",
+      "items": {
+        "OR-22483": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.15,
+        "DERIVED-WH-2": 2.42,
+        "DERIVED-WH-3": 1.0,
+        "DERIVED-WH-4": 2.81
+      }
+    },
+    {
+      "order_id": "INV-577792",
+      "items": {
+        "OR-22112": 3,
+        "OR-22114": 4
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 5.79,
+        "DERIVED-WH-2": 8.13,
+        "DERIVED-WH-3": 6.62,
+        "DERIVED-WH-4": 8.96
+      }
+    },
+    {
+      "order_id": "INV-577802",
+      "items": {
+        "OR-22910": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.22,
+        "DERIVED-WH-2": 6.7,
+        "DERIVED-WH-3": 9.02,
+        "DERIVED-WH-4": 7.49
+      }
+    },
+    {
+      "order_id": "INV-577840",
+      "items": {
+        "OR-21238": 16,
+        "OR-21242": 16
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 20.48,
+        "DERIVED-WH-2": 19.04,
+        "DERIVED-WH-3": 21.44,
+        "DERIVED-WH-4": 20.0
+      }
+    },
+    {
+      "order_id": "INV-577843",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 39.38,
+        "DERIVED-WH-2": 39.41,
+        "DERIVED-WH-3": 39.44,
+        "DERIVED-WH-4": 43.33
+      }
+    },
+    {
+      "order_id": "INV-577848",
+      "items": {
+        "OR-22138": 9
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.13,
+        "DERIVED-WH-2": 10.56,
+        "DERIVED-WH-3": 9.15,
+        "DERIVED-WH-4": 7.73
+      }
+    },
+    {
+      "order_id": "INV-578012",
+      "items": {
+        "OR-22138": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 12.47,
+        "DERIVED-WH-2": 11.17,
+        "DERIVED-WH-3": 9.86,
+        "DERIVED-WH-4": 12.41
+      }
+    },
+    {
+      "order_id": "INV-578042",
+      "items": {
+        "OR-22826": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 29.2,
+        "DERIVED-WH-2": 35.12,
+        "DERIVED-WH-3": 37.2,
+        "DERIVED-WH-4": 43.12
+      }
+    },
+    {
+      "order_id": "INV-578064",
+      "items": {
+        "OR-23344": 50
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 32.3,
+        "DERIVED-WH-2": 31.33,
+        "DERIVED-WH-3": 34.21,
+        "DERIVED-WH-4": 33.24
+      }
+    },
+    {
+      "order_id": "INV-578070",
+      "items": {
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.88,
+        "DERIVED-WH-2": 9.1,
+        "DERIVED-WH-3": 7.47,
+        "DERIVED-WH-4": 9.7
+      }
+    },
+    {
+      "order_id": "INV-578096",
+      "items": {
+        "OR-22086": 20,
+        "OR-23084": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 20.2,
+        "DERIVED-WH-2": 22.93,
+        "DERIVED-WH-3": 21.81,
+        "DERIVED-WH-4": 24.54
+      }
+    },
+    {
+      "order_id": "INV-578150",
+      "items": {
+        "OR-23583": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.53,
+        "DERIVED-WH-2": 8.75,
+        "DERIVED-WH-3": 7.12,
+        "DERIVED-WH-4": 9.35
+      }
+    },
+    {
+      "order_id": "INV-578152",
+      "items": {
+        "OR-21843": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.97,
+        "DERIVED-WH-2": 17.06,
+        "DERIVED-WH-3": 16.29,
+        "DERIVED-WH-4": 15.53
+      }
+    },
+    {
+      "order_id": "INV-578154",
+      "items": {
+        "OR-20728": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.68,
+        "DERIVED-WH-2": 1.0,
+        "DERIVED-WH-3": 3.06,
+        "DERIVED-WH-4": 1.32
+      }
+    },
+    {
+      "order_id": "INV-578192",
+      "items": {
+        "OR-22061": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.9,
+        "DERIVED-WH-2": 12.91,
+        "DERIVED-WH-3": 15.78,
+        "DERIVED-WH-4": 14.79
+      }
+    },
+    {
+      "order_id": "INV-578232",
+      "items": {
+        "OR-22826": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 5.8,
+        "DERIVED-WH-2": 8.54,
+        "DERIVED-WH-3": 7.43,
+        "DERIVED-WH-4": 10.16
+      }
+    },
+    {
+      "order_id": "INV-578291",
+      "items": {
+        "OR-22086": 12,
+        "OR-23493": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 16.55,
+        "DERIVED-WH-2": 15.21,
+        "DERIVED-WH-3": 17.72,
+        "DERIVED-WH-4": 16.38
+      }
+    },
+    {
+      "order_id": "INV-578311",
+      "items": {
+        "OR-23581": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 6.39,
+        "DERIVED-WH-2": 8.65,
+        "DERIVED-WH-3": 7.05,
+        "DERIVED-WH-4": 9.31
+      }
+    },
+    {
+      "order_id": "INV-578451",
+      "items": {
+        "OR-22465": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 29.58,
+        "DERIVED-WH-2": 28.35,
+        "DERIVED-WH-3": 30.97,
+        "DERIVED-WH-4": 29.75
+      }
+    },
+    {
+      "order_id": "INV-578684",
+      "items": {
+        "OR-22470": 6,
+        "OR-23322": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 8.82,
+        "DERIVED-WH-2": 11.19,
+        "DERIVED-WH-3": 9.7,
+        "DERIVED-WH-4": 12.07
+      }
+    },
+    {
+      "order_id": "INV-578708",
+      "items": {
+        "OR-23344": 20,
+        "OR-23444": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.33,
+        "DERIVED-WH-2": 15.85,
+        "DERIVED-WH-3": 14.53,
+        "DERIVED-WH-4": 17.05
+      }
+    },
+    {
+      "order_id": "INV-578745",
+      "items": {
+        "OR-21638": 18
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 11.24,
+        "DERIVED-WH-2": 13.62,
+        "DERIVED-WH-3": 12.16,
+        "DERIVED-WH-4": 14.54
+      }
+    },
+    {
+      "order_id": "INV-578823",
+      "items": {
+        "OR-23553": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.9,
+        "DERIVED-WH-2": 8.71,
+        "DERIVED-WH-3": 11.38,
+        "DERIVED-WH-4": 10.19
+      }
+    },
+    {
+      "order_id": "INV-578847",
+      "items": {
+        "OR-21479": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 2.11,
+        "DERIVED-WH-2": 4.24,
+        "DERIVED-WH-3": 2.53,
+        "DERIVED-WH-4": 1.0
+      }
+    },
+    {
+      "order_id": "INV-578857",
+      "items": {
+        "OR-23497": 12,
+        "OR-23582": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 14.66,
+        "DERIVED-WH-2": 13.2,
+        "DERIVED-WH-3": 15.58,
+        "DERIVED-WH-4": 14.12
+      }
+    },
+    {
+      "order_id": "INV-578938",
+      "items": {
+        "OR-21181": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 9.01,
+        "DERIVED-WH-2": 7.45,
+        "DERIVED-WH-3": 9.74,
+        "DERIVED-WH-4": 8.18
+      }
+    },
+    {
+      "order_id": "INV-579015",
+      "items": {
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 15.2,
+        "DERIVED-WH-2": 17.62,
+        "DERIVED-WH-3": 16.19,
+        "DERIVED-WH-4": 18.61
+      }
+    },
+    {
+      "order_id": "INV-579107",
+      "items": {
+        "OR-23681": 10
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 7.58,
+        "DERIVED-WH-2": 5.95,
+        "DERIVED-WH-3": 8.17,
+        "DERIVED-WH-4": 6.55
+      }
+    },
+    {
+      "order_id": "INV-579109",
+      "items": {
+        "OR-23497": 12,
+        "OR-23498": 12
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 16.19,
+        "DERIVED-WH-2": 14.7,
+        "DERIVED-WH-3": 17.06,
+        "DERIVED-WH-4": 15.57
+      }
+    },
+    {
+      "order_id": "INV-579263",
+      "items": {
+        "OR-23498": 12,
+        "OR-23552": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 13.29,
+        "DERIVED-WH-2": 11.77,
+        "DERIVED-WH-3": 14.09,
+        "DERIVED-WH-4": 12.57
+      }
+    },
+    {
+      "order_id": "INV-579265",
+      "items": {
+        "OR-21326": 24,
+        "OR-23084": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 30.43,
+        "DERIVED-WH-2": 29.12,
+        "DERIVED-WH-3": 27.81,
+        "DERIVED-WH-4": 30.35
+      }
+    },
+    {
+      "order_id": "INV-579289",
+      "items": {
+        "OR-23497": 1,
+        "OR-23498": 1,
+        "OR-23552": 2
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.1,
+        "DERIVED-WH-2": 2.41,
+        "DERIVED-WH-3": 4.56,
+        "DERIVED-WH-4": 2.86
+      }
+    },
+    {
+      "order_id": "INV-579365",
+      "items": {
+        "OR-23084": 6
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 3.62,
+        "DERIVED-WH-2": 5.82,
+        "DERIVED-WH-3": 4.16,
+        "DERIVED-WH-4": 6.35
+      }
+    },
+    {
+      "order_id": "INV-579409",
+      "items": {
+        "OR-23531": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 4.35,
+        "DERIVED-WH-2": 2.65,
+        "DERIVED-WH-3": 1.0,
+        "DERIVED-WH-4": 3.1
+      }
+    },
+    {
+      "order_id": "INV-579436",
+      "items": {
+        "OR-21822": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 29.4,
+        "DERIVED-WH-2": 27.93,
+        "DERIVED-WH-3": 26.46,
+        "DERIVED-WH-4": 28.85
+      }
+    },
+    {
+      "order_id": "INV-579451",
+      "items": {
+        "OR-79321": 48
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 38.33,
+        "DERIVED-WH-2": 38.36,
+        "DERIVED-WH-3": 42.24,
+        "DERIVED-WH-4": 42.28
+      }
+    },
+    {
+      "order_id": "INV-579452",
+      "items": {
+        "OR-23531": 36
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 32.05,
+        "DERIVED-WH-2": 31.99,
+        "DERIVED-WH-3": 35.77,
+        "DERIVED-WH-4": 35.71
+      }
+    },
+    {
+      "order_id": "INV-579494",
+      "items": {
+        "OR-21070": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 14.55,
+        "DERIVED-WH-2": 16.88,
+        "DERIVED-WH-3": 15.35,
+        "DERIVED-WH-4": 17.68
+      }
+    },
+    {
+      "order_id": "INV-579543",
+      "items": {
+        "OR-23084": 2,
+        "OR-23553": 1
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 5.48,
+        "DERIVED-WH-2": 3.86,
+        "DERIVED-WH-3": 6.08,
+        "DERIVED-WH-4": 4.46
+      }
+    },
+    {
+      "order_id": "INV-579725",
+      "items": {
+        "OR-20668": 24
+      },
+      "shipping_costs": {
+        "DERIVED-WH-1": 12.14,
+        "DERIVED-WH-2": 14.27,
+        "DERIVED-WH-3": 12.54,
+        "DERIVED-WH-4": 14.66
+      }
+    }
+  ]
+}

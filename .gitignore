@@ -71,6 +71,11 @@ out/
 .vite/
 coverage/
 
+# Playwright browser test output
+test-results/
+playwright-report/
+blob-report/
+
 # Databases and local storage (never commit runtime data)
 *.sqlite
 *.sqlite3

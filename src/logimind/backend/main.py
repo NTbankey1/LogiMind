@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api import router as api_router
-from .config import DATA_SAMPLES_DIR, get_db_path
+from .config import DATA_REAL_WORLD_DIRS, DATA_SAMPLES_DIR, get_db_path
 from .db import init_db
 
 DEFAULT_CORS_ORIGINS = (
@@ -22,7 +22,7 @@ def get_cors_origins() -> list[str]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db(get_db_path(), DATA_SAMPLES_DIR)
+    init_db(get_db_path(), DATA_SAMPLES_DIR, extra_dataset_dirs=DATA_REAL_WORLD_DIRS)
     yield
 
 

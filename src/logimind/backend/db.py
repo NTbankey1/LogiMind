@@ -1,12 +1,21 @@
 import json
 import sqlite3
-from collections.abc import Generator
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+
+from .constraints import classify_dataset, is_synthetic_dataset
 
 SCHEMA_VERSION_SQL = 1
+REQUIRED_TABLES = frozenset({
+    "schema_migrations",
+    "datasets",
+    "allocation_runs",
+    "allocation_results",
+})
 
 CREATE_TABLES_SQL = """
 PRAGMA foreign_keys = ON;
@@ -87,7 +96,46 @@ def get_connection(db_path: Path) -> Generator[sqlite3.Connection, None, None]:
         conn.close()
 
 
-def init_db(db_path: Path, samples_dir: Path | None = None) -> None:
+def check_database(db_path: Path) -> tuple[bool, str | None]:
+    """Run a lightweight read-only SQLite readiness check.
+
+    Returns ``(True, None)`` when the database is readable and has the
+    expected schema, otherwise ``(False, reason)`` with a generic reason.
+    """
+    if not db_path.is_file():
+        return False, "Database file is missing"
+    try:
+        uri = f"file:{quote(str(db_path.resolve()), safe='/')}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=2.0)
+    except (sqlite3.Error, OSError):
+        return False, "Database is unavailable"
+
+    try:
+        conn.execute("PRAGMA query_only = ON;")
+        rows = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+        tables = {row[0] for row in rows}
+        if not REQUIRED_TABLES.issubset(tables):
+            return False, "Database schema is not initialized"
+        migration = conn.execute(
+            "SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1"
+        ).fetchone()
+        if migration is None:
+            return False, "Database schema migrations are missing"
+        conn.execute("SELECT 1 FROM datasets LIMIT 1").fetchall()
+        return True, None
+    except sqlite3.Error:
+        return False, "Database query failed"
+    finally:
+        conn.close()
+
+
+def init_db(
+    db_path: Path,
+    samples_dir: Path | None = None,
+    extra_dataset_dirs: Sequence[Path] | None = None,
+) -> None:
     with get_connection(db_path) as conn:
         conn.executescript(CREATE_TABLES_SQL)
         cur = conn.execute(
@@ -100,8 +148,14 @@ def init_db(db_path: Path, samples_dir: Path | None = None) -> None:
                 (SCHEMA_VERSION_SQL, utc_now_iso()),
             )
 
-    if samples_dir and samples_dir.exists():
-        seed_sample_datasets(db_path, samples_dir)
+    seed_dirs: list[Path] = []
+    if samples_dir is not None:
+        seed_dirs.append(samples_dir)
+    if extra_dataset_dirs is not None:
+        seed_dirs.extend(extra_dataset_dirs)
+    for seed_dir in seed_dirs:
+        if seed_dir.exists():
+            seed_sample_datasets(db_path, seed_dir)
 
 
 def upsert_dataset(db_path: Path, dataset: dict[str, Any]) -> None:
@@ -156,16 +210,82 @@ def seed_sample_datasets(db_path: Path, samples_dir: Path) -> None:
             continue
 
 
+def _provenance_summary(dataset: dict[str, Any]) -> dict[str, Any]:
+    """Return a compact provenance summary for dataset listings and UI labels."""
+    metadata = dataset.get("metadata")
+    meta = metadata if isinstance(metadata, dict) else {}
+    dataset_id = str(dataset.get("dataset_id", ""))
+    source = meta.get("source")
+    if isinstance(source, str) and source.strip():
+        return {
+            "source": source,
+            "source_license": meta.get("source_license"),
+            "is_synthetic": meta.get("is_synthetic"),
+            "is_derived": meta.get("is_derived"),
+            "scenario_type": meta.get("scenario_type"),
+            "currency": meta.get("currency"),
+        }
+    if "generator" in meta or "seed" in meta or dataset_id.startswith(("sample-", "edge-")):
+        return {
+            "source": "Synthetic repository fixture",
+            "source_license": "MIT License",
+            "is_synthetic": True,
+            "is_derived": False,
+            "scenario_type": "synthetic_fixture",
+            "currency": "VND",
+        }
+    return {
+        "source": None,
+        "source_license": None,
+        "is_synthetic": is_synthetic_dataset(dataset),
+        "is_derived": None,
+        "scenario_type": None,
+        "currency": None,
+    }
+
+
 def list_datasets(db_path: Path) -> list[dict[str, Any]]:
     with get_connection(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT dataset_id, name, policy, num_warehouses, num_orders, num_skus
+            SELECT dataset_id, name, policy, num_warehouses, num_orders,
+                   num_skus, payload_json
             FROM datasets
             ORDER BY dataset_id ASC
             """
         ).fetchall()
-    return [dict(row) for row in rows]
+    items: list[dict[str, Any]] = []
+    for row in rows:
+        try:
+            payload = json.loads(row["payload_json"])
+        except (TypeError, ValueError):
+            payload = {}
+        dataset = payload if isinstance(payload, dict) else {}
+        metadata = dataset.get("metadata") if isinstance(dataset.get("metadata"), dict) else {}
+        warehouses = dataset.get("warehouses") if isinstance(dataset.get("warehouses"), list) else []
+        total_capacity = sum(
+            int(warehouse.get("capacity_orders", 0))
+            for warehouse in warehouses
+            if isinstance(warehouse, dict)
+        )
+        item = {
+            "dataset_id": row["dataset_id"],
+            "name": row["name"],
+            "description": dataset.get("description", ""),
+            "policy": row["policy"],
+            "schema_version": dataset.get("schema_version", "1.0"),
+            "num_warehouses": row["num_warehouses"],
+            "num_orders": row["num_orders"],
+            "num_skus": row["num_skus"],
+            "total_capacity": total_capacity,
+            "dataset_kind": classify_dataset(dataset),
+            "is_synthetic": is_synthetic_dataset(dataset),
+            "seed": metadata.get("seed"),
+            "generator": metadata.get("generator"),
+        }
+        item.update(_provenance_summary(dataset))
+        items.append(item)
+    return items
 
 
 def get_dataset_by_id(db_path: Path, dataset_id: str) -> dict[str, Any] | None:
@@ -179,7 +299,8 @@ def get_dataset_by_id(db_path: Path, dataset_id: str) -> dict[str, Any] | None:
     return json.loads(row["payload_json"])
 
 
-def save_run(db_path: Path, run_payload: dict[str, Any], parameters: dict[str, Any]) -> None:
+def save_run(db_path: Path, run_payload: dict[str, Any], parameters: dict[str, Any]) -> str:
+    created_at = utc_now_iso()
     with get_connection(db_path) as conn:
         conn.execute(
             """
@@ -200,7 +321,7 @@ def save_run(db_path: Path, run_payload: dict[str, Any], parameters: dict[str, A
                 json.dumps(run_payload.get("summary", {}), ensure_ascii=False),
                 json.dumps(run_payload.get("warehouse_utilization", []), ensure_ascii=False),
                 json.dumps(run_payload.get("diagnostics", {}), ensure_ascii=False),
-                utc_now_iso(),
+                created_at,
             ),
         )
         allocations = run_payload.get("allocations", [])
@@ -220,6 +341,7 @@ def save_run(db_path: Path, run_payload: dict[str, Any], parameters: dict[str, A
                     for item in allocations
                 ],
             )
+    return created_at
 
 
 def list_runs(
@@ -227,25 +349,42 @@ def list_runs(
     *,
     limit: int = 50,
     dataset_id: str | None = None,
+    algorithm: str | None = None,
 ) -> list[dict[str, Any]]:
     """Return stored allocation runs, newest first."""
     safe_limit = max(1, min(int(limit), 200))
     query = """
-        SELECT rowid AS _rowid, run_id, dataset_id, policy, algorithm, status,
-               termination_reason, parameters_json, summary_json, created_at
-        FROM allocation_runs
+        SELECT r.rowid AS _rowid, r.run_id, r.dataset_id, r.policy, r.algorithm,
+               r.status, r.termination_reason, r.parameters_json, r.summary_json,
+               r.created_at,
+               (SELECT COUNT(DISTINCT a.warehouse_id)
+                FROM allocation_results a WHERE a.run_id = r.run_id) AS warehouses_used
+        FROM allocation_runs r
     """
+    clauses: list[str] = []
     params: list[Any] = []
     if dataset_id:
-        query += " WHERE dataset_id = ?"
+        clauses.append("r.dataset_id = ?")
         params.append(dataset_id)
-    query += " ORDER BY created_at DESC, _rowid DESC LIMIT ?"
+    if algorithm:
+        clauses.append("r.algorithm = ?")
+        params.append(algorithm.upper())
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
+    query += " ORDER BY r.created_at DESC, r.rowid DESC LIMIT ?"
     params.append(safe_limit)
     with get_connection(db_path) as conn:
         rows = conn.execute(query, params).fetchall()
     items: list[dict[str, Any]] = []
     for row in rows:
         summary = json.loads(row["summary_json"])
+        total_orders = summary.get("total_orders")
+        assigned_orders = summary.get("assigned_orders")
+        unassigned = (
+            max(0, int(total_orders) - int(assigned_orders))
+            if isinstance(total_orders, (int, float)) and isinstance(assigned_orders, (int, float))
+            else summary.get("unassigned_orders")
+        )
         items.append({
             "run_id": row["run_id"],
             "dataset_id": row["dataset_id"],
@@ -256,9 +395,11 @@ def list_runs(
             "parameters": json.loads(row["parameters_json"]),
             "summary": summary,
             "shipping_cost": summary.get("shipping_cost"),
-            "assigned_orders": summary.get("assigned_orders"),
-            "total_orders": summary.get("total_orders"),
-            "solve_time_seconds": summary.get("solve_time_seconds"),
+            "assigned_orders": assigned_orders,
+            "unassigned_orders": unassigned,
+            "total_orders": total_orders,
+            "warehouses_used": row["warehouses_used"],
+            "solve_time_seconds": summary.get("solve_time_seconds", 0.0),
             "created_at": row["created_at"],
         })
     return items
@@ -309,3 +450,10 @@ def get_run(db_path: Path, run_id: str) -> dict[str, Any] | None:
         "diagnostics": json.loads(row["diagnostics_json"]),
         "created_at": row["created_at"],
     }
+
+
+def count_runs(db_path: Path) -> int:
+    """Return the total number of stored allocation runs."""
+    with get_connection(db_path) as conn:
+        row = conn.execute("SELECT COUNT(*) AS total FROM allocation_runs").fetchone()
+    return int(row["total"]) if row else 0

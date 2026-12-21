@@ -23,7 +23,7 @@ import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 try:
     from scripts.validate_dataset import validate_dataset_data
@@ -42,12 +42,12 @@ class FeasibilityStatus(str, Enum):
 class FeasibilityResult:
     status: FeasibilityStatus
     states_explored: int
-    assignment: Optional[Dict[str, str]] = None
-    total_shipping_cost: Optional[float] = None
-    message: Optional[str] = None
+    assignment: dict[str, str] | None = None
+    total_shipping_cost: float | None = None
+    message: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
-        result: Dict[str, Any] = {
+    def to_dict(self) -> dict[str, Any]:
+        result: dict[str, Any] = {
             "status": self.status.value,
             "states_explored": self.states_explored,
         }
@@ -61,7 +61,7 @@ class FeasibilityResult:
 
 
 def check_dataset_feasibility(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     max_states: int = 500_000,
 ) -> FeasibilityResult:
     """Run deterministic exhaustive search on a Policy A dataset.
@@ -97,12 +97,12 @@ def check_dataset_feasibility(
         )
 
     # Quick necessary condition: for each SKU, total warehouse stock >= total SKU demand
-    sku_total_demand: Dict[str, int] = {}
+    sku_total_demand: dict[str, int] = {}
     for ord_item in orders_data:
         for sku, qty in ord_item["items"].items():
             sku_total_demand[sku] = sku_total_demand.get(sku, 0) + qty
 
-    sku_total_stock: Dict[str, int] = {}
+    sku_total_stock: dict[str, int] = {}
     for wh in warehouses_data:
         for sku, stock in wh["inventory"].items():
             sku_total_stock[sku] = sku_total_stock.get(sku, 0) + stock
@@ -142,16 +142,16 @@ def check_dataset_feasibility(
 
     # 3. Setup exhaustive search state
     # Work with copies of capacity and inventory to avoid mutating input
-    remaining_capacity: Dict[str, int] = {
+    remaining_capacity: dict[str, int] = {
         wh["warehouse_id"]: wh["capacity_orders"] for wh in warehouses_data
     }
-    remaining_inventory: Dict[str, Dict[str, int]] = {
+    remaining_inventory: dict[str, dict[str, int]] = {
         wh["warehouse_id"]: dict(wh["inventory"]) for wh in warehouses_data
     }
 
     # Deterministic order list
     # Sort orders by candidate warehouse count (MRV heuristic: most constrained first)
-    order_candidates: List[Tuple[int, str, Dict[str, Any]]] = []
+    order_candidates: list[tuple[int, str, dict[str, Any]]] = []
     for ord_item in orders_data:
         oid = ord_item["order_id"]
         routes = ord_item.get("shipping_costs", {})
@@ -164,9 +164,9 @@ def check_dataset_feasibility(
 
     state_counter = 0
     hit_limit = False
-    current_assignment: Dict[str, str] = {}
-    found_solution: Optional[Dict[str, str]] = None
-    found_cost: Optional[float] = None
+    current_assignment: dict[str, str] = {}
+    found_solution: dict[str, str] | None = None
+    found_cost: float | None = None
 
     def backtrack(order_idx: int) -> bool:
         nonlocal state_counter, hit_limit, found_solution, found_cost
@@ -268,7 +268,7 @@ def check_file(file_path: Path, max_states: int = 500_000) -> FeasibilityResult:
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
-    except Exception as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return FeasibilityResult(
             status=FeasibilityStatus.INVALID,
             states_explored=0,
