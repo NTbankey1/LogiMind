@@ -35,8 +35,9 @@ The root directory contains only repository-level files and directories:
 data/           curated fixtures (data/samples/) and future schemas (data/schema/)
 docs/           authoritative technical documentation
 scripts/        reusable maintenance/generation utilities and the legacy prototype
-src/            future Python package (src/logimind/)
-tests/          future automated tests
+src/            Python package (src/logimind/) and React + Vite frontend (src/frontend/)
+reports/        optimization benchmarks and audit reports (reports/audit/)
+tests/          automated tests (algorithms/, integration/, e2e/, datasets, backend contract)
 docs/reference/ historical academic source material
 docs/decisions/ Architecture Decision Records
 docs/project-management/ status, tracker, plans, cleanup record
@@ -45,14 +46,17 @@ docs/project-management/ status, tracker, plans, cleanup record
 Placement rules:
 
 - **No project source code, datasets, or experimental scripts in the root.**
-- Python application code belongs under `src/logimind/` when implementation
-  exists: `algorithms/`, `backend/`, `data/`.
-- The React frontend is a separate application under `frontend/`; never mix it
-  into the Python package.
+- Python application code belongs under `src/logimind/`: `algorithms/`,
+  `backend/`. (A `data/` package is not created; canonical data tooling lives
+  in `scripts/` and `data/`.)
+- The React frontend is a separate application under `src/frontend/`; never mix
+  it into the Python package.
 - Benchmark datasets belong in `data/samples/`; machine-readable schemas belong
   in `data/schema/`.
 - Reusable maintenance utilities belong in `scripts/`.
-- Automated tests belong in `tests/unit/`, `tests/integration/`, or `tests/e2e/`.
+- Automated tests belong in `tests/algorithms/`, `tests/integration/`, or
+  `tests/e2e/`; TV2 dataset tests live in `tests/test_datasets.py` and the
+  backend contract test in `tests/test_backend_api.py`.
 - Technical documentation belongs in `docs/`; ADRs in `docs/decisions/`;
   tracking documents in `docs/project-management/`.
 - Do **not** create empty package, frontend, or test directories merely to match
@@ -72,9 +76,13 @@ Placement rules:
    modules) are unavailable, explicitly report that tests could not run.
 3. **Regression Prevention:** When fixing an issue or implementing a constraint,
    add or update a test under `tests/` to prevent regressions.
-4. **Current reality:** No automated test suite exists yet. Do not claim test
-   coverage for components that are only planned. The prototype has no
-   assertions; CI performs JSON, link, file-presence, and prototype smoke checks.
+4. **Current reality:** The repository has **141 automated tests** (`python -m
+   pytest -q`) covering datasets, solver, backend API, SQLite persistence, and
+   an end-to-end workflow (`tests/e2e/test_e2e_workflow.py`). Frontend has a
+   Vite build but no component/browser E2E tests yet. CI runs repository
+   hygiene, TV2 dataset/feasibility, ruff on `src` + new tests, pytest, and
+   frontend build. The legacy prototype still has no assertions. Always run the
+   relevant checks and report actual results.
 
 ---
 

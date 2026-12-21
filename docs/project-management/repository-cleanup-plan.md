@@ -1,5 +1,7 @@
 # Repository Architecture Refactoring & Cleanup Plan
 
+> **Ghi chú lịch sử (2026-12-21):** tài liệu này ghi lại đợt dọn dẹp trước khi frontend được thêm vào. Hiện tại frontend nằm tại `src/frontend/` (không phải `frontend/`) và báo cáo audit hiện hành nằm tại `reports/audit/`.
+
 > **Status:** Implemented on `refactor/repository-structure-cleanup` (pending PR review)
 > **Baseline commit:** `fb15ef2` on `origin/main`
 > **Scope:** Repository organization only. No change to the Policy A mathematical

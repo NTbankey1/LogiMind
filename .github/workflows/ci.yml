@@ -42,8 +42,10 @@ jobs:
 
           broken_links = []
           md_files = []
-          for root, _, files in os.walk("."):
-              if ".git" in root:
+          skipped_dirs = {".git", ".venv", "node_modules", "dist", ".pytest_cache", ".ruff_cache", "__pycache__"}
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in skipped_dirs]
+              if any(part in skipped_dirs for part in root.split(os.sep)):
                   continue
               for f in files:
                   if f.endswith(".md"):
@@ -176,6 +178,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,backend,optimization]"
+
+      - name: Lint source and new tests with ruff
+        run: |
+          python -m ruff check src
+          python -m ruff check tests/algorithms/test_policy_a_edge_cases.py tests/integration tests/e2e
 
       - name: Run full pytest suite
         run: |

@@ -1,6 +1,7 @@
 from time import perf_counter
-from .allocator import eligible
+
 from ..result import result
+from .allocator import eligible
 
 
 def solve(dataset):

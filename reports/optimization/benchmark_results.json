@@ -6,7 +6,7 @@
     "cost": 12.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 2.2298000203591073e-05,
+    "runtime_seconds": 1.2598000466823578e-05,
     "mip_gap": null
   },
   {
@@ -16,7 +16,7 @@
     "cost": 12.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 0.0014352959997268044,
+    "runtime_seconds": 0.0010306279982614797,
     "mip_gap": 0.0
   },
   {
@@ -26,7 +26,7 @@
     "cost": null,
     "assigned": 0,
     "unassigned": 1,
-    "runtime_seconds": 6.9839998104725964e-06,
+    "runtime_seconds": 5.6110002333298326e-06,
     "mip_gap": null
   },
   {
@@ -36,7 +36,7 @@
     "cost": null,
     "assigned": 0,
     "unassigned": 1,
-    "runtime_seconds": 6.344999746943358e-06,
+    "runtime_seconds": 4.660996637539938e-06,
     "mip_gap": null
   },
   {
@@ -46,7 +46,7 @@
     "cost": 16.0,
     "assigned": 3,
     "unassigned": 0,
-    "runtime_seconds": 1.556899997012806e-05,
+    "runtime_seconds": 1.3897999451728538e-05,
     "mip_gap": null
   },
   {
@@ -56,7 +56,7 @@
     "cost": 16.0,
     "assigned": 3,
     "unassigned": 0,
-    "runtime_seconds": 0.0011139739999634912,
+    "runtime_seconds": 0.0008792070002527907,
     "mip_gap": 0.0
   },
   {
@@ -66,7 +66,7 @@
     "cost": 9.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 1.2414000138960546e-05,
+    "runtime_seconds": 1.0230000043520704e-05,
     "mip_gap": null
   },
   {
@@ -76,7 +76,7 @@
     "cost": 9.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 0.0009720630000629171,
+    "runtime_seconds": 0.0007994919978955295,
     "mip_gap": 0.0
   },
   {
@@ -86,7 +86,7 @@
     "cost": 10.5,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 1.2216999948577723e-05,
+    "runtime_seconds": 9.641000360716134e-06,
     "mip_gap": null
   },
   {
@@ -96,7 +96,7 @@
     "cost": 10.5,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 0.0008705390000613988,
+    "runtime_seconds": 0.0007942049996927381,
     "mip_gap": 0.0
   },
   {
@@ -106,7 +106,7 @@
     "cost": 11.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 1.1669999821606325e-05,
+    "runtime_seconds": 1.1633997928583995e-05,
     "mip_gap": null
   },
   {
@@ -116,7 +116,7 @@
     "cost": 11.0,
     "assigned": 2,
     "unassigned": 0,
-    "runtime_seconds": 0.0009156159999292868,
+    "runtime_seconds": 0.000821968998934608,
     "mip_gap": 0.0
   },
   {
@@ -126,7 +126,7 @@
     "cost": null,
     "assigned": 0,
     "unassigned": 3,
-    "runtime_seconds": 1.3557999864133308e-05,
+    "runtime_seconds": 1.138500010711141e-05,
     "mip_gap": null
   },
   {
@@ -136,7 +136,7 @@
     "cost": null,
     "assigned": 0,
     "unassigned": 3,
-    "runtime_seconds": 0.0008177639997484221,
+    "runtime_seconds": 0.0007956750014272984,
     "mip_gap": null
   },
   {
@@ -146,7 +146,7 @@
     "cost": null,
     "assigned": 0,
     "unassigned": 60,
-    "runtime_seconds": 0.0005277289997138723,
+    "runtime_seconds": 0.0004679810008383356,
     "mip_gap": null
   },
   {
@@ -156,7 +156,7 @@
     "cost": 406.02,
     "assigned": 60,
     "unassigned": 0,
-    "runtime_seconds": 0.07268024999984846,
+    "runtime_seconds": 0.07926834899990354,
     "mip_gap": 0.0
   },
   {
@@ -166,7 +166,7 @@
     "cost": 192.82,
     "assigned": 20,
     "unassigned": 0,
-    "runtime_seconds": 0.00011292499993942329,
+    "runtime_seconds": 0.00010784000187413767,
     "mip_gap": null
   },
   {
@@ -176,7 +176,7 @@
     "cost": 172.14000000000001,
     "assigned": 20,
     "unassigned": 0,
-    "runtime_seconds": 0.008740112999930716,
+    "runtime_seconds": 0.009743514998262981,
     "mip_gap": 0.0
   },
   {
@@ -186,7 +186,7 @@
     "cost": 12.0,
     "assigned": 3,
     "unassigned": 0,
-    "runtime_seconds": 1.676600004429929e-05,
+    "runtime_seconds": 1.3884000509278849e-05,
     "mip_gap": null
   },
   {
@@ -196,7 +196,7 @@
     "cost": 12.0,
     "assigned": 3,
     "unassigned": 0,
-    "runtime_seconds": 0.0010076819999085274,
+    "runtime_seconds": 0.0010435680014779791,
     "mip_gap": 0.0
   }
 ]

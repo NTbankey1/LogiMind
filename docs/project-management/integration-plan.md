@@ -1,5 +1,7 @@
 # Kế hoạch tích hợp LogiMind
 
+> **Cập nhật 2026-12-21:** Kế hoạch ban đầu được giữ lại làm lịch sử. Các cổng G0–G6 bên dưới đã được triển khai thực tế trong repository (trừ E2E trình duyệt tự động và sign-off ngoài repository); trạng thái hiện hành xem [`project-status.md`](project-status.md) và [`reports/audit/`](../../reports/audit/).
+
 > **Chủ sở hữu:** TV6 (Tích hợp, Kiểm thử & Báo cáo), phối hợp với Project Lead
 > **Kiểm chứng lần cuối:** 2026-11-11
 > **Baseline:** `main` tại `f7f5862`
@@ -17,7 +19,7 @@
 | Endpoint và payload API | [api-contract.md](../api-contract.md) *(đã căn chỉnh Policy A)* |
 | Thực thể dữ liệu | [data-dictionary.md](../data-dictionary.md) *(chuẩn cho Policy A; Phụ lục A mô tả prototype cũ)* |
 | Bậc test và edge case | [testing-strategy.md](../testing-strategy.md) |
-| Quyết định kỹ thuật | [Chỉ mục ADR](../decisions/README.md) — ADR-001..003 vẫn `PROPOSED` |
+| Quyết định kỹ thuật | [Chỉ mục ADR](../decisions/README.md) — ADR-001 `SUPERSEDED` bởi ADR-005; ADR-002/003/005 `ACCEPTED` |
 
 Nếu các tài liệu này xung đột, xung đột là blocker phải giải quyết **trước** khi tích hợp cài đặt. Xung đột đã biết được ghi tại [project-status §4](project-status.md#4-blocker-và-phụ-thuộc).
 
@@ -42,7 +44,7 @@ flowchart TD
     TV6 -->|Minh chứng nghiệm thu| Lead["Project Lead / các bên liên quan"]
 ```
 
-**Trạng thái triển khai thực tế:** TV1 đã có tài liệu; TV2 đã triển khai lớp dữ liệu và bộ test (PR #11, #13 đã merge). TV3, TV4 và TV5 chưa có cài đặt trong thư mục được giao. `scripts/validate_orders.py` là prototype độc lập, không phải module tích hợp.
+**Trạng thái triển khai thực tế (2026-12-21):** TV1–TV5 đã được triển khai trong `src/logimind/algorithms/`, `src/logimind/backend/`, `src/frontend/`; TV2 ở `data/` và `scripts/`; TV6 có 141 test, CI 4 job và báo cáo audit. `scripts/validate_orders.py` vẫn là prototype độc lập, không phải module tích hợp.
 
 ---
 
@@ -55,10 +57,10 @@ Các cổng tuần tự. Một cổng chỉ mở khi minh chứng thoát của n
 | **G0 — Quy tắc và schema** | Mô hình Policy A của TV1 và hợp đồng dữ liệu chuẩn của TV2 tồn tại | Quyết định Policy A ([ADR-004](../decisions/0004-allocation-policy-a.md)); schema và từ điển chuẩn; quy tắc công suất/SKU/chi phí được ghi | Project Lead quyết định; TV1/TV2 công bố | Quy tắc không mơ hồ và một schema là chính thức | **In Progress** — đã công bố; TV3/TV5/TV6 chưa áp dụng |
 | **G1 — Hợp đồng được chốt** | G0 hoàn tất | Hợp đồng API Policy A với `OPTIMAL`/`FEASIBLE`/`INFEASIBLE`/`NO_SOLUTION_FOUND`/`ERROR`; payload bộ dữ liệu chuẩn | TV1/TV3/TV5/TV4 review; payload mẫu được kiểm tra | Hợp đồng được đánh phiên bản và không còn lệch đã biết | **In Progress** — đã căn chỉnh; chờ sign-off cài đặt |
 | **G2 — Fixture sẵn sàng** | G0, G1 hoàn tất | Mười fixture chuẩn; validator schema; bộ kiểm chứng khả thi | TV2 chạy validator; TV6 kiểm tra độc lập schema và edge case | Mọi fixture pass kiểm tra; kết quả mong đợi được ghi | **Completed (TV2)** — TV6 kiểm chứng độc lập còn chờ |
-| **G3 — Bộ giải sẵn sàng** | G1, G2 hoàn tất | Baseline, MILP, adapter bộ giải, unit test, báo cáo benchmark | TV3 chạy test; TV6 kiểm tra bất biến độc lập | Bộ giải dùng đầu vào chuẩn và trả output theo hợp đồng | **Not Started** |
-| **G4 — Backend sẵn sàng** | G3 hoàn tất | Endpoint FastAPI, schema/migration SQLite, lưu trữ, xử lý timeout, contract test | Test TV5; contract test của TV6 trên fixture | API khớp hợp đồng đã chốt, lưu và đọc lại kết quả | **Not Started** |
-| **G5 — Frontend sẵn sàng** | G1, G4 hoàn tất | UI chạy với mock API rồi API thật; lệnh khởi động được ghi; luồng E2E | Demo TV4; walkthrough E2E của TV6 | Người dùng chọn dữ liệu, chạy phân bổ và xem kết quả | **Not Started** |
-| **G6 — Nghiệm thu hệ thống** | G2–G5 hoàn tất | Báo cáo test đã chạy; so sánh benchmark; minh chứng E2E; hạn chế đã biết | TV6 chạy toàn bộ test trong CI; Project Lead review | Tiêu chí nghiệm thu đạt; gói minh chứng được lưu | **Not Started** |
+| **G3 — Bộ giải sẵn sàng** | G1, G2 hoàn tất | Baseline, MILP, adapter bộ giải, unit test, báo cáo benchmark | TV3 chạy test; TV6 kiểm tra bất biến độc lập | Bộ giải dùng đầu vào chuẩn và trả output theo hợp đồng | **Completed (2026-12-21)** |
+| **G4 — Backend sẵn sàng** | G3 hoàn tất | Endpoint FastAPI, schema SQLite, lưu trữ, xử lý timeout, contract test | Test TV5; contract test của TV6 trên fixture | API khớp hợp đồng đã chốt, lưu và đọc lại kết quả | **Completed (2026-12-21)** |
+| **G5 — Frontend sẵn sàng** | G1, G4 hoàn tất | UI gọi API thật; lệnh khởi động được ghi | Demo TV4; walkthrough của TV6 | Người dùng chọn dữ liệu, chạy phân bổ và xem kết quả | **Completed một phần** — thiếu E2E trình duyệt tự động |
+| **G6 — Nghiệm thu hệ thống** | G2–G5 hoàn tất | Báo cáo test đã chạy; so sánh benchmark; minh chứng E2E API/DB; hạn chế đã biết | TV6 chạy toàn bộ test; Project Lead review | Tiêu chí nghiệm thu đạt; gói minh chứng được lưu | **In Progress** — xem `reports/audit/` |
 
 ### Chính sách cổng
 
@@ -117,7 +119,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Bộ giải không thay đổi dữ liệu đầu vào dùng chung
 - [ ] Phạm vi đo thời gian chạy được ghi
 
-**Hiện tại:** chưa triển khai. Adapter dự kiến được mô tả tại [integration-guide §3.3](../integration-guide.md); chưa có code.
+**Hiện tại (2026-12-21):** đã triển khai `logimind.algorithms.optimize`, canonical validator, 54 test solver và benchmark.
 
 ### 5.3. Hợp đồng API
 
@@ -128,7 +130,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Phản hồi chứa chỉ số mà mô hình/yêu cầu đã duyệt cần
 - [ ] Ví dụ request/response chạy được với cài đặt thực tế
 
-**Hiện tại:** [api-contract.md](../api-contract.md) đã căn chỉnh Policy A với năm trạng thái bắt buộc và không có trường split/penalty/handling. Chưa có backend; cài đặt TV5 và sign-off TV1/TV3/TV4/TV5 vẫn mở.
+**Hiện tại (2026-12-21):** [api-contract.md](../api-contract.md) đã khớp implementation FastAPI (`src/logimind/backend/`) với 5 trạng thái, envelope, history endpoints và test contract; sign-off ngoài repository vẫn khuyến nghị.
 
 ### 5.4. Lưu trữ
 
@@ -138,7 +140,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] File cơ sở dữ liệu được Git bỏ qua
 - [ ] Quy trình migration/seed được ghi và tái lập được
 
-**Hiện tại:** chưa có schema hoặc migration; ADR-003 vẫn `PROPOSED`. `.gitignore` hiện đã bỏ qua `*.db`, `*.sqlite`, `*.sqlite3`.
+**Hiện tại (2026-12-21):** SQLite schema trong `src/logimind/backend/db.py` (schema_migrations v1, datasets, allocation_runs, allocation_results, foreign key/unique/check/index); dùng `sqlite3` trực tiếp; ADR-003 `ACCEPTED`; `.gitignore` bỏ qua file database.
 
 ### 5.5. Frontend
 
@@ -148,7 +150,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Phân bổ, phân rã chi phí, mức sử dụng và trạng thái chỉ dùng trường Policy A đã ghi (một kho mỗi đơn)
 - [ ] Luồng E2E được ghi cho TV6
 
-**Hiện tại:** chưa có file frontend hoặc package manifest.
+**Hiện tại (2026-12-21):** frontend trong `src/frontend/` gọi API thật (`services/api.js`), build Vite thành công, có loading/error/empty states, chọn thuật toán và lịch sử; chưa có E2E trình duyệt tự động/TypeScript.
 
 ### 5.6. Xuyên suốt
 
@@ -158,7 +160,7 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 - [ ] Trạng thái tài liệu khớp trạng thái triển khai
 - [ ] CI chạy test và được yêu cầu trước khi merge
 
-**Hiện tại:** CI chạy kiểm tra vệ sinh và job test TV2; required-status-check chưa được bật.
+**Hiện tại (2026-12-21):** CI có 4 job (hygiene, TV2 dataset/feasibility, ruff + pytest, frontend build); required-status-check cần cấu hình trên GitHub.
 
 ---
 
@@ -181,14 +183,14 @@ Dùng checklist này tại G1–G5. "Hiện tại" phản ánh repository trong 
 
 | Module | Sẵn sàng tích hợp? | Lý do |
 | :--- | :--- | :--- |
-| Mô hình TV1 | **Một phần** | Policy A đã ghi và tài liệu đầy đủ; chờ nhóm xác nhận và sign-off tham số |
-| Dữ liệu TV2 | **Có** | Schema, từ điển, mười fixture, validator, generator, bộ kiểm chứng và 60 test đã merge; TV3/TV5 cần xác nhận nạp sạch |
-| Bộ giải TV3 | **Không** | Chưa có cài đặt hoặc adapter |
-| Backend TV5 | **Không** | Chưa có API hoặc cơ sở dữ liệu |
-| Frontend TV4 | **Không** | Chưa có cài đặt |
-| Harness TV6 | **Một phần** | Có bộ test dữ liệu TV2 và hai job CI; chưa có test bộ giải/API/E2E |
+| Mô hình TV1 | **Có** (trong repo) | Policy A, requirements và mathematical model đồng bộ, đã được implementation tuân thủ |
+| Dữ liệu TV2 | **Có** | Schema, từ điển, mười fixture, validator, generator, bộ kiểm chứng và 60 test |
+| Bộ giải TV3 | **Có** | Baseline/MILP SciPy/HiGHS, adapter `optimize()`, 54 test và benchmark |
+| Backend TV5 | **Có** | FastAPI, SQLite `sqlite3`, history endpoints, 24 test |
+| Frontend TV4 | **Có** (thiếu E2E trình duyệt) | React + Vite gọi API thật, build thành công |
+| Harness TV6 | **Có** | 141 test, CI 4 job, báo cáo audit và benchmark |
 
-**Kết luận:** TV2 đã sẵn sàng làm đầu vào tích hợp; TV3, TV4, TV5 chưa sẵn sàng. Prototype cũ `scripts/validate_orders.py` không triển khai hợp đồng đã ghi và không thuộc module nào.
+**Kết luận (2026-12-21):** TV1–TV5 đã sẵn sàng tích hợp trong repository; còn lại E2E trình duyệt tự động, TypeScript/coverage và sign-off quy trình ngoài repository. Prototype cũ `scripts/validate_orders.py` vẫn không thuộc module Policy A.
 
 ---
 

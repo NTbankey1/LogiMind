@@ -1,5 +1,7 @@
 # Hướng dẫn tích hợp & bàn giao module: LogiMind
 
+> **Trạng thái cập nhật 2026-12-21:** Các module TV1–TV5 đã được triển khai trong repository và kiểm chứng bằng 141 test; xem [`reports/audit/`](../reports/audit/) và [`project-status.md`](project-management/project-status.md). Các mục đánh dấu `[ ]` còn lại dưới đây phản ánh phần chưa hoàn tất (E2E trình duyệt, sign-off ngoài repository).
+
 ## 1. Tổng quan & nguyên tắc bàn giao
 
 Để 6 thành viên (TV1 đến TV6) làm việc song song mà không chặn nhau hoặc tạo nghẽn tích hợp, quá trình phát triển được điều hành bằng **hợp đồng bàn giao tường minh**.
@@ -44,12 +46,12 @@ Khi một vai trò hoàn thành mốc, họ phải kiểm tra và công bố che
 
 ### 3.1. TV1 (Mô hình toán học) $\to$ TV3 & TV2
 
-- [ ] **Hạng mục:** `docs/mathematical-model.md` được hình thức hóa đầy đủ.
-- [ ] **Đầu vào & tham số:** ký hiệu chỉ số rõ ràng, đơn vị và biên của tham số.
-- [ ] **Ràng buộc:** phương trình toán học không mơ hồ cho công suất, tồn kho theo SKU và gán một kho cho mỗi đơn.
-- [ ] **Chính sách không khả thi:** quy tắc cụ thể khi cầu vượt cung dưới Policy A (kết quả không khả thi; không có penalty cho đơn chưa gán).
-- [ ] **Kiểm chứng:** có kiểm chứng thủ công trên ví dụ nhỏ 2 kho.
-- [ ] **Phối hợp hạ nguồn:** đã hoàn tất buổi walkthrough với TV3 và TV2.
+- [x] **Hạng mục:** `docs/mathematical-model.md` được hình thức hóa đầy đủ.
+- [x] **Đầu vào & tham số:** ký hiệu chỉ số rõ ràng, đơn vị và biên của tham số.
+- [x] **Ràng buộc:** phương trình toán học không mơ hồ cho công suất, tồn kho theo SKU và gán một kho cho mỗi đơn.
+- [x] **Chính sách không khả thi:** quy tắc cụ thể khi cầu vượt cung dưới Policy A (kết quả không khả thi; không có penalty cho đơn chưa gán).
+- [x] **Kiểm chứng:** có kiểm chứng thủ công trên ví dụ nhỏ 2 kho.
+- [ ] **Phối hợp hạ nguồn:** đã hoàn tất buổi walkthrough với TV3 và TV2 (sign-off ngoài repository).
 
 ---
 
@@ -62,54 +64,53 @@ Khi một vai trò hoàn thành mốc, họ phải kiểm tra và công bố che
 - [x] **Generator:** `scripts/generate_dataset.py` sinh bộ dữ liệu tất định, khả thi theo cách dựng.
 - [x] **Hạn chế đã biết:** các fixture cố ý không khả thi được ghi tại `data/README.md`.
 - [x] **Test tự động:** `tests/test_datasets.py` (60 test).
-- [ ] **Phối hợp hạ nguồn:** TV3 và TV5 đã xác nhận bộ dữ liệu nạp sạch trong môi trường của họ.
+- [x] **Phối hợp hạ nguồn:** TV3/TV5 dùng cùng canonical validator và test trên fixture chuẩn; xác nhận ngoài repository vẫn khuyến nghị.
 
 ---
 
 ### 3.3. TV3 (Thuật toán) $\to$ TV5 & TV6
 
-- [ ] **Hạng mục:** module thuật toán trong `src/logimind/algorithms/`, cung cấp callable chuẩn:
-  `solve_allocation(problem_data: ProblemInput, algorithm: str) -> SolutionOutput`.
-- [ ] **Tuân thủ Policy A:** mỗi đơn được gán cho đúng một kho và giao đầy đủ; không có phương án dự phòng tách đơn hoặc bỏ đơn.
-- [ ] **Cài đặt Baseline:** heuristic greedy hoặc kho gần nhất hoạt động đầy đủ.
-- [ ] **Cài đặt MILP:** mô hình bộ giải được dựng, đặt biên và kiểm thử.
-- [ ] **Ngữ nghĩa trạng thái:** trả `OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, `NO_SOLUTION_FOUND` hoặc `ERROR` theo [Hợp đồng API §5](api-contract.md#5-solver-status-semantics-and-timeout-handling).
-- [ ] **Tái lập:** bộ giải cho kết quả tất định trên cùng seed/đầu vào.
-- [ ] **Minh chứng benchmark:** log thực thi cho thấy chi phí MILP $\le$ chi phí Baseline trên bộ dữ liệu mẫu.
-- [ ] **Unit test:** test có độ bao phủ cao trong `tests/unit/`, chạy pass.
+- [x] **Hạng mục:** module thuật toán trong `src/logimind/algorithms/`, cung cấp callable `optimize(dataset, algorithm, time_limit_seconds=...)` (tên thực tế thay cho đề xuất `solve_allocation`).
+- [x] **Tuân thủ Policy A:** mỗi đơn được gán cho đúng một kho và giao đầy đủ; không có phương án dự phòng tách đơn hoặc bỏ đơn.
+- [x] **Cài đặt Baseline:** greedy deterministic theo `(order_id)` và `(shipping_cost, warehouse_id)`.
+- [x] **Cài đặt MILP:** SciPy/HiGHS, biến nhị phân trên cặp hợp lệ E, ràng buộc giao đủ/tồn kho/công suất.
+- [x] **Ngữ nghĩa trạng thái:** trả `OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, `NO_SOLUTION_FOUND` hoặc `ERROR` theo [Hợp đồng API §5](api-contract.md#5-solver-status-semantics-and-timeout-handling).
+- [x] **Tái lập:** bộ giải tất định trên cùng đầu vào.
+- [x] **Minh chứng benchmark:** [`reports/optimization/benchmark.md`](../reports/optimization/benchmark.md) cho thấy chi phí MILP ≤ Baseline khi cả hai có nghiệm.
+- [x] **Unit test:** 54 test trong `tests/algorithms/`, chạy pass (gồm randomized đối chiếu vét cạn).
 
 ---
 
 ### 3.4. TV4 (Frontend) $\to$ TV5 & TV6
 
-- [ ] **Hạng mục:** dashboard UI trong `frontend/` (hoặc thư mục web client).
-- [ ] **Mock API:** frontend chạy được với JSON server mock tuân theo `docs/api-contract.md`.
-- [ ] **Thành phần trực quan:**
-  - Chọn/tải lên lô đơn hàng.
-  - Biểu đồ so sánh chi phí (Baseline và MILP).
-  - Đồng hồ mức sử dụng công suất kho.
-  - Chi tiết gán đơn cho kho.
-- [ ] **Thiết kế responsive:** hoạt động trên độ phân giải laptop tiêu chuẩn.
-- [ ] **Phối hợp hạ nguồn:** endpoint đã được kiểm chứng với backend thật của TV5.
+- [x] **Hạng mục:** dashboard UI trong `src/frontend/`.
+- [x] **API contract:** frontend gọi trực tiếp API thật (`services/api.js`), không dùng mock hardcoded; `VITE_API_BASE_URL`/Vite proxy cấu hình được.
+- [x] **Thành phần trực quan:**
+  - Chọn dataset và thuật toán (`COMPARE`/`BASELINE`/`MILP`).
+  - Biểu đồ so sánh chi phí và bảng trạng thái Baseline/MILP.
+  - Thống kê năng lực/công suất kho.
+  - Chi tiết gán đơn cho kho và lịch sử từ SQLite.
+- [x] **Thiết kế responsive:** CSS breakpoint 1100px/760px; đã chụp demo mobile.
+- [x] **Phối hợp hạ nguồn:** gọi API thật của backend TV5; E2E trình duyệt tự động chưa có (`tests/e2e` hiện kiểm chứng qua API/DB).
 
 ---
 
 ### 3.5. TV5 (Backend & cơ sở dữ liệu) $\to$ TV4 & TV6
 
-- [ ] **Hạng mục:** ứng dụng REST API trong `src/logimind/backend/` và model cơ sở dữ liệu SQLite.
-- [ ] **Tuân thủ hợp đồng:** endpoint bám sát `docs/api-contract.md`; bộ dữ liệu inline hợp lệ theo JSON Schema chuẩn.
-- [ ] **Tích hợp bộ giải:** backend gọi được engine của TV3 với giới hạn timeout phù hợp.
-- [ ] **Lưu trữ:** lịch sử chạy và phương án phân bổ được lưu và đọc lại từ SQLite.
-- [ ] **Xử lý lỗi/trạng thái:** trả HTTP `400` cho lỗi kiểm tra, `422` cho `INFEASIBLE` đã chứng minh, và `200` với `OPTIMAL`/`FEASIBLE`/`NO_SOLUTION_FOUND` cho các lần tính hoàn tất. Hết thời gian bộ giải **không** trả `504`.
-- [ ] **Cấu trúc phản hồi:** một `warehouse_id` cho mỗi đơn; mức sử dụng tính theo số đơn qua `capacity_orders`; không có trường split/penalty/handling.
-- [ ] **Script chạy cục bộ:** lệnh khởi động server được ghi tài liệu (ví dụ `uvicorn logimind.backend.main:app`).
+- [x] **Hạng mục:** ứng dụng REST API trong `src/logimind/backend/` và SQLite (`sqlite3` trực tiếp).
+- [x] **Tuân thủ hợp đồng:** endpoint bám sát `docs/api-contract.md`; inline dataset đi qua canonical validator trước khi lưu/giải.
+- [x] **Tích hợp bộ giải:** backend gọi `logimind.algorithms.optimize` với `parameters.time_limit_seconds`.
+- [x] **Lưu trữ:** dataset/run/allocation được lưu và đọc lại qua `GET /api/v1/runs` và `/runs/{run_id}`.
+- [x] **Xử lý lỗi/trạng thái:** `400` validation, `422` INFEASIBLE, `200` OPTIMAL/FEASIBLE/NO_SOLUTION_FOUND, `500` solver error, `404` not found; timeout không trả `504`.
+- [x] **Cấu trúc phản hồi:** một `warehouse_id` mỗi đơn, utilization theo `capacity_orders`, không có trường split/penalty/handling.
+- [x] **Script chạy cục bộ:** `PYTHONPATH=src uvicorn logimind.backend.main:app --host 127.0.0.1 --port 8000` (hoặc cổng khác) được ghi trong README.
 
 ---
 
 ### 3.6. TV6 (Tích hợp, kiểm thử & báo cáo) $\to$ Nhóm & giảng viên
 
 - [ ] **Hạng mục:** bộ kiểm thử tự động (`tests/`), workflow kiểm chứng, báo cáo thuyết trình cuối kỳ.
-- [ ] **Bộ E2E:** script tự động chạy: Seed Data $\to$ Backend API $\to$ Solver $\to$ kiểm chứng Database.
-- [ ] **Test lỗi & không khả thi:** bao phủ toàn bộ edge case trong `docs/testing-strategy.md`.
-- [ ] **CI pass:** GitHub Actions CI xanh trên `main`.
-- [ ] **Hướng dẫn demo:** kịch bản walkthrough từng bước cho buổi bảo vệ trước giảng viên.
+- [x] **Bộ E2E (API/DB):** `tests/e2e/test_e2e_workflow.py` chạy Seed Data → Backend API → Solver → kiểm chứng Database. E2E trình duyệt tự động vẫn chưa có.
+- [x] **Test lỗi & không khả thi:** edge case trong `docs/testing-strategy.md` được bao phủ bởi `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/` và `tests/e2e/`.
+- [ ] **CI pass:** cấu hình 4 job đã có; trạng thái xanh trên GitHub cần xác nhận khi mở PR (không tự merge).
+- [x] **Hướng dẫn demo:** README §12 và `docs/audit/ui-demo/` (ảnh/video demo).

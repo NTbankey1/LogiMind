@@ -2,7 +2,9 @@
 
 ## Trạng thái
 
-PROPOSED
+SUPERSEDED — thay bởi [ADR-005](0005-use-scipy-highs-milp-solver.md) (2026-12-21).
+
+> **Ghi chú lịch sử:** phần quyết định bên dưới là đề xuất ban đầu (PuLP/CBC) và chưa từng được triển khai. Implementation thực tế trong `src/logimind/algorithms/milp/` dùng `scipy.optimize.milp` với backend HiGHS; xem ADR-005 để biết quyết định hiện hành và bằng chứng.
 
 ## Bối cảnh
 

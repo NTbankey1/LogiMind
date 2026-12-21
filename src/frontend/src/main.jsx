@@ -36,7 +36,9 @@ import {
   fetchDatasets,
   fetchDatasetDetail,
   fetchHealth,
+  fetchRuns,
   runCompareAllocation,
+  runSingleAllocation,
 } from './services/api';
 
 const fmt = (n) =>
@@ -58,8 +60,20 @@ function App() {
 
   const [running, setRunning] = useState(false);
   const [runError, setRunError] = useState('');
+  const [algorithm, setAlgorithm] = useState('COMPARE');
   const [compareResult, setCompareResult] = useState(null);
   const [historyList, setHistoryList] = useState([]);
+  const [historyError, setHistoryError] = useState('');
+
+  async function refreshHistory() {
+    try {
+      const list = await fetchRuns(50);
+      setHistoryList(Array.isArray(list) ? list : []);
+      setHistoryError('');
+    } catch (err) {
+      setHistoryError(err.message || 'Không tải được lịch sử từ Backend');
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -74,10 +88,11 @@ function App() {
         const items = Array.isArray(list) ? list : [];
         setDatasets(items);
         const preferred =
-          items.find((d) => d.dataset_id === 'sample_small') || items[0];
+          items.find((d) => d.dataset_id === 'sample-small') || items[0];
         if (preferred) {
           setSelectedId(preferred.dataset_id);
         }
+        refreshHistory();
       } catch (err) {
         if (!active) return;
         setBackendOk(false);
@@ -95,6 +110,7 @@ function App() {
   useEffect(() => {
     if (!selectedId) return;
     let active = true;
+    setDataset(null);
     setCompareResult(null);
     setRunError('');
     fetchDatasetDetail(selectedId)
@@ -114,22 +130,29 @@ function App() {
     setRunning(true);
     setRunError('');
     try {
-      const res = await runCompareAllocation(selectedId, 30);
+      let res;
+      if (algorithm === 'COMPARE') {
+        res = await runCompareAllocation(selectedId, 30);
+      } else {
+        const single = await runSingleAllocation(selectedId, algorithm, 30);
+        res = {
+          dataset_id: selectedId,
+          policy: 'A',
+          baseline: algorithm === 'BASELINE' ? single : null,
+          milp: algorithm === 'MILP' ? single : null,
+          comparison: {
+            cost_savings_absolute: null,
+            cost_savings_pct: null,
+          },
+        };
+      }
       setCompareResult(res);
-      setHistoryList((prev) => [
-        {
-          id: `${selectedId}-${Date.now()}`,
-          datasetId: selectedId,
-          time: new Date().toLocaleTimeString('vi-VN'),
-          baselineStatus: res?.baseline?.status,
-          milpStatus: res?.milp?.status,
-          milpCost: res?.milp?.shipping_cost,
-        },
-        ...prev,
-      ]);
     } catch (err) {
-      setRunError(err.message || 'Lỗi khi chạy tối ưu');
+      setRunError(
+        err.code ? `[${err.code}] ${err.message}` : err.message || 'Lỗi khi chạy tối ưu'
+      );
     } finally {
+      await refreshHistory();
       setRunning(false);
     }
   }
@@ -138,6 +161,7 @@ function App() {
   const orders = dataset?.orders || [];
   const milpData = compareResult?.milp || null;
   const baselineData = compareResult?.baseline || null;
+  const detailData = milpData || baselineData;
 
   const skuCount = useMemo(() => {
     const skus = new Set();
@@ -166,9 +190,10 @@ function App() {
     ['Lịch sử', History],
   ];
 
-  const assignedCount = milpData?.assigned_orders ?? milpData?.summary?.assigned_orders ?? 0;
-  const unassignedCount = milpData
-    ? (milpData.summary?.unassigned_orders ?? Math.max(0, orders.length - assignedCount))
+  const activeData = milpData || baselineData;
+  const assignedCount = activeData?.assigned_orders ?? activeData?.summary?.assigned_orders ?? 0;
+  const unassignedCount = activeData
+    ? (activeData.summary?.unassigned_orders ?? Math.max(0, orders.length - assignedCount))
     : orders.length;
 
   const stats = [
@@ -176,9 +201,9 @@ function App() {
     { label: 'Số kho vận hành', value: warehouses.length, sub: 'Kho trong dataset', icon: Warehouse },
     { label: 'Tổng SKU', value: skuCount, sub: 'Danh mục sản phẩm', icon: Package },
     {
-      label: 'Đơn chưa phân bổ (MILP)',
+      label: 'Đơn chưa phân bổ',
       value: unassignedCount,
-      sub: milpData ? `Trạng thái: ${milpData.status}` : 'Chưa chạy tối ưu',
+      sub: activeData ? `Trạng thái: ${activeData.status}` : 'Chưa chạy tối ưu',
       icon: Truck,
     },
   ];
@@ -223,7 +248,11 @@ function App() {
 
       <main className="main">
         <header className="topbar">
-          <button className="mobilebtn" onClick={() => setMobile(!mobile)}>
+          <button
+            className="mobilebtn"
+            aria-label="Mở menu điều hướng"
+            onClick={() => setMobile(!mobile)}
+          >
             <Menu />
           </button>
           <div className="crumb">
@@ -292,17 +321,44 @@ function App() {
                 <div>
                   <b>Chạy tối ưu phân bổ ({selectedId})</b>
                   <p>
-                    Gọi trực tiếp Backend `/api/v1/allocations/compare` để so sánh Baseline và MILP.
+                    Gọi trực tiếp Backend `/api/v1/allocations/compare` hoặc `/allocations/run`
+                    theo thuật toán được chọn.
                   </p>
                 </div>
-                <button
-                  className="primary runbtn"
-                  disabled={running || !selectedId}
-                  onClick={handleRunOptimization}
+                <div
+                  style={{
+                    marginLeft: 'auto',
+                    display: 'flex',
+                    gap: 10,
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                  }}
                 >
-                  <Play size={17} fill="currentColor" />{' '}
-                  {running ? 'Đang chạy...' : 'Chạy tối ưu'}
-                </button>
+                  <select
+                    aria-label="Chọn thuật toán"
+                    value={algorithm}
+                    onChange={(e) => setAlgorithm(e.target.value)}
+                    style={{
+                      padding: '9px 10px',
+                      borderRadius: 8,
+                      border: 0,
+                      fontSize: 12,
+                    }}
+                  >
+                    <option value="COMPARE">So sánh Baseline + MILP</option>
+                    <option value="MILP">Chỉ MILP</option>
+                    <option value="BASELINE">Chỉ Baseline</option>
+                  </select>
+                  <button
+                    className="primary runbtn"
+                    style={{ marginLeft: 0 }}
+                    disabled={running || !selectedId}
+                    onClick={handleRunOptimization}
+                  >
+                    <Play size={17} fill="currentColor" />{' '}
+                    {running ? 'Đang chạy...' : 'Chạy tối ưu'}
+                  </button>
+                </div>
               </div>
 
               {runError && (
@@ -369,11 +425,13 @@ function App() {
                   <div className="panel">
                     <div className="panelhead">
                       <div>
-                        <h3>Chi tiết phân bổ MILP</h3>
+                        <h3>
+                          Chi tiết phân bổ {milpData ? 'MILP' : baselineData ? 'Baseline' : ''}
+                        </h3>
                         <small>Kho được gán cho từng đơn hàng</small>
                       </div>
                     </div>
-                    <Assignments data={milpData?.allocations || []} />
+                    <Assignments data={detailData?.allocations || []} />
                   </div>
                 </>
               )}
@@ -385,7 +443,11 @@ function App() {
           ) : page === 'Báo cáo' ? (
             <Reports compareResult={compareResult} totalOrders={orders.length} />
           ) : page === 'Lịch sử' ? (
-            <HistoryPage historyList={historyList} />
+            <HistoryPage
+              historyList={historyList}
+              historyError={historyError}
+              refreshHistory={refreshHistory}
+            />
           ) : (
             <>
               <div className="stats">
@@ -453,6 +515,8 @@ function App() {
   );
 }
 
+const costOf = (r) => r?.shipping_cost ?? r?.summary?.shipping_cost ?? null;
+
 function Metrics({ r, totalOrders, totalWarehouses }) {
   const assigned = r?.assigned_orders ?? r?.summary?.assigned_orders ?? 0;
   const percent = totalOrders ? Math.round((assigned / totalOrders) * 100) : 0;
@@ -474,7 +538,7 @@ function Metrics({ r, totalOrders, totalWarehouses }) {
       </div>
       <div>
         <small>Tổng chi phí vận chuyển</small>
-        <b>{fmt(r?.shipping_cost)}</b>
+        <b>{fmt(costOf(r))}</b>
       </div>
       <div>
         <small>Kho sử dụng</small>
@@ -482,14 +546,26 @@ function Metrics({ r, totalOrders, totalWarehouses }) {
           {usedWh}/{totalWarehouses}
         </b>
       </div>
+      <div>
+        <small>Lý do kết thúc</small>
+        <b style={{ fontSize: 13 }}>{r?.termination_reason || '—'}</b>
+      </div>
     </div>
   );
 }
 
 function Compare({ base, milp, totalOrders }) {
-  const a = base?.shipping_cost;
-  const b = milp?.shipping_cost;
+  const a = costOf(base);
+  const b = costOf(milp);
   const saved = a != null && b != null && a > 0 ? ((a - b) / a) * 100 : null;
+  const savedLabel =
+    saved === null
+      ? null
+      : Math.abs(saved) < 0.05
+      ? '0%'
+      : saved > 0
+      ? `−${saved.toFixed(1)}%`
+      : `+${Math.abs(saved).toFixed(1)}%`;
   return (
     <div className="comparetable">
       <div className="compare-row compare-header">
@@ -507,12 +583,13 @@ function Compare({ base, milp, totalOrders }) {
         <b>{fmt(a)}</b>
         <b>
           {fmt(b)}{' '}
-          {saved !== null && (
-            <span className="saving">
-              {saved >= 0 ? `−${saved.toFixed(1)}%` : `+${Math.abs(saved).toFixed(1)}%`}
-            </span>
-          )}
+          {savedLabel !== null && <span className="saving">{savedLabel}</span>}
         </b>
+      </div>
+      <div className="compare-row">
+        <span>Lý do kết thúc</span>
+        <b>{base?.termination_reason || '—'}</b>
+        <b>{milp?.termination_reason || '—'}</b>
       </div>
       <div className="compare-row">
         <span>Đơn được đáp ứng</span>
@@ -683,24 +760,36 @@ function Reports({ compareResult, totalOrders }) {
   );
 }
 
-function HistoryPage({ historyList }) {
+function HistoryPage({ historyList, historyError, refreshHistory }) {
+  const statusClass = (status) => {
+    if (status === 'OPTIMAL' || status === 'FEASIBLE') return 'green';
+    if (status === 'NO_SOLUTION_FOUND') return 'amber';
+    return 'gray';
+  };
   return (
     <div className="panel">
       <div className="panelhead">
         <div>
           <h3>Lịch sử chạy tối ưu</h3>
-          <small>Các phiên chạy trong trình duyệt hiện tại</small>
+          <small>Các lần chạy được lưu trong SQLite qua Backend API</small>
         </div>
+        <button className="outline" onClick={() => refreshHistory()}>
+          <RefreshCw size={15} /> Tải lại
+        </button>
       </div>
+      {historyError && (
+        <div className="panel" style={{ borderColor: '#ef4444', marginBottom: 16 }}>
+          <AlertTriangle size={18} color="#ef4444" /> <b>Lỗi lịch sử:</b> {historyError}
+        </div>
+      )}
       {historyList.length ? (
         historyList.map((h) => (
-          <div className="historyrow" key={h.id}>
-            <span className="tag green">
-              <CheckCircle2 /> {h.milpStatus}
-            </span>
-            <b>{h.datasetId}</b>
+          <div className="historyrow" key={h.run_id}>
+            <span className={`tag ${statusClass(h.status)}`}>{h.status}</span>
+            <b>{h.dataset_id || '—'}</b>
             <small>
-              {h.time} · MILP: {fmt(h.milpCost)}
+              {h.algorithm} · {h.created_at || '—'} · Chi phí: {fmt(h.shipping_cost)} ·{' '}
+              {h.termination_reason || '—'}
             </small>
           </div>
         ))

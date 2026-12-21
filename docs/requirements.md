@@ -15,7 +15,7 @@ Chọn kho rẻ nhất cho từng đơn có thể chiếm hết nguồn lực m�
 | Nội dung | Quy tắc áp dụng |
 |---|---|
 | Chính sách | A, bắt buộc giao đủ mọi đơn |
-| Số kho | 2–3 kho trong một đợt |
+| Số kho | Ít nhất 1 kho trong một đợt; cấu hình tiêu biểu 2–3 kho, benchmark hiện có 4 và 8 kho (generator cho phép `>= 1`) |
 | Đơn hàng | Có thể gồm nhiều mặt hàng; không tách một đơn giữa nhiều kho |
 | Tồn kho | Cố định theo lượng khả dụng đầu đợt; không nhập thêm hoặc chuyển kho trong đợt |
 | Công suất | Số đơn tối đa một kho xử lý; mỗi đơn chiếm 1 đơn vị |
@@ -37,17 +37,18 @@ Lưu `money_unit` cùng dữ liệu chạy và dùng một đơn vị cho toàn 
 
 ## 4. Dữ liệu đầu vào
 
-Tên trường dưới đây là quy ước bàn giao đề xuất cho TV2, TV3 và TV5; cần đối chiếu khi tích hợp với mã nguồn.
+Tên trường dưới đây thống nhất với canonical schema [`data/schema/dataset.schema.json`](../data/schema/dataset.schema.json) và [`docs/data-dictionary.md`](data-dictionary.md) đang được implementation sử dụng.
 
-| Dữ liệu | Trường | Ý nghĩa |
+| Dữ liệu | Trường canonical | Ý nghĩa |
 |---|---|---|
-| Đơn hàng | `order_id` | Mã đơn duy nhất |
-| Dòng hàng | `order_id`, `sku_id`, `quantity` | Nhu cầu từng mặt hàng của đơn |
-| Kho | `warehouse_id`, `capacity` | Mã kho và số đơn tối đa trong đợt |
-| Danh mục hàng | `sku_id` | Mã mặt hàng |
-| Tồn kho | `warehouse_id`, `sku_id`, `stock` | Lượng khả dụng đầu đợt |
-| Chi phí | `order_id`, `warehouse_id`, `shipping_cost` | Chi phí giao nguyên đơn từ kho |
-| Cấu hình | `policy`, `money_unit`, `time_limit_seconds`, `seed` | `policy = A`, đơn vị tiền, thời gian tối đa và seed nếu sinh dữ liệu |
+| Đơn hàng | `orders[].order_id` | Mã đơn duy nhất |
+| Dòng hàng | `orders[].items{sku_id: quantity}` | Nhu cầu từng mặt hàng của đơn (số nguyên dương) |
+| Kho | `warehouses[].warehouse_id`, `capacity_orders` | Mã kho và số đơn tối đa trong đợt |
+| Danh mục hàng | `skus[].sku_id` | Mã mặt hàng |
+| Tồn kho | `warehouses[].inventory{sku_id: stock}` | Lượng khả dụng đầu đợt (đủ mọi SKU, `0` nếu không có) |
+| Chi phí | `orders[].shipping_costs{warehouse_id: cost}` | Chi phí giao nguyên đơn từ kho; thiếu key nghĩa là không có tuyến |
+| Cấu hình | `policy` (`"A"`), `schema_version` (`"1.0"`), `metadata.seed` (khi sinh dữ liệu), `parameters.time_limit_seconds` (khi chạy API) | Chính sách, phiên bản schema, seed và giới hạn thời gian |
+| Đơn vị tiền | Mô tả trong `description` của dataset (schema v1.0 không có trường `money_unit` riêng) | Đơn vị áp dụng cho toàn bộ ma trận chi phí và kết quả |
 
 ### Kiểm tra dữ liệu
 
@@ -58,7 +59,7 @@ Tên trường dưới đây là quy ước bàn giao đề xuất cho TV2, TV3 
 5. Bảng tồn phải ghi rõ mọi cặp kho–mặt hàng trong phạm vi dữ liệu; không có hàng phải ghi 0.
 6. Cặp đơn–kho thiếu chi phí được loại khỏi lựa chọn và có cảnh báo. Không tự điền bằng 0. Quy tắc này giữ cách xử lý đã đề xuất trong bản TV1; cần thống nhất với bộ nạp dữ liệu khi tích hợp.
 7. Nhu cầu vượt nguồn lực là tình huống không khả thi có thể kiểm chứng, không phải lỗi định dạng.
-8. Tập đơn rỗng trả thông báo không có đơn để xử lý; không tính tỷ lệ bằng phép chia cho 0. Thực nghiệm đánh giá dùng ít nhất một đơn.
+8. Canonical schema yêu cầu mỗi dataset có ít nhất 1 đơn, 1 kho và 1 SKU; dataset rỗng bị từ chối với `VALIDATION_ERROR` (không chạy và không chia cho 0). Thực nghiệm đánh giá dùng ít nhất một đơn.
 
 ## 5. Yêu cầu chức năng
 
@@ -82,11 +83,10 @@ Xuất CSV/Excel, tách đơn, tải xử lý theo khối lượng và phí mở
 | `OPTIMAL` | Có phương án đầy đủ và đã chứng minh chi phí tối ưu | Hiển thị phân bổ và chi phí |
 | `FEASIBLE` | Có phương án đầy đủ, chưa chứng minh tối ưu | Hiển thị phương án hợp lệ tốt nhất tìm được |
 | `INFEASIBLE` | Đã chứng minh không thể giao đủ đơn | Thông báo không khả thi; có thể kèm điều kiện chứng minh |
-| `NO_SOLUTION_FOUND` | Bộ giải chưa tìm được phương án đầy đủ và chưa chứng minh vô nghiệm | Ghi rõ lý do dừng, không kết luận không khả thi |
-| `BASELINE_FAILED` | Baseline tham lam không giao được hết đơn | Thông báo phương pháp chưa tìm được phương án đầy đủ, vẫn có thể chạy MILP |
+| `NO_SOLUTION_FOUND` | Bộ giải chưa tìm được phương án đầy đủ và chưa chứng minh vô nghiệm; hoặc Baseline tham lam không giao được hết đơn (`termination_reason = BASELINE_FAILED`) | Ghi rõ lý do dừng, không kết luận không khả thi |
 | `ERROR` | Lỗi dữ liệu, dựng mô hình hoặc thực thi | Thông báo lỗi để kiểm tra |
 
-Baseline chỉ có thể báo `FEASIBLE` hoặc `BASELINE_FAILED` khi thuật toán chạy bình thường; không tự chứng nhận tối ưu. Các gán đơn tạm thời khi Baseline thất bại chỉ dùng chẩn đoán, không phải phương án hoàn thành và không dùng chi phí phần này để so với lời giải đầy đủ của MILP.
+Baseline chỉ có thể báo `FEASIBLE` (`termination_reason = HEURISTIC_COMPLETE`) hoặc `NO_SOLUTION_FOUND` với `termination_reason = BASELINE_FAILED` khi thuật toán chạy bình thường; không tự chứng nhận tối ưu và không báo `INFEASIBLE`. Các gán đơn tạm thời khi Baseline thất bại chỉ dùng chẩn đoán, không phải phương án hoàn thành và không dùng chi phí phần này để so với lời giải đầy đủ của MILP.
 
 Nếu không có phương án đầy đủ, `shipping_cost` và `objective_value` của kết quả chính để `null`, không gán 0. Chỉ bộ giải hoặc phép kiểm chứng độc lập có bằng chứng mới được kết luận `INFEASIBLE`.
 

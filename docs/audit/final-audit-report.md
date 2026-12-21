@@ -1,4 +1,6 @@
-# Final Audit Report — LogiMind
+# Final Audit Report — LogiMind (2026-12-07, lịch sử)
+
+> **Tài liệu lịch sử:** báo cáo này phản ánh trạng thái ngày 2026-12-07. Báo cáo hoàn thành hiện hành nằm tại [`reports/audit/FINAL_COMPLETION_REPORT.md`](../../reports/audit/FINAL_COMPLETION_REPORT.md) và [`reports/audit/IMPLEMENTATION_LOG.md`](../../reports/audit/IMPLEMENTATION_LOG.md).
 
 Ngày hoàn thành: 2026-12-07
 
