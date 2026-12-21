@@ -3,47 +3,312 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LogiMind UI Demo</title>
+<title>LogiMind UI Demo — 2026-12-21</title>
 <style>
-  :root { color-scheme: light; }
-  body { font-family: Inter, system-ui, sans-serif; margin: 0; padding: 32px; background: #f5f7fb; color: #18253b; }
-  h1 { margin: 0 0 6px; font-size: 24px; }
-  p.sub { margin: 0 0 28px; color: #66748a; }
-  h2 { font-size: 15px; margin: 28px 0 10px; }
-  figure { margin: 0 0 26px; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; padding: 12px; }
-  figure img, figure video { width: 100%; height: auto; border-radius: 8px; display: block; }
-  figcaption { font-size: 12px; color: #66748a; padding: 8px 2px 0; }
-  .video { max-width: 1100px; }
+  :root { --navy: #0b1220; --blue: #2563eb; --teal: #0d9488; --ink: #18253b; --muted: #64748b; --line: #e2e8f0; --bg: #f4f6fa; --card: #ffffff; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .hero { background: linear-gradient(135deg, #090e1a 0%, #101b33 55%, #12324a 100%); color: #eef4ff; padding: 44px 24px 56px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 700; color: #7dd3fc; margin: 0 0 10px; }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.02em; }
+  .lead { margin: 0; max-width: 760px; color: #c7d5ea; font-size: 15px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); color: #e6f0ff; border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+  .badge.ok { border-color: rgba(52,211,153,.4); background: rgba(16,185,129,.14); color: #a7f3d0; }
+  main { padding: 28px 24px 64px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: -36px 0 30px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 24px rgba(15,23,42,.05); }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+  .stat .value { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .video { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 10px 24px rgba(15,23,42,.04); margin-bottom: 34px; }
+  .video h2 { margin: 0 0 4px; font-size: 17px; }
+  .video p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  video { width: 100%; border-radius: 10px; background: #020617; display: block; }
+  .group { margin: 0 0 36px; }
+  .group h2 { font-size: 18px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,23,42,.04); display: flex; flex-direction: column; }
+  .shot { position: relative; border: 0; padding: 0; margin: 0; background: #0f172a; cursor: zoom-in; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform .2s ease; }
+  .shot:hover img { transform: scale(1.02); }
+  .zoom { position: absolute; right: 10px; bottom: 10px; background: rgba(2,6,23,.72); color: #fff; font-size: 11px; border-radius: 999px; padding: 4px 9px; opacity: 0; transition: opacity .15s ease; }
+  .shot:hover .zoom, .shot:focus-visible .zoom { opacity: 1; }
+  .card figcaption { padding: 13px 15px 15px; font-size: 12px; color: #475569; }
+  .card figcaption strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+  .card figcaption p { margin: 0; }
+  .card .num { float: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--blue); font-weight: 700; margin-left: 8px; }
+  .foot { border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; }
+  a { color: var(--blue); }
+  dialog.lightbox { border: 0; padding: 0; margin: auto; max-width: min(1320px, 96vw); width: 100%; background: transparent; color: #fff; }
+  dialog.lightbox::backdrop { background: rgba(2,6,23,.82); backdrop-filter: blur(3px); }
+  .lb-box { background: #0b1220; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(255,255,255,.06); font-size: 12px; }
+  .lb-top button { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  .lb-box img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: #020617; }
+  .lb-caption { padding: 12px 16px 16px; color: #cbd5e1; font-size: 13px; }
+  @media (max-width: 640px) { body { font-size: 14px; } main { padding: 22px 14px 48px; } .hero { padding: 32px 16px 46px; } .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-  <h1>LogiMind — UI Demo</h1>
-  <p class="sub">Kiểm tra trình duyệt thật trên http://127.0.0.1:5173 (backend http://127.0.0.1:8010).</p>
-
-  <div class="video">
-    <h2>Video demo (toàn bộ luồng)</h2>
-    <figure>
-      <video src="demo.mp4" controls preload="metadata"></video>
-      <figcaption>Dashboard → Quản lý kho → Đơn hàng → Tối ưu (sample-medium) → Báo cáo → Lịch sử → infeasible → mobile.</figcaption>
-    </figure>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">LogiMind · Policy A · UI Demo</p>
+    <h1>Giao diện vận hành & dữ liệu thực tế</h1>
+    <p class="lead">Bộ ảnh chụp tự động trên ứng dụng thật: React 19 + Tailwind CSS 4 + FastAPI + SQLite, với đủ 18 dataset synthetic/UCI/Olist, What-If, benchmark, lịch sử và xử lý lỗi.</p>
+    <div class="badges">
+      <span class="badge">Chụp ngày 2026-12-21</span>
+      <span class="badge">22 ảnh · 1440×900 &amp; 390×844</span>
+      <span class="badge">Video 26.8 giây</span>
+      <span class="badge ok">0 lỗi kiểm tra tự động</span>
+    </div>
   </div>
+</header>
+<main class="wrap">
+  <section class="stats" aria-label="Điểm nổi bật">
+    <div class="stat"><div class="label">Sample medium</div><div class="value">172,14 ₫</div><div class="sub">MILP tối ưu · 20/20 đơn · −10,7%</div></div>
+    <div class="stat"><div class="label">Olist derived</div><div class="value">2.371,20 R$</div><div class="sub">MILP tối ưu · 120/120 đơn</div></div>
+    <div class="stat"><div class="label">UCI derived</div><div class="value">1.602,75 £</div><div class="sub">MILP tối ưu · GBP</div></div>
+    <div class="stat"><div class="label">Benchmark suite</div><div class="value">18 datasets</div><div class="sub">36 lượt giải · đúng tiền tệ</div></div>
+  </section>
 
-  <h2>Ảnh từng màn hình (desktop 1440×900)</h2>
-  <figure><img src="01-dashboard.png" alt="Dashboard"><figcaption>01 — Dashboard</figcaption></figure>
-  <figure><img src="02-warehouses.png" alt="Quản lý kho"><figcaption>02 — Quản lý kho</figcaption></figure>
-  <figure><img src="03-orders.png" alt="Đơn hàng"><figcaption>03 — Đơn hàng</figcaption></figure>
-  <figure><img src="04-optimize-before.png" alt="Tối ưu trước khi chạy"><figcaption>04 — Tối ưu phân bổ (trước khi chạy)</figcaption></figure>
-  <figure><img src="05-optimize-result.png" alt="Kết quả tối ưu"><figcaption>05 — Kết quả sample-medium: Baseline 193 ₫ vs MILP 172 ₫ (−10.7%)</figcaption></figure>
-  <figure><img src="06-allocations-table.png" alt="Bảng phân bổ"><figcaption>06 — Chi tiết phân bổ MILP (20 đơn → kho)</figcaption></figure>
-  <figure><img src="07-reports.png" alt="Báo cáo"><figcaption>07 — Báo cáo</figcaption></figure>
-  <figure><img src="08-history.png" alt="Lịch sử"><figcaption>08 — Lịch sử chạy</figcaption></figure>
-  <figure><img src="09-optimize-infeasible.png" alt="Chọn dataset infeasible"><figcaption>09 — Chọn dataset infeasible</figcaption></figure>
-  <figure><img src="10-infeasible-result.png" alt="Kết quả infeasible"><figcaption>10 — Infeasible: Baseline NO_SOLUTION_FOUND, MILP INFEASIBLE</figcaption></figure>
+  <section class="video">
+    <h2>Video demo toàn bộ luồng desktop</h2>
+    <p>Dashboard → Quản lý kho → Đơn hàng → Tối ưu → Policy A → What-If → Olist/UCI → Báo cáo → Lịch sử → Xử lý lỗi → Infeasible.</p>
+    <video src="demo.mp4" controls preload="metadata"></video>
+  </section>
 
-  <h2>Ảnh mobile (390×844)</h2>
-  <figure><img src="11-mobile-optimize.png" alt="Mobile tối ưu"><figcaption>11 — Mobile: Tối ưu phân bổ</figcaption></figure>
-  <figure><img src="12-mobile-dashboard.png" alt="Mobile dashboard"><figcaption>12 — Mobile: Dashboard</figcaption></figure>
+  <section class="group">
+<h2>Tổng quan &amp; dữ liệu</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="01-dashboard.png" data-caption="Dashboard mặc định — Dataset synthetic `sample-medium`, provenance rõ nguồn (Synthetic repository fixture · MIT License), KPI vận hành và bản đồ luồng phân bổ." aria-label="Xem lớn: Dashboard mặc định">
+    <img src="01-dashboard.png" alt="Dashboard mặc định" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">01</span><strong>Dashboard mặc định</strong><p>Dataset synthetic `sample-medium`, provenance rõ nguồn (Synthetic repository fixture · MIT License), KPI vận hành và bản đồ luồng phân bổ.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="02-warehouses.png" data-caption="Quản lý kho — Danh sách kho, `capacity_orders`, tồn kho theo SKU và mức sử dụng năng lực." aria-label="Xem lớn: Quản lý kho">
+    <img src="02-warehouses.png" alt="Quản lý kho" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">02</span><strong>Quản lý kho</strong><p>Danh sách kho, `capacity_orders`, tồn kho theo SKU và mức sử dụng năng lực.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="03-orders.png" data-caption="Đơn hàng — Danh sách đơn, nhu cầu SKU và các tuyến vận chuyển khả dụng theo Policy A." aria-label="Xem lớn: Đơn hàng">
+    <img src="03-orders.png" alt="Đơn hàng" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">03</span><strong>Đơn hàng</strong><p>Danh sách đơn, nhu cầu SKU và các tuyến vận chuyển khả dụng theo Policy A.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Tối ưu &amp; phân tích</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="04-optimize-before.png" data-caption="Tối ưu phân bổ — trạng thái ban đầu — Chọn `So sánh Baseline + MILP`, giới hạn thời gian và bắt đầu chạy trên `sample-medium`." aria-label="Xem lớn: Tối ưu phân bổ — trạng thái ban đầu">
+    <img src="04-optimize-before.png" alt="Tối ưu phân bổ — trạng thái ban đầu" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">04</span><strong>Tối ưu phân bổ — trạng thái ban đầu</strong><p>Chọn `So sánh Baseline + MILP`, giới hạn thời gian và bắt đầu chạy trên `sample-medium`.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="05-optimize-result.png" data-caption="Kết quả `sample-medium` — Baseline `FEASIBLE` 192,82 ₫ so với MILP `OPTIMAL` 172,14 ₫ (−10,7%), phân bổ đủ 20/20 đơn." aria-label="Xem lớn: Kết quả `sample-medium`">
+    <img src="05-optimize-result.png" alt="Kết quả `sample-medium`" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">05</span><strong>Kết quả `sample-medium`</strong><p>Baseline `FEASIBLE` 192,82 ₫ so với MILP `OPTIMAL` 172,14 ₫ (−10,7%), phân bổ đủ 20/20 đơn.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="06-allocations-table.png" data-caption="Bảng phân bổ chi tiết — Mỗi đơn được gán đúng một kho; có bộ lọc theo mã đơn/kho để đối chiếu kết quả MILP." aria-label="Xem lớn: Bảng phân bổ chi tiết">
+    <img src="06-allocations-table.png" alt="Bảng phân bổ chi tiết" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">06</span><strong>Bảng phân bổ chi tiết</strong><p>Mỗi đơn được gán đúng một kho; có bộ lọc theo mã đơn/kho để đối chiếu kết quả MILP.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="07-policy-verification.png" data-caption="Kiểm định Policy A — Tab xác minh ràng buộc: không split, đủ tồn kho theo SKU, năng lực tính theo đơn hàng." aria-label="Xem lớn: Kiểm định Policy A">
+    <img src="07-policy-verification.png" alt="Kiểm định Policy A" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">07</span><strong>Kiểm định Policy A</strong><p>Tab xác minh ràng buộc: không split, đủ tồn kho theo SKU, năng lực tính theo đơn hàng.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="08-whatif-infeasible.png" data-caption="What-If — dự báo vô nghiệm — Tạm ngưng `WH-01` trên `sample-medium` làm tổng năng lực còn 19/20 đơn → UI cảnh báo dự báo vô nghiệm." aria-label="Xem lớn: What-If — dự báo vô nghiệm">
+    <img src="08-whatif-infeasible.png" alt="What-If — dự báo vô nghiệm" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">08</span><strong>What-If — dự báo vô nghiệm</strong><p>Tạm ngưng `WH-01` trên `sample-medium` làm tổng năng lực còn 19/20 đơn → UI cảnh báo dự báo vô nghiệm.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="09-whatif-feasible.png" data-caption="What-If — phương án khả thi — Trên `sample-large`, tạm ngưng `WH-07` (năng lực còn 70/60 đơn); MILP tính lại phương án, chi phí và các đơn cần điều hướng." aria-label="Xem lớn: What-If — phương án khả thi">
+    <img src="09-whatif-feasible.png" alt="What-If — phương án khả thi" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">09</span><strong>What-If — phương án khả thi</strong><p>Trên `sample-large`, tạm ngưng `WH-07` (năng lực còn 70/60 đơn); MILP tính lại phương án, chi phí và các đơn cần điều hướng.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Dữ liệu thực tế</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="10-realworld-olist-dashboard.png" data-caption="Olist — Dashboard provenance — Dataset `real_olist_derived` hiển thị nguồn Olist, CC BY-NC-SA 4.0, loại Real-world-derived và tiền tệ BRL." aria-label="Xem lớn: Olist — Dashboard provenance">
+    <img src="10-realworld-olist-dashboard.png" alt="Olist — Dashboard provenance" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">10</span><strong>Olist — Dashboard provenance</strong><p>Dataset `real_olist_derived` hiển thị nguồn Olist, CC BY-NC-SA 4.0, loại Real-world-derived và tiền tệ BRL.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="11-realworld-olist-result.png" data-caption="Olist — kết quả tối ưu (BRL) — Baseline `NO_SOLUTION_FOUND` so với MILP `OPTIMAL` 2.371,20 R$ cho 120/120 đơn." aria-label="Xem lớn: Olist — kết quả tối ưu (BRL)">
+    <img src="11-realworld-olist-result.png" alt="Olist — kết quả tối ưu (BRL)" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">11</span><strong>Olist — kết quả tối ưu (BRL)</strong><p>Baseline `NO_SOLUTION_FOUND` so với MILP `OPTIMAL` 2.371,20 R$ cho 120/120 đơn.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="12-realworld-uci-gbp.png" data-caption="UCI Online Retail — kết quả (GBP) — Dataset `real_online_retail_derived` (CC BY 4.0): MILP `OPTIMAL` 1.602,75 £, hiển thị đúng ký hiệu GBP." aria-label="Xem lớn: UCI Online Retail — kết quả (GBP)">
+    <img src="12-realworld-uci-gbp.png" alt="UCI Online Retail — kết quả (GBP)" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">12</span><strong>UCI Online Retail — kết quả (GBP)</strong><p>Dataset `real_online_retail_derived` (CC BY 4.0): MILP `OPTIMAL` 1.602,75 £, hiển thị đúng ký hiệu GBP.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Báo cáo &amp; lịch sử</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="13-reports-overview.png" data-caption="Báo cáo tổng hợp — Biểu đồ chi phí, tỷ lệ đáp ứng, mức sử dụng kho và nút xuất CSV (UTF-8)." aria-label="Xem lớn: Báo cáo tổng hợp">
+    <img src="13-reports-overview.png" alt="Báo cáo tổng hợp" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">13</span><strong>Báo cáo tổng hợp</strong><p>Biểu đồ chi phí, tỷ lệ đáp ứng, mức sử dụng kho và nút xuất CSV (UTF-8).</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="14-benchmark-suite.png" data-caption="Benchmark Suite 18 dataset — Chạy đủ 36 lượt giải (Baseline + MILP) và hiển thị đúng tiền tệ từng dataset: `₫`, `R$`, `£`." aria-label="Xem lớn: Benchmark Suite 18 dataset">
+    <img src="14-benchmark-suite.png" alt="Benchmark Suite 18 dataset" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">14</span><strong>Benchmark Suite 18 dataset</strong><p>Chạy đủ 36 lượt giải (Baseline + MILP) và hiển thị đúng tiền tệ từng dataset: `₫`, `R$`, `£`.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="15-history.png" data-caption="Lịch sử thí nghiệm — Các run được lưu trong SQLite, có biểu đồ chi phí, bộ lọc/sắp xếp và so sánh nhiều thí nghiệm." aria-label="Xem lớn: Lịch sử thí nghiệm">
+    <img src="15-history.png" alt="Lịch sử thí nghiệm" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">15</span><strong>Lịch sử thí nghiệm</strong><p>Các run được lưu trong SQLite, có biểu đồ chi phí, bộ lọc/sắp xếp và so sánh nhiều thí nghiệm.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="16-history-olist-brl.png" data-caption="Lịch sử lọc theo Olist — Lọc riêng `real_olist_derived`; chi phí lịch sử vẫn giữ đúng đơn vị BRL thay vì bị đổi theo dataset đang chọn." aria-label="Xem lớn: Lịch sử lọc theo Olist">
+    <img src="16-history-olist-brl.png" alt="Lịch sử lọc theo Olist" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">16</span><strong>Lịch sử lọc theo Olist</strong><p>Lọc riêng `real_olist_derived`; chi phí lịch sử vẫn giữ đúng đơn vị BRL thay vì bị đổi theo dataset đang chọn.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="17-error-state.png" data-caption="Xử lý lỗi backend — Khi backend tạm ngắt, UI hiển thị trạng thái lỗi rõ ràng kèm nút `Thử lại` thay vì màn hình trắng." aria-label="Xem lớn: Xử lý lỗi backend">
+    <img src="17-error-state.png" alt="Xử lý lỗi backend" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">17</span><strong>Xử lý lỗi backend</strong><p>Khi backend tạm ngắt, UI hiển thị trạng thái lỗi rõ ràng kèm nút `Thử lại` thay vì màn hình trắng.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="18-error-recovered.png" data-caption="Phục hồi sau khi bấm Thử lại — Backend hoạt động trở lại; nút `Thử lại` tải lại dữ liệu và khôi phục Dashboard bình thường." aria-label="Xem lớn: Phục hồi sau khi bấm Thử lại">
+    <img src="18-error-recovered.png" alt="Phục hồi sau khi bấm Thử lại" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">18</span><strong>Phục hồi sau khi bấm Thử lại</strong><p>Backend hoạt động trở lại; nút `Thử lại` tải lại dữ liệu và khôi phục Dashboard bình thường.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Trường hợp vô nghiệm</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="19-optimize-infeasible.png" data-caption="Vô nghiệm — `edge-infeasible-stock` — MILP kết luận `INFEASIBLE`, Baseline chỉ báo `NO_SOLUTION_FOUND`; panel phân tích nguyên nhân được hiển thị." aria-label="Xem lớn: Vô nghiệm — `edge-infeasible-stock`">
+    <img src="19-optimize-infeasible.png" alt="Vô nghiệm — `edge-infeasible-stock`" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">19</span><strong>Vô nghiệm — `edge-infeasible-stock`</strong><p>MILP kết luận `INFEASIBLE`, Baseline chỉ báo `NO_SOLUTION_FOUND`; panel phân tích nguyên nhân được hiển thị.</p></figcaption>
+</figure>
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="20-infeasible-comparison.png" data-caption="Đối chiếu Baseline vs MILP — Bảng so sánh trạng thái, số đơn phân bổ, thời gian giải và lý do kết thúc cho bài toán vô nghiệm." aria-label="Xem lớn: Đối chiếu Baseline vs MILP">
+    <img src="20-infeasible-comparison.png" alt="Đối chiếu Baseline vs MILP" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">20</span><strong>Đối chiếu Baseline vs MILP</strong><p>Bảng so sánh trạng thái, số đơn phân bổ, thời gian giải và lý do kết thúc cho bài toán vô nghiệm.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Mobile (390×844)</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="21-mobile-dashboard.png" data-caption="Mobile — Dashboard — Giao diện responsive trên viewport 390×844, không tràn ngang." aria-label="Xem lớn: Mobile — Dashboard">
+    <img src="21-mobile-dashboard.png" alt="Mobile — Dashboard" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">21</span><strong>Mobile — Dashboard</strong><p>Giao diện responsive trên viewport 390×844, không tràn ngang.</p></figcaption>
+</figure>
+</div>
+</section>
+<section class="group">
+<h2>Mobile — Tối ưu</h2>
+<div class="grid">
+<figure class="card">
+  <button type="button" class="shot" data-lightbox data-src="22-mobile-optimize.png" data-caption="Mobile — Tối ưu phân bổ — Mở menu điều hướng, chạy so sánh Baseline + MILP và xem kết quả trên mobile." aria-label="Xem lớn: Mobile — Tối ưu phân bổ">
+    <img src="22-mobile-optimize.png" alt="Mobile — Tối ưu phân bổ" loading="lazy">
+    <span class="zoom">Xem lớn</span>
+  </button>
+  <figcaption><span class="num">22</span><strong>Mobile — Tối ưu phân bổ</strong><p>Mở menu điều hướng, chạy so sánh Baseline + MILP và xem kết quả trên mobile.</p></figcaption>
+</figure>
+</div>
+</section>
 
-  <p class="sub">Báo cáo kiểm tra tự động: <a href="ui-check-report.json">ui-check-report.json</a></p>
+  <footer class="foot">
+    <span>Nguồn kiểm tra: <a href="ui-check-report.json">ui-check-report.json</a></span>
+    <span>Tái lập: <code>npm --prefix src/frontend run demo:capture</code></span>
+  </footer>
+</main>
+<dialog class="lightbox" id="lightbox">
+  <div class="lb-box">
+    <div class="lb-top"><span id="lb-title">Ảnh demo</span><button type="button" id="lb-close">Đóng (Esc)</button></div>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-caption" id="lb-caption"></div>
+  </div>
+</dialog>
+<script>
+  (function () {
+    var dialog = document.getElementById('lightbox');
+    var img = document.getElementById('lb-img');
+    var caption = document.getElementById('lb-caption');
+    var title = document.getElementById('lb-title');
+    var close = document.getElementById('lb-close');
+    document.querySelectorAll('[data-lightbox]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        img.src = btn.getAttribute('data-src') || '';
+        var text = btn.getAttribute('data-caption') || '';
+        title.textContent = btn.getAttribute('aria-label') || 'Ảnh demo';
+        caption.textContent = text;
+        img.alt = text;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', 'open');
+      });
+    });
+    function hide() {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    }
+    close.addEventListener('click', hide);
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) hide();
+    });
+  })();
+</script>
 </body>
 </html>
