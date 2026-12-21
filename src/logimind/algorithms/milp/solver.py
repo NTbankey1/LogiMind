@@ -1,9 +1,11 @@
-from time import perf_counter
 from math import isfinite
+from time import perf_counter
+
 import numpy as np
 from scipy.optimize import milp
-from .model import build
+
 from ..result import result
+from .model import build
 
 
 def solve(dataset,time_limit):

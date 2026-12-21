@@ -1,6 +1,6 @@
 # API Contract Specification: LogiMind
 
-> **Status:** Policy A aligned (2026-11-11). Pending TV3/TV4/TV5 implementation sign-off.
+> **Status:** Policy A aligned and implemented (verified 2026-12-21). Implementation: `src/logimind/backend/api.py`, `services.py`, `db.py`; contract tests: `tests/test_backend_api.py`, `tests/integration/test_backend_extended.py`, `tests/e2e/test_e2e_workflow.py`.
 > **Base URL:** `/api/v1`
 > **Format:** `application/json`
 > **Canonical dataset contract:** [`data/schema/dataset.schema.json`](../data/schema/dataset.schema.json) and [`docs/data-dictionary.md`](data-dictionary.md)
@@ -139,9 +139,10 @@ Error and outcome codes:
 | Code | Meaning | HTTP |
 | :--- | :--- | :--- |
 | `VALIDATION_ERROR` | Request or dataset violates the canonical schema/semantic rules. | `400` |
+| `NOT_FOUND` | The requested dataset or run id does not exist in the detail/history endpoint. | `404` |
 | `INFEASIBLE` | Valid dataset; no complete Policy A allocation exists, **proven**. | `422` |
 | `SOLVER_ERROR` | Solver/model execution failed unexpectedly. | `500` |
-| `NO_SOLUTION_FOUND` | Search stopped (for example timeout) without a solution and without an infeasibility proof. Returned as a normal run status, not an error envelope. | `200` |
+| `NO_SOLUTION_FOUND` | Search stopped (for example timeout or greedy baseline failure) without a complete solution and without an infeasibility proof. Returned as a normal run status, not an error envelope. | `200` |
 
 ---
 
@@ -155,7 +156,7 @@ Error and outcome codes:
   "data": {
     "status": "UP",
     "version": "0.1.0",
-    "solver_backend": "PuLP / CBC",
+    "solver_backend": "logimind.algorithms",
     "database": "connected"
   },
   "timestamp": "2026-11-11T08:00:00Z"
@@ -186,7 +187,7 @@ detail endpoint for the full dataset.
 
 ### 4.3 `GET /api/v1/datasets/{dataset_id}`
 
-Returns the full canonical dataset object from §2.
+Returns the full canonical dataset object from §2. An unknown `dataset_id` returns `404` with error code `NOT_FOUND`.
 
 ### 4.4 `POST /api/v1/allocations/run`
 
@@ -259,7 +260,13 @@ There are no split, penalty, or handling parameters.
       { "order_id": "ORD-001", "warehouse_id": "WH-01", "shipping_cost": 4.0 },
       { "order_id": "ORD-002", "warehouse_id": "WH-01", "shipping_cost": 5.0 },
       { "order_id": "ORD-003", "warehouse_id": "WH-02", "shipping_cost": 3.0 }
-    ]
+    ],
+    "diagnostics": {
+      "remaining_stock": { "WH-01": { "SKU-A": 5, "SKU-B": 4 }, "WH-02": { "SKU-A": 5, "SKU-B": 6 } },
+      "solver_message": "Optimization terminated successfully.",
+      "mip_gap": 0.0,
+      "best_bound": 12.0
+    }
   },
   "timestamp": "2026-11-11T08:00:00Z"
 }
@@ -276,6 +283,14 @@ Response rules:
 - `warehouse_utilization[].used_capacity_orders` counts orders, not units.
 - There is no `is_split`, `lines[].fulfilled_by`, `split_orders_count`,
   `handling_cost`, `split_penalty_cost`, or unassigned-order field.
+- `diagnostics` contains algorithm-specific evidence: `remaining_stock` for
+  successful runs; `errors` for validation failures; `failed_order_id` and
+  `temporary_assignments` for `BASELINE_FAILED`; `solver_message`, `mip_gap`,
+  and `best_bound` for MILP runs. Temporary baseline assignments are diagnostic
+  only and are never exposed in `allocations`.
+- A successful `/allocations/run` is persisted in SQLite (dataset upsert for a
+  valid inline dataset, plus the run row and allocations). Validation failures
+  are not persisted.
 
 ### 4.5 `POST /api/v1/allocations/compare`
 
@@ -301,7 +316,7 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
     "baseline": {
       "run_id": "run-0123456789ab",
       "status": "FEASIBLE",
-      "termination_reason": "COMPLETED",
+      "termination_reason": "HEURISTIC_COMPLETE",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
       "solve_time_seconds": 0.01,
@@ -309,12 +324,13 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
       "allocations": [
         { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
       ],
-      "warehouse_utilization": []
+      "warehouse_utilization": [],
+      "diagnostics": {}
     },
     "milp": {
       "run_id": "run-ba9876543210",
       "status": "OPTIMAL",
-      "termination_reason": "COMPLETED",
+      "termination_reason": "OPTIMALITY_PROVEN",
       "shipping_cost": 12.0,
       "assigned_orders": 3,
       "solve_time_seconds": 0.12,
@@ -322,7 +338,8 @@ Runs `BASELINE` and `MILP` on the identical canonical dataset.
       "allocations": [
         { "order_id": "ORD-001", "warehouse_id": "WH-A", "shipping_cost": 4.0 }
       ],
-      "warehouse_utilization": []
+      "warehouse_utilization": [],
+      "diagnostics": { "solver_message": "Optimization terminated successfully.", "mip_gap": 0.0, "best_bound": 12.0 }
     },
     "comparison": {
       "cost_savings_absolute": 0.0,
@@ -339,12 +356,55 @@ Each side also mirrors the run payload: `summary`, `allocations`, and
 per-order assignment without a second solver call.
 
 When baseline cannot find a complete allocation, it returns `status:
-"NO_SOLUTION_FOUND"` (or `INFEASIBLE` only with proof). Comparison metrics are
+"NO_SOLUTION_FOUND"` with `termination_reason: "BASELINE_FAILED"` (never
+`INFEASIBLE`, because greedy failure is not proof). Comparison metrics are
 `null` when either side has no complete solution; no split metric is reported.
+Both runs (one `BASELINE`, one `MILP`) are persisted to SQLite and can be read
+back through the runs endpoints below. An invalid inline or stored dataset
+returns `400 VALIDATION_ERROR` without persisting anything.
 
 The numbers above are illustrative for `sample-small`; on that fixture the
 baseline and MILP can both reach 12.0. They are not a benchmark claim. TV6 owns
 comparative performance evidence.
+
+### 4.6 `GET /api/v1/runs`
+
+Returns stored allocation runs, newest first. Query parameters:
+
+- `dataset_id` (optional): filter by dataset id.
+- `limit` (optional, default `50`, allowed `1..200`; invalid values return `400 VALIDATION_ERROR`).
+
+Example item:
+
+```json
+{
+  "run_id": "run-0123456789ab",
+  "dataset_id": "sample-small",
+  "policy": "A",
+  "algorithm": "MILP",
+  "status": "OPTIMAL",
+  "termination_reason": "OPTIMALITY_PROVEN",
+  "parameters": { "time_limit_seconds": 30 },
+  "summary": {
+    "total_orders": 3,
+    "assigned_orders": 3,
+    "shipping_cost": 12.0,
+    "objective_value": 12.0,
+    "solve_time_seconds": 0.01
+  },
+  "shipping_cost": 12.0,
+  "assigned_orders": 3,
+  "total_orders": 3,
+  "solve_time_seconds": 0.01,
+  "created_at": "2026-12-21T08:00:00Z"
+}
+```
+
+### 4.7 `GET /api/v1/runs/{run_id}`
+
+Returns one stored run in full, including `parameters`, `summary`,
+`warehouse_utilization`, `allocations`, `diagnostics`, and `created_at`. An
+unknown `run_id` returns `404` with error code `NOT_FOUND`.
 
 ---
 
@@ -375,9 +435,24 @@ Input validation errors use HTTP `400` with `VALIDATION_ERROR` and field-level
 details. A mathematically infeasible but structurally valid dataset uses HTTP
 `422` with `INFEASIBLE`; the two must never be conflated.
 
-`termination_reason` is a string such as `OPTIMALITY_PROVEN`, `TIME_LIMIT`,
-`INFEASIBILITY_PROVEN`, or `SEARCH_LIMIT`. It explains why the solver stopped and
-must be consistent with `status`.
+`termination_reason` is a string and must be consistent with `status`. Values
+emitted by the implementation:
+
+| `termination_reason` | Emitted with status | Meaning |
+| :--- | :--- | :--- |
+| `OPTIMALITY_PROVEN` | `OPTIMAL` | MILP proved the optimum. |
+| `TIME_LIMIT` | `FEASIBLE` or `NO_SOLUTION_FOUND` | Solver reached the time limit; status reflects whether a complete incumbent exists. |
+| `INFEASIBILITY_PROVEN` | `INFEASIBLE` | MILP proved no complete Policy A allocation exists. |
+| `NO_ELIGIBLE_WAREHOUSE` | `INFEASIBLE` | At least one order has no eligible warehouse (missing route, zero capacity, or insufficient stock). |
+| `HEURISTIC_COMPLETE` | `FEASIBLE` | Baseline assigned every order (not a proof of optimality). |
+| `BASELINE_FAILED` | `NO_SOLUTION_FOUND` | Greedy baseline could not place an order. |
+| `VALIDATION_ERROR` | `ERROR` | Request/dataset failed validation (mapped to HTTP 400). |
+| `EXECUTION_ERROR` | `ERROR` | Unexpected execution failure (mapped to HTTP 500). |
+| `SOLVER_ERROR` | `ERROR` | Solver returned a non-solution status such as unbounded or other failure. |
+| `INVALID_SOLUTION` | `ERROR` | Solver returned a missing, fractional, or duplicate assignment. |
+
+`parameters.seed` is accepted for contract compatibility; both algorithms are
+deterministic and currently do not use random numbers.
 
 ---
 

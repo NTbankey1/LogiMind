@@ -1,4 +1,4 @@
-from math import fsum, isfinite
+from math import fsum
 
 
 def verify(dataset, assignments):
@@ -20,11 +20,20 @@ def verify(dataset, assignments):
             stock[j][k] -= q
             if stock[j][k] < 0:
                 raise ValueError('Inventory exceeded')
-        allocations.append(dict(order_id=i, warehouse_id=j, shipping_cost=o['shipping_costs'][j]))
-    utilization = [dict(warehouse_id=j, used_capacity_orders=used[j],
-                        capacity_orders=w['capacity_orders'],
-                        utilization_pct=100*used[j]/w['capacity_orders'] if w['capacity_orders'] else None)
-                   for j,w in sorted(warehouses.items())]
+        allocations.append({
+            'order_id': i,
+            'warehouse_id': j,
+            'shipping_cost': o['shipping_costs'][j],
+        })
+    utilization = [
+        {
+            'warehouse_id': j,
+            'used_capacity_orders': used[j],
+            'capacity_orders': w['capacity_orders'],
+            'utilization_pct': 100 * used[j] / w['capacity_orders'] if w['capacity_orders'] else None,
+        }
+        for j, w in sorted(warehouses.items())
+    ]
     return allocations, fsum(a['shipping_cost'] for a in allocations), utilization, stock
 
 
@@ -32,10 +41,24 @@ def result(dataset, algorithm, status, reason, runtime, assignments=None, **diag
     allocations, cost, utilization, stock = [], None, [], None
     if status in ('OPTIMAL', 'FEASIBLE'):
         allocations, cost, utilization, stock = verify(dataset, assignments)
-    return dict(dataset_id=dataset.get('dataset_id') if isinstance(dataset, dict) else None,
-                policy='A', algorithm=algorithm, status=status, termination_reason=reason,
-                summary=dict(total_orders=len(dataset['orders']) if isinstance(dataset, dict) and isinstance(dataset.get('orders'), list) else None,
-                             assigned_orders=len(allocations), shipping_cost=cost,
-                             objective_value=cost, solve_time_seconds=runtime),
-                allocations=allocations, warehouse_utilization=utilization,
-                diagnostics=dict(remaining_stock=stock, **diagnostics))
+    return {
+        'dataset_id': dataset.get('dataset_id') if isinstance(dataset, dict) else None,
+        'policy': 'A',
+        'algorithm': algorithm,
+        'status': status,
+        'termination_reason': reason,
+        'summary': {
+            'total_orders': (
+                len(dataset['orders'])
+                if isinstance(dataset, dict) and isinstance(dataset.get('orders'), list)
+                else None
+            ),
+            'assigned_orders': len(allocations),
+            'shipping_cost': cost,
+            'objective_value': cost,
+            'solve_time_seconds': runtime,
+        },
+        'allocations': allocations,
+        'warehouse_utilization': utilization,
+        'diagnostics': {'remaining_stock': stock, **diagnostics},
+    }

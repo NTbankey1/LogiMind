@@ -2,7 +2,9 @@
 
 ## Trạng thái
 
-PROPOSED
+ACCEPTED (2026-12-21) — triển khai thực tế trong `src/logimind/backend/`.
+
+> **Ghi chú cập nhật:** quyết định ban đầu dự kiến dùng Pydantic models cho request schema. Implementation hiện tại dùng FastAPI routing + kiểm tra request thủ công trong `services.py`, và tái sử dụng canonical JSON Schema/semantic validator của TV2 (`scripts/validate_dataset.py`) qua `logimind.algorithms.optimizer.validate_dataset`. Response dùng envelope JSON thống nhất (`ok_response`/`err_response`). Pydantic vẫn được FastAPI dùng nội bộ cho OpenAPI, nhưng chưa có request/response model Pydantic riêng.
 
 ## Bối cảnh
 

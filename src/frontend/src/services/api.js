@@ -41,3 +41,22 @@ export function runCompareAllocation(datasetId, timeLimitSeconds = 30) {
     }),
   });
 }
+
+export function fetchRuns(limit = 50) {
+  return requestJson(`/runs?limit=${encodeURIComponent(limit)}`);
+}
+
+export function fetchRunDetail(runId) {
+  return requestJson(`/runs/${encodeURIComponent(runId)}`);
+}
+
+export function runSingleAllocation(datasetId, algorithm, timeLimitSeconds = 30) {
+  return requestJson('/allocations/run', {
+    method: 'POST',
+    body: JSON.stringify({
+      dataset_id: datasetId,
+      algorithm,
+      parameters: { time_limit_seconds: timeLimitSeconds },
+    }),
+  });
+}

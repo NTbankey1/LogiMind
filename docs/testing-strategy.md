@@ -2,7 +2,7 @@
 
 > **Chủ sở hữu chính:** TV6 (Tích hợp, Kiểm thử & Báo cáo)
 > **Vai trò hỗ trợ:** TV1, TV2, TV3, TV4, TV5
-> **Trạng thái:** Tài liệu chiến lược đang hiệu lực — đã căn chỉnh Policy A
+> **Trạng thái:** Tài liệu chiến lược đang hiệu lực — đã căn chỉnh Policy A và cập nhật theo implementation 2026-12-21
 
 ---
 
@@ -105,17 +105,25 @@ Test không bao giờ được chấp nhận `UNKNOWN`/`NO_SOLUTION_FOUND` như 
 
 ## 6. Hướng dẫn thực thi
 
-Các kiểm tra đã triển khai (TV2):
+Các kiểm tra đã triển khai và đã chạy ngày 2026-12-21:
 
 ```bash
 python scripts/validate_dataset.py data/samples/
 python -m unittest discover -s tests -v
-python -m pytest tests/ -v
+python -m pytest -q
+python -m ruff check src
 python scripts/check_feasibility.py data/samples/sample_small.json --json
+npm --prefix src/frontend run build
 ```
 
-Trạng thái TV2 kỳ vọng: 10 fixture chuẩn hợp lệ với 0 lỗi; 60 test pass. Bộ kiểm chứng khả thi là vét cạn cho bài toán nhỏ và trả `FEASIBLE`, `INFEASIBLE`, `UNKNOWN` hoặc `INVALID`.
+Kết quả thực tế:
 
-Các kiểm tra dự kiến (TV3/TV5/TV6): bộ unit/integration/E2E trong `tests/unit/`, `tests/integration/` và `tests/e2e/`, cùng test hợp đồng API cho ánh xạ trạng thái tại [api-contract.md](api-contract.md) §5.
+- TV2: 10 fixture chuẩn hợp lệ với 0 lỗi; 60 test dataset/validator/generator/feasibility pass.
+- TV3: 54 test solver (bao gồm edge case, timeout/status mapping, randomized đối chiếu vét cạn) pass.
+- TV5: 14 test backend API + 10 test SQLite persistence pass.
+- TV6: 3 test end-to-end workflow (dataset → validate → solver → API → SQLite → history) pass.
+- Tổng: **141 passed, 0 failed, 0 skipped**; `ruff check src` sạch; Vite build thành công.
 
-> Test tích hợp, bộ giải và API chưa tồn tại. Không báo chúng pass cho đến khi module sở hữu được triển khai.
+Bộ kiểm chứng khả thi là vét cạn cho bài toán nhỏ và trả `FEASIBLE`, `INFEASIBLE`, `UNKNOWN` hoặc `INVALID`.
+
+Chưa có: E2E trình duyệt tự động (Playwright), unit test component frontend, ngưỡng coverage bắt buộc. Chi tiết tại [`reports/audit/TESTING_REPORT.md`](../reports/audit/TESTING_REPORT.md).

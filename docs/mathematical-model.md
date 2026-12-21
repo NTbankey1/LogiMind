@@ -129,7 +129,8 @@ for i in sorted(order_ids):
                  đủ mọi mặt hàng trong stock_remaining,
                  capacity_remaining[j] >= 1
     if candidates rỗng:
-        return BASELINE_FAILED, chi phí chính = null,
+        return NO_SOLUTION_FOUND (termination_reason = BASELINE_FAILED),
+               chi phí chính = null,
                thông tin chẩn đoán đơn i và các gán tạm thời
     j = kho nhỏ nhất theo (shipping_cost[i,j], warehouse_id[j])
     gán i cho j
@@ -139,7 +140,7 @@ kiểm tra độc lập toàn bộ phương án
 return FEASIBLE, assignments, tổng chi phí giao
 ```
 
-Baseline thất bại không chứng minh bài toán vô nghiệm. Không trả `INFEASIBLE` chỉ vì thuật toán tham lam không tìm được kho cho một đơn. Xem ví dụ mục 8.3.
+Baseline thất bại không chứng minh bài toán vô nghiệm. Kết quả dùng trạng thái `NO_SOLUTION_FOUND` với `termination_reason = BASELINE_FAILED`; không trả `INFEASIBLE` chỉ vì thuật toán tham lam không tìm được kho cho một đơn. Xem ví dụ mục 8.3.
 
 ## 6. Ví dụ đầy đủ và kiểm chứng công thức
 
@@ -260,7 +261,7 @@ Một bộ dữ liệu riêng có 2 đơn, 2 kho, 2 mặt hàng:
 | K1 | 1 | 1 | 1 |
 | K2 | 1 | 0 | 1 |
 
-Baseline gán A → K1 vì chi phí 1 thấp hơn 2. Đến B, K1 hết công suất, K2 không có Y; Baseline trả `BASELINE_FAILED`. Chi phí gán tạm thời 1 không phải chi phí một phương án hợp lệ.
+Baseline gán A → K1 vì chi phí 1 thấp hơn 2. Đến B, K1 hết công suất, K2 không có Y; Baseline trả `NO_SOLUTION_FOUND` với `termination_reason = BASELINE_FAILED`. Chi phí gán tạm thời 1 không phải chi phí một phương án hợp lệ.
 
 MILP có thể gán A → K2, B → K1, chi phí $2+1=3$. B bắt buộc ở K1 vì K2 không có Y, nên A phải ở K2; đây là nghiệm duy nhất và tối ưu.
 

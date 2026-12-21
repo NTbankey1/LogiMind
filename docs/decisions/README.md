@@ -23,10 +23,11 @@ Architecture Decision Record (ADR) ghi lại một quyết định kiến trúc 
 
 | Mã ADR | Tiêu đề | Ngày | Trạng thái | Chủ quyết định chính |
 | :--- | :--- | :--- | :--- | :--- |
-| [ADR-001](0001-choice-of-optimization-solver-library.md) | Lựa chọn thư viện bộ giải tối ưu (PuLP và OR-Tools) | 2026-10-29 | PROPOSED | TV3 & TV1 |
-| [ADR-002](0002-choice-of-backend-framework.md) | Lựa chọn framework API backend (FastAPI) | 2026-10-29 | PROPOSED | TV5 |
-| [ADR-003](0003-choice-of-database-engine.md) | Lựa chọn cơ sở dữ liệu lưu trữ cục bộ (SQLite) | 2026-10-29 | PROPOSED | TV5 |
+| [ADR-001](0001-choice-of-optimization-solver-library.md) | Lựa chọn thư viện bộ giải tối ưu (đề xuất PuLP) | 2026-10-29 | SUPERSEDED (bởi ADR-005) | TV3 & TV1 |
+| [ADR-002](0002-choice-of-backend-framework.md) | Lựa chọn framework API backend (FastAPI) | 2026-10-29 | ACCEPTED (cập nhật 2026-12-21) | TV5 |
+| [ADR-003](0003-choice-of-database-engine.md) | Lựa chọn cơ sở dữ liệu lưu trữ cục bộ (SQLite, `sqlite3` trực tiếp) | 2026-10-29 | ACCEPTED (cập nhật 2026-12-21) | TV5 |
 | [ADR-004](0004-allocation-policy-a.md) | Áp dụng Policy A làm chính sách phân bổ đơn chuẩn | 2026-11-11 | ACCEPTED | TV2 & Project Lead |
+| [ADR-005](0005-use-scipy-highs-milp-solver.md) | Dùng SciPy `milp` (HiGHS) cho solver MILP Policy A | 2026-12-21 | ACCEPTED | TV3 |
 
 ---
 

@@ -1,5 +1,7 @@
 # Initial Repository Audit — LogiMind
 
+> **Tài liệu lịch sử:** bản chụp ngày 2026-12-07 trước đợt audit 2026-12-21. Nhiều phát hiện bên dưới đã được xử lý; xem báo cáo hiện hành tại [`reports/audit/`](../../reports/audit/).
+
 Ngày kiểm tra: 2026-12-07  
 Nhánh hiện tại: `main` (`fe2238b`, sau PR #17)
 

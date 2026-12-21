@@ -1,8 +1,8 @@
 # Kế hoạch kiểm thử LogiMind
 
 > **Chủ sở hữu:** TV6 (Tích hợp, Kiểm thử & Báo cáo)
-> **Kiểm chứng lần cuối:** 2026-11-11
-> **Baseline:** `main` tại `f7f5862`
+> **Kiểm chứng lần cuối:** 2026-12-21
+> **Baseline:** nhánh `feat/integration-audit` (xem [`reports/audit/TESTING_REPORT.md`](../../reports/audit/TESTING_REPORT.md) cho kết quả thực tế)
 > **Nguyên tắc:** Không báo một test là pass nếu chưa thực sự chạy và quan sát output. Test dự kiến được đánh dấu là dự kiến, không phải đã hoàn thành.
 
 ---
@@ -20,18 +20,18 @@ Kế hoạch này định nghĩa cách TV6 kiểm chứng LogiMind đáp ứng y
 
 | Hạng mục | Trạng thái | Minh chứng |
 | :--- | :--- | :--- |
-| Bộ test tự động | **Đã triển khai (TV2)** | `tests/test_datasets.py`, 60 test; đã chạy pass ngày 2026-11-11 |
+| Bộ test tự động | **Đã triển khai đầy đủ** | 141 test (dataset 60, solver 54, API 14, DB 10, E2E workflow 3); chạy pass 2026-12-21 |
 | Cấu hình framework test | **Đã có** | `pyproject.toml` có `[tool.pytest.ini_options]` |
-| CI chạy test | **Đã có (job TV2)** | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) chạy `python -m unittest discover -s tests -v` |
+| CI chạy test | **Đã có (4 job)** | [.github/workflows/ci.yml](../../.github/workflows/ci.yml): hygiene, TV2, ruff + pytest toàn bộ, frontend build |
 | Kiểm tra cú pháp JSON | **Có trong CI** | Fixture trong `data/samples/` và `data/legacy/` được parse bằng `python -m json.tool` |
 | Kiểm tra liên kết Markdown | **Có trong CI** | Liên kết tương đối nội bộ được kiểm tra |
 | Kiểm tra file thiết yếu | **Có trong CI** | README, CLAUDE, CONTRIBUTING, CHANGELOG, `.gitignore`, `.editorconfig`, `.gitattributes` |
 | Smoke prototype | **Có trong CI (không assertion)** | `python scripts/validate_orders.py` |
-| Test theo yêu cầu (T1–T9) | **Chưa triển khai** | Bảng yêu cầu tồn tại, chưa có mã test tương ứng |
-| Test edge case (EDGE-01–10) | **Một phần** | Bộ TV2 kiểm chứng trạng thái khả thi của fixture ở mức dữ liệu; chưa có test bộ giải/API cho từng EDGE |
-| Test API/DB/frontend/solver | **Chưa thể thực hiện** | Các module chưa tồn tại |
+| Test theo yêu cầu (T1–T9) | **Đã triển khai** | `tests/algorithms/`, `tests/integration/`, `tests/e2e/`, benchmark; xem `reports/audit/REQUIREMENTS_AUDIT.md` |
+| Test edge case (EDGE-01–10) | **Đã triển khai** | `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/`, `tests/e2e/` |
+| Test API/DB/frontend/solver | **Đã triển khai (trừ component/browser frontend)** | Solver, API, SQLite, E2E workflow có test; frontend mới có build check |
 
-**Kết luận:** CI đã chạy bộ test dữ liệu TV2, nhưng chưa chứng minh tính đúng đắn của phân bổ, thỏa mãn ràng buộc ở mức bộ giải hoặc hành vi tích hợp.
+**Kết luận (2026-12-21):** Toàn bộ 141 test pass; `ruff check src` sạch; Vite build thành công. Chưa có E2E trình duyệt tự động, unit test component frontend và coverage bắt buộc.
 
 ---
 
@@ -56,15 +56,15 @@ Nguồn: [requirements.md §7](../requirements.md) (T1–T9). "Có thể chuẩn
 
 | Mã test | Yêu cầu | Nguồn | Bậc | Module kiểm thử | Chuẩn bị ngay? | Điều kiện tiên quyết | Minh chứng mong đợi | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **T1** | Ví dụ nhỏ tính tay khớp chi phí và phân bổ hợp lệ, hoặc được kiểm chứng vét cạn | requirements T1 | Unit + System | Bộ giải TV3 / checker độc lập | Chỉ thiết kế test | Mô hình đã duyệt; bộ giải; fixture chuẩn | Mục tiêu và phân bổ tái lập so với tính tay | **Blocked** |
-| **T2** | Đủ tồn kho và công suất; mọi đơn được gán | requirements T2 | Unit + Integration | Bộ giải (Policy A) | Chỉ thiết kế test | Bộ giải; fixture chuẩn | Mọi đơn gán cho một kho; mục tiêu khớp chi phí vận chuyển | **Blocked** |
-| **T3** | Kho rẻ nhất thiếu một SKU không được nhận cả đơn | requirements T3 | Unit | Baseline/MILP | Chỉ thiết kế test | Bộ giải; tồn kho theo SKU | Phân bổ tránh kho không hợp lệ; kiểm tra bất biến | **Blocked** |
-| **T4** | Kho rẻ nhất hết công suất không bị vượt; dùng kho khác | requirements T4 | Unit + Integration | Ràng buộc công suất của bộ giải | Chỉ thiết kế test | Ngữ nghĩa công suất; bộ giải | Mức sử dụng ≤ `capacity_orders`; đơn được gán cho kho khác đủ điều kiện | **Blocked** |
-| **T5** | Tồn kho và công suất cùng căng được tôn trọng | requirements T5 | Unit + Invariant | Bộ giải | Chỉ thiết kế test | Bộ giải; validator | Mọi bất biến tồn kho/công suất đúng | **Blocked** |
-| **T6** | Không thể giao đủ đơn được báo đúng | requirements T6 | Unit + System | Bộ giải + trạng thái API | Chỉ thiết kế test | Bộ giải; API; hợp đồng trạng thái | `INFEASIBLE` chỉ khi có chứng minh; `NO_SOLUTION_FOUND` khi timeout không chứng minh | **Blocked** |
-| **T7** | Dữ liệu lỗi bị từ chối với đúng mã/trường; dừng thực thi | requirements T7 | Unit + Contract | Validator dữ liệu/API | **Có**, thiết kế test | Schema chuẩn; cài đặt kiểm tra | Payload lỗi kiểm tra; không chạy bộ giải | **Blocked** |
-| **T8** | Chi phí bằng nhau phá hòa theo mã kho; MILP có thể có nhiều tối ưu | requirements T8 | Unit | Baseline/MILP | Chỉ thiết kế test | Bộ giải; quy tắc phá hòa | Kết quả baseline tất định; các tối ưu MILP hợp lệ | **Blocked** |
-| **T9** | Quy mô lớn ghi thời gian, trạng thái và chất lượng lời giải trong giới hạn thời gian | requirements T9 | Performance/System | Bộ giải/API | Chỉ thiết kế test | Bộ giải; fixture quy mô; cấu hình timeout | Thời gian chạy, trạng thái (gồm `FEASIBLE`/`NO_SOLUTION_FOUND`), mục tiêu/gap, môi trường | **Blocked** |
+| **T1** | Ví dụ nhỏ tính tay khớp chi phí và phân bổ hợp lệ, hoặc được kiểm chứng vét cạn | requirements T1 | Unit + System | Bộ giải TV3 / checker độc lập | Chỉ thiết kế test | Mô hình đã duyệt; bộ giải; fixture chuẩn | Mục tiêu và phân bổ tái lập so với tính tay | **Pass (2026-12-21)** |
+| **T2** | Đủ tồn kho và công suất; mọi đơn được gán | requirements T2 | Unit + Integration | Bộ giải (Policy A) | Chỉ thiết kế test | Bộ giải; fixture chuẩn | Mọi đơn gán cho một kho; mục tiêu khớp chi phí vận chuyển | **Pass (2026-12-21)** |
+| **T3** | Kho rẻ nhất thiếu một SKU không được nhận cả đơn | requirements T3 | Unit | Baseline/MILP | Chỉ thiết kế test | Bộ giải; tồn kho theo SKU | Phân bổ tránh kho không hợp lệ; kiểm tra bất biến | **Pass (2026-12-21)** |
+| **T4** | Kho rẻ nhất hết công suất không bị vượt; dùng kho khác | requirements T4 | Unit + Integration | Ràng buộc công suất của bộ giải | Chỉ thiết kế test | Ngữ nghĩa công suất; bộ giải | Mức sử dụng ≤ `capacity_orders`; đơn được gán cho kho khác đủ điều kiện | **Pass (2026-12-21)** |
+| **T5** | Tồn kho và công suất cùng căng được tôn trọng | requirements T5 | Unit + Invariant | Bộ giải | Chỉ thiết kế test | Bộ giải; validator | Mọi bất biến tồn kho/công suất đúng | **Pass (2026-12-21)** |
+| **T6** | Không thể giao đủ đơn được báo đúng | requirements T6 | Unit + System | Bộ giải + trạng thái API | Chỉ thiết kế test | Bộ giải; API; hợp đồng trạng thái | `INFEASIBLE` chỉ khi có chứng minh; `NO_SOLUTION_FOUND` khi timeout không chứng minh | **Pass (2026-12-21)** |
+| **T7** | Dữ liệu lỗi bị từ chối với đúng mã/trường; dừng thực thi | requirements T7 | Unit + Contract | Validator dữ liệu/API | **Có**, thiết kế test | Schema chuẩn; cài đặt kiểm tra | Payload lỗi kiểm tra; không chạy bộ giải | **Pass (2026-12-21)** |
+| **T8** | Chi phí bằng nhau phá hòa theo mã kho; MILP có thể có nhiều tối ưu | requirements T8 | Unit | Baseline/MILP | Chỉ thiết kế test | Bộ giải; quy tắc phá hòa | Kết quả baseline tất định; các tối ưu MILP hợp lệ | **Pass (2026-12-21)** |
+| **T9** | Quy mô lớn ghi thời gian, trạng thái và chất lượng lời giải trong giới hạn thời gian | requirements T9 | Performance/System | Bộ giải/API | Chỉ thiết kế test | Bộ giải; fixture quy mô; cấu hình timeout | Thời gian chạy, trạng thái (gồm `FEASIBLE`/`NO_SOLUTION_FOUND`), mục tiêu/gap, môi trường | **Pass (2026-12-21)** |
 
 ---
 
@@ -74,16 +74,16 @@ Nguồn: [testing-strategy.md §4](../testing-strategy.md).
 
 | Mã test | Edge case | Hành vi mong đợi | Bậc | Chuẩn bị ngay? | Điều kiện tiên quyết | Trạng thái |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EDGE-01** | Hết hàng toàn hệ thống: cầu một SKU vượt tổng tồn kho | `INFEASIBLE` kèm chứng minh; `NO_SOLUTION_FOUND` nếu tìm kiếm dừng mà chưa chứng minh | System + Invariant | Chỉ thiết kế dữ liệu test | Bộ giải; tồn kho chuẩn; hợp đồng trạng thái | **Blocked** |
-| **EDGE-02** | Nghẽn kho: kho gần nhất còn hàng nhưng hết công suất | Chuyển sang kho khác còn công suất | Unit + Integration | Chỉ thiết kế dữ liệu test | Bộ giải; fixture công suất | **Blocked** |
-| **EDGE-03** | Công suất và tồn kho cùng căng: chỉ một phương án đầy đủ cụ thể hoạt động | Bộ giải tìm ra phương án hoặc chứng minh `INFEASIBLE`; không tách đơn/bỏ đơn | Unit + System | Chỉ thiết kế dữ liệu test | Bộ giải; fixture căng (`edge_tight_capacity`, `edge_tight_inventory`) | **Blocked** |
-| **EDGE-04** | Đơn nhu cầu bằng 0 | Kiểm tra đầu vào từ chối với lỗi đã ghi (testing-strategy dùng HTTP 400) | Contract | **Có**, thiết kế test | Kiểm tra API/schema | **Blocked** |
-| **EDGE-05** | Chi phí/công suất bằng nhau | Phân bổ tất định qua các lần chạy lặp lại | Unit | Chỉ thiết kế test | Bộ giải; quy tắc phá hòa | **Blocked** |
-| **EDGE-06** | Một tuyến bị bỏ khỏi `shipping_costs` | Kho bị bỏ không bao giờ được dùng | Unit + Invariant | Chỉ thiết kế dữ liệu test | Bộ giải; fixture chuẩn | **Blocked** |
-| **EDGE-07** | Chỉ một kho có tuyến và đủ tồn kho/công suất | Đơn buộc gán cho kho đó | Unit + Integration | Chỉ thiết kế dữ liệu test | Bộ giải; fixture chuẩn | **Blocked** |
-| **EDGE-08** | Hết thời gian mà chưa có phương án đầy đủ | `NO_SOLUTION_FOUND`, không phải `INFEASIBLE` | System | Chỉ thiết kế test | Bộ giải; cấu hình timeout | **Blocked** |
-| **EDGE-09** | Hết thời gian sau khi đã có phương án đầy đủ | `FEASIBLE` với phân bổ đầy đủ | System | Chỉ thiết kế test | Bộ giải; cấu hình timeout | **Blocked** |
-| **EDGE-10** | Bộ dữ liệu hợp lệ về cấu trúc nhưng không khả thi về toán học | `INFEASIBLE` kèm chứng minh; bộ dữ liệu vẫn hợp lệ | System + Contract | **Có**, thiết kế dữ liệu test | Fixture chuẩn; bộ giải/checker | **Blocked** |
+| **EDGE-01** | Hết hàng toàn hệ thống: cầu một SKU vượt tổng tồn kho | `INFEASIBLE` kèm chứng minh; `NO_SOLUTION_FOUND` nếu tìm kiếm dừng mà chưa chứng minh | System + Invariant | Chỉ thiết kế dữ liệu test | Bộ giải; tồn kho chuẩn; hợp đồng trạng thái | **Pass (2026-12-21)** |
+| **EDGE-02** | Nghẽn kho: kho gần nhất còn hàng nhưng hết công suất | Chuyển sang kho khác còn công suất | Unit + Integration | Chỉ thiết kế dữ liệu test | Bộ giải; fixture công suất | **Pass (2026-12-21)** |
+| **EDGE-03** | Công suất và tồn kho cùng căng: chỉ một phương án đầy đủ cụ thể hoạt động | Bộ giải tìm ra phương án hoặc chứng minh `INFEASIBLE`; không tách đơn/bỏ đơn | Unit + System | Chỉ thiết kế dữ liệu test | Bộ giải; fixture căng (`edge_tight_capacity`, `edge_tight_inventory`) | **Pass (2026-12-21)** |
+| **EDGE-04** | Đơn nhu cầu bằng 0 | Kiểm tra đầu vào từ chối với lỗi đã ghi (testing-strategy dùng HTTP 400) | Contract | **Có**, thiết kế test | Kiểm tra API/schema | **Pass (2026-12-21)** |
+| **EDGE-05** | Chi phí/công suất bằng nhau | Phân bổ tất định qua các lần chạy lặp lại | Unit | Chỉ thiết kế test | Bộ giải; quy tắc phá hòa | **Pass (2026-12-21)** |
+| **EDGE-06** | Một tuyến bị bỏ khỏi `shipping_costs` | Kho bị bỏ không bao giờ được dùng | Unit + Invariant | Chỉ thiết kế dữ liệu test | Bộ giải; fixture chuẩn | **Pass (2026-12-21)** |
+| **EDGE-07** | Chỉ một kho có tuyến và đủ tồn kho/công suất | Đơn buộc gán cho kho đó | Unit + Integration | Chỉ thiết kế dữ liệu test | Bộ giải; fixture chuẩn | **Pass (2026-12-21)** |
+| **EDGE-08** | Hết thời gian mà chưa có phương án đầy đủ | `NO_SOLUTION_FOUND`, không phải `INFEASIBLE` | System | Chỉ thiết kế test | Bộ giải; cấu hình timeout | **Pass (2026-12-21)** |
+| **EDGE-09** | Hết thời gian sau khi đã có phương án đầy đủ | `FEASIBLE` với phân bổ đầy đủ | System | Chỉ thiết kế test | Bộ giải; cấu hình timeout | **Pass (2026-12-21)** |
+| **EDGE-10** | Bộ dữ liệu hợp lệ về cấu trúc nhưng không khả thi về toán học | `INFEASIBLE` kèm chứng minh; bộ dữ liệu vẫn hợp lệ | System + Contract | **Có**, thiết kế dữ liệu test | Fixture chuẩn; bộ giải/checker | **Pass (2026-12-21)** |
 
 > Policy A đã được quyết định tại [ADR-004](../decisions/0004-allocation-policy-a.md); test giao tách đơn và penalty không thuộc chiến lược hiện hành.
 
@@ -100,7 +100,7 @@ Nguồn: [testing-strategy.md §4](../testing-strategy.md).
 | Ca tài nguyên căng | T5 | `edge_tight_capacity.json`, `edge_tight_inventory.json` |
 | Ca phá hòa | T8 | `edge_equal_costs.json` |
 | Ca quy mô | T9 | Chưa xác định |
-| Ca dữ liệu lỗi | T7 | Chưa triển khai thành fixture |
+| Ca dữ liệu lỗi | T7 | Đã bao phủ bằng test mutation dataset/validator (`tests/test_datasets.py`, `tests/algorithms/test_policy_a_edge_cases.py`) và API validation (`tests/integration/test_backend_extended.py`) |
 
 TV2 sở hữu sinh dữ liệu và kiểm tra schema. TV6 sẽ kiểm chứng độc lập fixture theo schema đã duyệt; TV6 không tự tạo dữ liệu nghiệp vụ chuẩn trừ khi nhóm giao việc.
 

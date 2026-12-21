@@ -1,29 +1,34 @@
 # Thư mục mã nguồn: `src/`
 
-Dành cho package ứng dụng Python. **Chưa có mã nguồn package.** Prototype cũ được cố ý giữ ngoài thư mục này tại [`scripts/validate_orders.py`](../scripts/validate_orders.py).
+Chứa package Python ứng dụng và ứng dụng frontend riêng.
 
-## Cấu trúc dự kiến
+## Cấu trúc thực tế
 
 ```text
 src/
-└── logimind/
-    ├── __init__.py
-    ├── algorithms/        # TV3: heuristic baseline, mô hình MILP, adapter bộ giải, chỉ số
-    ├── backend/           # TV5: ứng dụng FastAPI, route, service, cấu hình
-    └── data/              # TV2/TV5: model schema, bộ nạp dữ liệu, tiện ích lưu trữ
+├── logimind/
+│   ├── algorithms/        # TV3: greedy baseline, MILP SciPy/HiGHS, adapter optimize()
+│   └── backend/           # TV5: FastAPI, services, cấu hình, SQLite (sqlite3 trực tiếp)
+└── frontend/              # TV4: React + Vite SPA gọi API thật
 ```
 
-Frontend React + Vite là ứng dụng riêng trong `frontend/`. Không đặt frontend bên trong package Python.
+Package `logimind.data/` chưa được tạo; công cụ dữ liệu canonical của TV2 nằm tại
+`scripts/` và `data/`. Prototype cũ được giữ ngoài thư mục này tại
+[`scripts/validate_orders.py`](../scripts/validate_orders.py).
 
 ## Quy tắc triển khai
 
-1. **Chỉ tạo package khi có code thật.** Không commit `__init__.py` rỗng, module giả hoặc service tạm.
-2. **Dependency:** thêm `pyproject.toml` khi package cần đóng gói, dependency runtime hoặc cấu hình công cụ. Không thêm chỉ để trang trí.
-3. **Import:** dùng import tuyệt đối gốc `logimind` (ví dụ `from logimind.algorithms.baseline import allocate`).
-4. **Hợp đồng:** dùng hợp đồng bộ dữ liệu Policy A chuẩn tại [`docs/data-dictionary.md`](../docs/data-dictionary.md) và hợp đồng API tại [`docs/api-contract.md`](../docs/api-contract.md). Không tự đặt tên trường hoặc quy tắc nghiệp vụ.
-5. **Tất định:** nhận seed cố định và dùng quy tắc phá hòa được ghi rõ để các lần chạy benchmark tái lập được.
-6. **Kiểm thử:** thêm unit test trong [`tests/unit/`](../tests/README.md) cùng Pull Request với phần cài đặt.
+1. Chỉ tạo module khi có code thật; không thêm service giả.
+2. Dependency khai báo trong `pyproject.toml` với các extra `data`, `optimization`,
+   `backend`, `dev`.
+3. Import dùng gốc `logimind` (ví dụ `from logimind.algorithms import optimize`).
+4. Hợp đồng dữ liệu/API theo [`docs/data-dictionary.md`](../docs/data-dictionary.md)
+   và [`docs/api-contract.md`](../docs/api-contract.md).
+5. Thuật toán tất định; baseline phá hòa theo `(shipping_cost, warehouse_id)`.
+6. Thêm test tương ứng trong `tests/` cùng Pull Request.
 
 ## Trạng thái hiện tại
 
-`src/` chỉ chứa README này. TV3 (thuật toán), TV5 (backend) và mã truy cập dữ liệu dùng chung chưa được triển khai. Xem [`docs/architecture.md`](../docs/architecture.md) để biết sơ đồ thành phần đề xuất.
+Đã triển khai `src/logimind/algorithms/`, `src/logimind/backend/` và
+`src/frontend/`. Xem [`docs/architecture.md`](../docs/architecture.md) và báo cáo
+audit tại [`reports/audit/`](../reports/audit/).

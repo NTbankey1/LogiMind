@@ -1,6 +1,8 @@
-from datetime import datetime, timezone
 import json
 import sqlite3
+from collections.abc import Generator
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -46,9 +48,16 @@ CREATE TABLE IF NOT EXISTS allocation_results (
     run_id TEXT NOT NULL,
     order_id TEXT NOT NULL,
     warehouse_id TEXT NOT NULL,
-    shipping_cost REAL NOT NULL,
+    shipping_cost REAL NOT NULL CHECK (shipping_cost >= 0),
     FOREIGN KEY (run_id) REFERENCES allocation_runs(run_id) ON DELETE CASCADE
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_allocation_results_run_order
+    ON allocation_results(run_id, order_id);
+CREATE INDEX IF NOT EXISTS idx_allocation_runs_dataset_created
+    ON allocation_runs(dataset_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_allocation_runs_created
+    ON allocation_runs(created_at);
 """
 
 
@@ -56,12 +65,26 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def get_connection(db_path: Path) -> sqlite3.Connection:
+@contextmanager
+def get_connection(db_path: Path) -> Generator[sqlite3.Connection, None, None]:
+    """Open a short-lived SQLite connection and always close it.
+
+    Commits on normal exit, rolls back on error, and applies foreign-key and
+    busy-timeout settings for every connection.
+    """
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(str(db_path), timeout=30.0)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    return conn
+    try:
+        conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db(db_path: Path, samples_dir: Path | None = None) -> None:
@@ -76,13 +99,19 @@ def init_db(db_path: Path, samples_dir: Path | None = None) -> None:
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                 (SCHEMA_VERSION_SQL, utc_now_iso()),
             )
-        conn.commit()
 
     if samples_dir and samples_dir.exists():
         seed_sample_datasets(db_path, samples_dir)
 
 
 def upsert_dataset(db_path: Path, dataset: dict[str, Any]) -> None:
+    if not isinstance(dataset, dict):
+        raise TypeError("Dataset must be a JSON object")
+    required = ("dataset_id", "name", "description")
+    missing = [field for field in required if not isinstance(dataset.get(field), str) or not dataset.get(field)]
+    if missing:
+        raise ValueError(f"Dataset is missing required fields: {', '.join(missing)}")
+
     dataset_id = dataset["dataset_id"]
     payload_json = json.dumps(dataset, ensure_ascii=False)
     with get_connection(db_path) as conn:
@@ -115,7 +144,6 @@ def upsert_dataset(db_path: Path, dataset: dict[str, Any]) -> None:
                 utc_now_iso(),
             ),
         )
-        conn.commit()
 
 
 def seed_sample_datasets(db_path: Path, samples_dir: Path) -> None:
@@ -124,7 +152,7 @@ def seed_sample_datasets(db_path: Path, samples_dir: Path) -> None:
             data = json.loads(sample_file.read_text(encoding="utf-8"))
             if isinstance(data, dict) and {"dataset_id", "name", "description", "warehouses", "orders", "skus"}.issubset(data.keys()):
                 upsert_dataset(db_path, data)
-        except Exception:
+        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error):
             continue
 
 
@@ -192,4 +220,92 @@ def save_run(db_path: Path, run_payload: dict[str, Any], parameters: dict[str, A
                     for item in allocations
                 ],
             )
-        conn.commit()
+
+
+def list_runs(
+    db_path: Path,
+    *,
+    limit: int = 50,
+    dataset_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Return stored allocation runs, newest first."""
+    safe_limit = max(1, min(int(limit), 200))
+    query = """
+        SELECT rowid AS _rowid, run_id, dataset_id, policy, algorithm, status,
+               termination_reason, parameters_json, summary_json, created_at
+        FROM allocation_runs
+    """
+    params: list[Any] = []
+    if dataset_id:
+        query += " WHERE dataset_id = ?"
+        params.append(dataset_id)
+    query += " ORDER BY created_at DESC, _rowid DESC LIMIT ?"
+    params.append(safe_limit)
+    with get_connection(db_path) as conn:
+        rows = conn.execute(query, params).fetchall()
+    items: list[dict[str, Any]] = []
+    for row in rows:
+        summary = json.loads(row["summary_json"])
+        items.append({
+            "run_id": row["run_id"],
+            "dataset_id": row["dataset_id"],
+            "policy": row["policy"],
+            "algorithm": row["algorithm"],
+            "status": row["status"],
+            "termination_reason": row["termination_reason"],
+            "parameters": json.loads(row["parameters_json"]),
+            "summary": summary,
+            "shipping_cost": summary.get("shipping_cost"),
+            "assigned_orders": summary.get("assigned_orders"),
+            "total_orders": summary.get("total_orders"),
+            "solve_time_seconds": summary.get("solve_time_seconds"),
+            "created_at": row["created_at"],
+        })
+    return items
+
+
+def get_run(db_path: Path, run_id: str) -> dict[str, Any] | None:
+    """Return one stored run with its allocations, or ``None`` if absent."""
+    with get_connection(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT run_id, dataset_id, policy, algorithm, status, termination_reason,
+                   parameters_json, summary_json, warehouse_utilization_json,
+                   diagnostics_json, created_at
+            FROM allocation_runs
+            WHERE run_id = ?
+            """,
+            (run_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        allocation_rows = conn.execute(
+            """
+            SELECT order_id, warehouse_id, shipping_cost
+            FROM allocation_results
+            WHERE run_id = ?
+            ORDER BY order_id ASC
+            """,
+            (run_id,),
+        ).fetchall()
+    return {
+        "run_id": row["run_id"],
+        "dataset_id": row["dataset_id"],
+        "policy": row["policy"],
+        "algorithm": row["algorithm"],
+        "status": row["status"],
+        "termination_reason": row["termination_reason"],
+        "parameters": json.loads(row["parameters_json"]),
+        "summary": json.loads(row["summary_json"]),
+        "warehouse_utilization": json.loads(row["warehouse_utilization_json"]),
+        "allocations": [
+            {
+                "order_id": item["order_id"],
+                "warehouse_id": item["warehouse_id"],
+                "shipping_cost": item["shipping_cost"],
+            }
+            for item in allocation_rows
+        ],
+        "diagnostics": json.loads(row["diagnostics_json"]),
+        "created_at": row["created_at"],
+    }

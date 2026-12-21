@@ -31,9 +31,10 @@ valid dataset therefore describes an *atomic, complete* assignment problem:
 9. There is no unassigned-order variable.
 10. There is no unassigned penalty, split penalty, or handling-cost field.
 
-Policy B (penalty-based, split/unassigned orders) is retained only as historical
-documentation in `docs/mathematical-model.md` §3 and `docs/requirements.md`. It is
-**not** part of this contract.
+Policy B (penalty-based, split/unassigned orders) is **not** part of this
+contract. Its earlier proposal is preserved only in the context section of
+[ADR-004](decisions/0004-allocation-policy-a.md) and as historical motivation in
+[`docs/project-overview.md`](project-overview.md).
 
 ---
 
@@ -139,7 +140,7 @@ Semantics:
 | `capacity_orders` | Orders | Each order consumes exactly one capacity slot regardless of item count. |
 | `inventory` values | Units of a SKU | Integer stock available at that warehouse for the whole batch. |
 | `items` values | Units of a SKU | Positive integer demand; an order consumes these units from its assigned warehouse. |
-| `shipping_costs` values | Currency | Finite, non-negative. Unit is dataset-defined (for example, nghìn đồng) but must be consistent within a dataset. |
+| `shipping_costs` values | Currency | Finite, non-negative. Unit is dataset-defined (for example, nghìn đồng) but must be consistent within a dataset. Schema version `1.0` has no separate `money_unit` field; record the unit in `description`/`metadata` prose. |
 
 Capacity and item quantity are deliberately different units: one order with ten
 units still consumes one capacity slot.

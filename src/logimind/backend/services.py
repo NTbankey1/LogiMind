@@ -1,7 +1,9 @@
 from math import isfinite
 from typing import Any
 from uuid import uuid4
+
 from logimind.algorithms import optimize
+from logimind.algorithms.optimizer import validate_dataset
 
 
 def validate_run_request(body: dict[str, Any]) -> list[dict[str, str]]:
@@ -22,7 +24,9 @@ def validate_run_request(body: dict[str, Any]) -> list[dict[str, str]]:
             "issue": "Must be BASELINE or MILP",
         })
 
-    params = body.get("parameters") or {}
+    params = body.get("parameters")
+    if params is None:
+        params = {}
     if not isinstance(params, dict):
         errors.append({
             "field": "parameters",
@@ -47,6 +51,14 @@ def validate_run_request(body: dict[str, Any]) -> list[dict[str, str]]:
             })
 
     return errors
+
+
+def validate_dataset_payload(dataset: Any) -> list[dict[str, str]]:
+    """Validate an inline or stored dataset before solving or persisting it."""
+    valid, errors = validate_dataset(dataset)
+    if valid:
+        return []
+    return [{"field": "dataset", "issue": str(error)} for error in errors]
 
 
 def run_single_allocation(dataset: dict[str, Any], algorithm: str, parameters: dict[str, Any]) -> dict[str, Any]:
@@ -115,6 +127,7 @@ def compare_algorithms(dataset: dict[str, Any], parameters: dict[str, Any]) -> d
             "summary": base_summary,
             "allocations": base_run.get("allocations", []),
             "warehouse_utilization": base_run.get("warehouse_utilization", []),
+            "diagnostics": base_run.get("diagnostics", {}),
         },
         "milp": {
             "run_id": milp_run["run_id"],
@@ -126,6 +139,7 @@ def compare_algorithms(dataset: dict[str, Any], parameters: dict[str, Any]) -> d
             "summary": milp_summary,
             "allocations": milp_run.get("allocations", []),
             "warehouse_utilization": milp_run.get("warehouse_utilization", []),
+            "diagnostics": milp_run.get("diagnostics", {}),
         },
         "comparison": comparison,
     }

@@ -1,87 +1,90 @@
 # Kiến trúc hệ thống: LogiMind
 
-> **Trạng thái:** Đã triển khai (PR #17, và phần tích hợp trên PR #18). Repository có schema Policy A, mười fixture, validator, generator, bộ kiểm chứng khả thi, solver Baseline/MILP trong `src/logimind/algorithms/`, backend FastAPI + SQLite trong `src/logimind/backend/`, frontend React + Vite trong `src/frontend/`, cùng prototype cũ `scripts/validate_orders.py`. Tổng cộng 86 test tự động. Các mô tả dưới đây phản ánh cấu trúc hiện có; phần chưa triển khai được ghi rõ (E2E trình duyệt, TypeScript, xác thực người dùng).
+> **Trạng thái:** Đã triển khai và kiểm chứng (cập nhật 2026-12-21). Repository có schema Policy A, mười fixture, validator, generator, bộ kiểm chứng khả thi, solver Baseline/MILP trong `src/logimind/algorithms/`, backend FastAPI + SQLite trong `src/logimind/backend/`, frontend React + Vite trong `src/frontend/`, cùng prototype cũ `scripts/validate_orders.py`. Bộ test tự động hiện có **141 test** (xem [`reports/audit/TESTING_REPORT.md`](../reports/audit/TESTING_REPORT.md)). Phần chưa triển khai được ghi rõ ở cuối tài liệu (E2E trình duyệt tự động, TypeScript, xác thực người dùng, coverage bắt buộc).
 
 ## 1. Triết lý kiến trúc
 
-LogiMind theo kiến trúc 3 tầng tách biệt, mô-đun hóa:
+LogiMind tách thành bốn lớp:
 
-1. **Tầng trình bày (Frontend — TV4):** trực quan hóa trạng thái kho, kích hoạt các lần chạy phân bổ và hiển thị phân tích so sánh.
-2. **Tầng dịch vụ & lưu trữ (Backend & DB — TV5):** cung cấp REST API, thực thi quy tắc nghiệp vụ, lưu cấu hình và lịch sử phân bổ.
-3. **Tầng tính toán (Engine tối ưu — TV3):** cài đặt heuristic baseline và mô hình MILP bằng các thư viện bộ giải chuyên dụng.
-4. **Tầng dữ liệu & kiểm chứng (TV2 & TV6):** cung cấp fixture dữ liệu benchmark và bộ kiểm chứng tự động.
-
----
+1. **Trình bày (Frontend — TV4):** React + Vite trong `src/frontend/`, gọi API thật qua `src/frontend/src/services/api.js`; hiển thị danh mục kho/đơn, chạy tối ưu, so sánh Baseline/MILP, lịch sử chạy.
+2. **Dịch vụ & lưu trữ (Backend & DB — TV5):** FastAPI trong `src/logimind/backend/` với envelope JSON thống nhất, kiểm tra request/dataset, điều phối solver và SQLite persistence (`sqlite3` chuẩn, không ORM).
+3. **Tính toán (Engine tối ưu — TV3):** heuristic greedy Baseline và mô hình MILP bằng SciPy `milp` (HiGHS) trong `src/logimind/algorithms/`.
+4. **Dữ liệu & kiểm chứng (TV2 & TV6):** canonical JSON Schema + mười fixture trong `data/`, công cụ `scripts/validate_dataset.py`, `generate_dataset.py`, `check_feasibility.py`, và bộ test trong `tests/`.
 
 ## 2. Sơ đồ thành phần
 
 ```mermaid
 graph TD
     subgraph Client ["Tầng client (TV4)"]
-        UI["Dashboard web (React / Vite)"]
+        UI["React + Vite SPA<br/>src/frontend/src/main.jsx"]
+        APIClient["services/api.js"]
+        UI --> APIClient
     end
 
-    subgraph Server ["Máy chủ ứng dụng (TV5)"]
-        API["FastAPI / REST Gateway"]
-        Service["Dịch vụ phân bổ"]
-        Repo["Lớp truy cập dữ liệu"]
-        DB[("Cơ sở dữ liệu SQLite")]
+    subgraph Server ["Backend FastAPI (TV5)"]
+        API["api.py<br/>/api/v1/*"]
+        Service["services.py<br/>validate + run/compare"]
+        Repo["db.py<br/>sqlite3 trực tiếp"]
+        DB[("SQLite<br/>data/logimind_backend.sqlite3")]
+        API --> Service
+        API --> Repo
+        Repo <--> DB
     end
 
-    subgraph Optimization ["Engine bộ giải (TV3)"]
-        Adapter["Giao diện / Adapter bộ giải"]
-        Baseline["Engine heuristic (Greedy/Nearest)"]
-        MILP["Bộ giải MILP (PuLP / OR-Tools)"]
+    subgraph Optimization ["Engine tối ưu (TV3)"]
+        Adapter["optimizer.py<br/>optimize()"]
+        Validator["scripts/validate_dataset.py<br/>(TV2 schema + semantic)"]
+        Baseline["baseline/greedy.py<br/>Greedy deterministic"]
+        MILP["milp/solver.py<br/>SciPy milp / HiGHS"]
+        Adapter --> Validator
+        Adapter --> Baseline
+        Adapter --> MILP
     end
 
     subgraph Fixtures ["Dữ liệu & kiểm chứng (TV2, TV6)"]
-        TestData["Bộ dữ liệu benchmark JSON/CSV"]
-        TestHarness["Bộ chạy test tự động"]
+        TestData["data/samples/*.json<br/>data/schema/dataset.schema.json"]
+        Tools["validate_dataset.py<br/>generate_dataset.py<br/>check_feasibility.py"]
+        TestHarness["tests/<br/>unit, integration, e2e"]
+        Tools --> TestData
     end
 
-    UI -->|HTTP POST /allocations| API
-    UI -->|HTTP GET /benchmarks| API
-    API --> Service
-    Service --> Repo
-    Repo <--> DB
-    Service -->|Payload trong bộ nhớ| Adapter
-    Adapter --> Baseline
-    Adapter --> MILP
-    TestData -.-> Service
-    TestHarness -.->|E2E Test| API
-    TestHarness -.->|Unit Test| Adapter
+    APIClient -->|"GET /health, /datasets, /runs<br/>POST /allocations/run, /compare"| API
+    Service -->|"dataset canonical"| Adapter
+    Adapter -->|"status, allocations, utilization, diagnostics"| Service
+    TestData -.-> Repo
+    TestHarness -.-> API
+    TestHarness -.-> Adapter
 ```
 
----
+### 2.1. Ánh xạ repository (thực tế)
 
-### 2.1. Ánh xạ repository (dự kiến)
-
-Chưa có package hay thư mục frontend. Khi bắt đầu triển khai, code thuộc các vị trí sau:
-
-| Thành phần | Vị trí dự kiến |
+| Thành phần | Vị trí |
 | :--- | :--- |
-| Engine tối ưu (baseline + MILP) | `src/logimind/algorithms/` |
-| Backend FastAPI và lớp dịch vụ | `src/logimind/backend/` |
-| Truy cập dữ liệu và model lưu trữ | `src/logimind/data/` |
-| Frontend React + Vite | `frontend/` |
+| Engine tối ưu (baseline + MILP + adapter) | `src/logimind/algorithms/` |
+| Backend FastAPI, service, cấu hình | `src/logimind/backend/` |
+| Truy cập dữ liệu SQLite | `src/logimind/backend/db.py` |
+| Frontend React + Vite | `src/frontend/` |
 | Bộ dữ liệu benchmark | `data/samples/` |
-| Schema bộ dữ liệu dạng máy đọc | `data/schema/` |
+| Schema bộ dữ liệu dạng máy đọc | `data/schema/dataset.schema.json` |
 | Tiện ích bảo trì và sinh dữ liệu | `scripts/` |
-| Kiểm thử tự động | `tests/unit/`, `tests/integration/`, `tests/e2e/` |
+| Unit test solver | `tests/algorithms/` |
+| Integration test backend + database | `tests/integration/` |
+| End-to-end workflow test | `tests/e2e/` |
+| Test dataset/validator TV2 | `tests/test_datasets.py` |
+| Báo cáo audit | `reports/audit/` |
 | Tài liệu kỹ thuật | `docs/` |
 | Prototype cũ (không phải Policy A) | `scripts/validate_orders.py`, `data/legacy/benchmark_data.json` |
 
-## 3. Đánh giá công nghệ (đề xuất và ADR đang chờ)
+## 3. Công nghệ sử dụng và ADR
 
-| Thành phần | Công nghệ đề xuất | Tiêu chí đánh giá | Trạng thái |
+| Thành phần | Công nghệ thực tế | ADR | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| **Engine tối ưu** | Python (`PuLP` hoặc `Google OR-Tools`) | Mô hình LP/MILP dễ diễn đạt, hỗ trợ bộ giải mã nguồn mở CBC/GLPK, chuẩn cộng đồng học thuật. | Đề xuất (chờ ADR-001) |
-| **Framework backend** | Python (`FastAPI`) | Hiệu năng cao, tự sinh tài liệu OpenAPI, kiểm tra Pydantic gốc, cộng hưởng trực tiếp với thư viện bộ giải Python. | Đề xuất (chờ ADR-002) |
-| **Cơ sở dữ liệu** | `SQLite` | Không cấu hình, lưu dạng file, nhúng được, phù hợp dự án sinh viên và demo tất định. | Đề xuất (chờ ADR-003) |
-| **Framework frontend** | `React` + `Vite` (hoặc Vue 3) | Render component nhanh, biểu đồ responsive (Recharts / Chart.js), chu kỳ build cục bộ nhanh. | Đề xuất (chưa có ADR) |
-| **Bộ kiểm thử** | `pytest` + `playwright` (hoặc test request) | Kiểm thử Python chuẩn, fixture, test tham số hóa cho edge case tối ưu. | Đề xuất |
-
----
+| **Engine tối ưu** | Python `scipy.optimize.milp` (HiGHS) + greedy baseline | [ADR-005](decisions/0005-use-scipy-highs-milp-solver.md) (thay [ADR-001](decisions/0001-choice-of-optimization-solver-library.md)) | Đã triển khai |
+| **Framework backend** | FastAPI + `uvicorn`; kiểm tra request/dataset thủ công bằng JSON envelope + canonical TV2 validator | [ADR-002](decisions/0002-choice-of-backend-framework.md) | Đã triển khai |
+| **Cơ sở dữ liệu** | SQLite qua module chuẩn `sqlite3` (không ORM) | [ADR-003](decisions/0003-choice-of-database-engine.md) | Đã triển khai |
+| **Framework frontend** | React 18 + Vite 6 + Recharts + lucide-react (JavaScript/JSX) | — | Đã triển khai |
+| **Bộ kiểm thử** | `pytest` (141 test) + `unittest` cho test TV2/backend contract | — | Đã triển khai |
+| **Chính sách phân bổ** | Policy A — mỗi đơn đúng một kho, giao đủ, không split/penalty | [ADR-004](decisions/0004-allocation-policy-a.md) | Đã triển khai |
 
 ## 4. Luồng dữ liệu end-to-end
 
@@ -90,60 +93,94 @@ sequenceDiagram
     autonumber
 
     actor User as Nhân viên điều phối
-    participant FE as Frontend web (TV4)
-    participant BE as REST API (TV5)
-    participant DB as Cơ sở dữ liệu SQLite (TV5)
-    participant SOLVER as Engine bộ giải (TV3)
+    participant FE as Frontend React (TV4)
+    participant BE as FastAPI /api/v1 (TV5)
+    participant VAL as TV2 validator
+    participant SOLVER as Engine tối ưu (TV3)
+    participant DB as SQLite (TV5)
 
-    User->>FE: Chọn lô đơn, thuật toán (BASELINE hoặc MILP) và tham số
-    FE->>BE: POST /api/v1/allocations/run
-    Note over FE,BE: dataset_id hoặc payload inline + parameters.time_limit_seconds
+    User->>FE: Chọn dataset, thuật toán (COMPARE/BASELINE/MILP)
+    FE->>BE: POST /api/v1/allocations/compare hoặc /allocations/run
+    Note over FE,BE: dataset_id hoặc dataset inline + parameters.time_limit_seconds
 
     activate BE
-    BE->>BE: Kiểm tra schema request (Pydantic)
-    opt Schema không hợp lệ
-        BE-->>FE: 400 Bad Request kèm lỗi trường có cấu trúc
-        FE-->>User: Đánh dấu các trường không hợp lệ
+    BE->>BE: Kiểm tra envelope request (JSON object, algorithm, parameters)
+    opt Request không hợp lệ
+        BE-->>FE: 400 VALIDATION_ERROR kèm details theo trường
+        FE-->>User: Hiển thị lỗi
     end
 
-    BE->>DB: Nạp bộ dữ liệu, tồn kho và ma trận chi phí
-    DB-->>BE: Kho, đơn hàng, chi phí vận chuyển
+    alt dataset_id
+        BE->>DB: Load dataset đã lưu (404/400 nếu không có)
+        DB-->>BE: Canonical dataset JSON
+    else dataset inline
+        BE->>BE: Lấy payload inline
+    end
 
-    BE->>SOLVER: invoke_solver(batch_data, algorithm, time_limit_seconds)
+    BE->>VAL: Validate canonical schema + semantic Policy A
+    alt Dataset không hợp lệ
+        VAL-->>BE: errors
+        BE-->>FE: 400 VALIDATION_ERROR (không ghi DB)
+        FE-->>User: Hiển thị chi tiết lỗi dataset
+    end
+
+    opt Dataset inline hợp lệ
+        BE->>DB: Upsert dataset
+    end
+
+    BE->>SOLVER: optimize(dataset, algorithm, time_limit_seconds)
     activate SOLVER
     alt algorithm = MILP
-        SOLVER->>SOLVER: Dựng mô hình và chạy branch-and-cut
+        SOLVER->>SOLVER: Dựng MILP trên cặp hợp lệ E, chạy HiGHS branch-and-cut
         Note over SOLVER: Dừng khi chứng minh tối ưu hoặc hết time_limit_seconds
     else algorithm = BASELINE
-        SOLVER->>SOLVER: Dựng mô hình và chạy heuristic greedy / kho gần nhất
+        SOLVER->>SOLVER: Sắp order_id, greedy theo (shipping_cost, warehouse_id)
     end
-    SOLVER-->>BE: Lời giải (chi phí, phân bổ, trạng thái)
+    SOLVER-->>BE: status, termination_reason, allocations, utilization, diagnostics
     deactivate SOLVER
 
+    BE->>DB: Lưu allocation_runs + allocation_results
     alt status = OPTIMAL hoặc FEASIBLE
-        BE->>DB: Lưu lần chạy và một kho cho mỗi đơn
-        DB-->>BE: Xác nhận commit
-        BE-->>FE: 200 OK - AllocationResult JSON
-        FE->>User: Hiển thị chi phí vận chuyển, một kho mỗi đơn và mức sử dụng công suất theo số đơn
+        BE-->>FE: 200 OK + payload kết quả
+        FE->>User: Hiển thị phân bổ (một kho mỗi đơn), chi phí, utilization, lịch sử
     else status = NO_SOLUTION_FOUND
-        BE-->>FE: 200 OK - trạng thái NO_SOLUTION_FOUND, allocations rỗng
-        FE->>User: Giải thích chưa tìm được phương án đầy đủ (chưa chứng minh không khả thi)
+        BE-->>FE: 200 OK - allocations rỗng, shipping_cost null
+        FE->>User: Giải thích chưa có phương án đầy đủ (không kết luận vô nghiệm)
     else status = INFEASIBLE
-        BE-->>FE: 422 Unprocessable Entity kèm chứng minh/chứng chỉ
+        BE-->>FE: 422 INFEASIBLE (lần chạy vẫn được lưu lịch sử)
         FE-->>User: Báo không tồn tại phương án Policy A đầy đủ
     else status = ERROR
-        BE-->>FE: 400 lỗi kiểm tra hoặc 500 lỗi bộ giải
+        BE-->>FE: 400 VALIDATION_ERROR hoặc 500 SOLVER_ERROR
         FE-->>User: Hiển thị chi tiết lỗi có cấu trúc
     end
     deactivate BE
 ```
 
-Ngữ nghĩa trạng thái (`OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, `NO_SOLUTION_FOUND`, `ERROR`) và quy tắc timeout theo [Hợp đồng API](api-contract.md) §5. Khi bộ giải chạm `time_limit_seconds`, API trả `200` với `FEASIBLE` (nếu đã có phương án đầy đủ) hoặc `NO_SOLUTION_FOUND` (nếu chưa); không trả `504`.
+Ngữ nghĩa trạng thái (`OPTIMAL`, `FEASIBLE`, `INFEASIBLE`, `NO_SOLUTION_FOUND`, `ERROR`) và quy tắc timeout theo [Hợp đồng API](api-contract.md) §5. Khi bộ giải chạm `time_limit_seconds`, API trả `200` với `FEASIBLE` (nếu đã có phương án đầy đủ) hoặc `NO_SOLUTION_FOUND` (nếu chưa); không trả `504`. Kết quả lưu trong SQLite được đọc lại qua `GET /api/v1/runs` và `GET /api/v1/runs/{run_id}`, và frontend trang Lịch sử gọi các endpoint này.
 
----
+### 4.1. Endpoint thực tế
+
+| Method | Path | Mục đích |
+| :--- | :--- | :--- |
+| GET | `/api/v1/health` | Trạng thái dịch vụ, `solver_backend`, trạng thái database |
+| GET | `/api/v1/datasets` | Danh sách metadata dataset đã seed/lưu |
+| GET | `/api/v1/datasets/{dataset_id}` | Dataset canonical đầy đủ (`404 NOT_FOUND` nếu thiếu) |
+| GET | `/api/v1/runs` | Lịch sử run mới nhất (lọc `dataset_id`, `limit` 1..200) |
+| GET | `/api/v1/runs/{run_id}` | Chi tiết một run kèm allocations |
+| POST | `/api/v1/allocations/run` | Chạy một thuật toán (`BASELINE` hoặc `MILP`) |
+| POST | `/api/v1/allocations/compare` | Chạy và so sánh cả hai thuật toán trên cùng dataset |
 
 ## 5. Quy tắc bảo mật và ranh giới
 
-1. **Ranh giới cục bộ:** trong giai đoạn học thuật, mọi thành phần chạy cục bộ hoặc trong container nhẹ.
-2. **Cô lập dữ liệu:** bộ dữ liệu kiểm thử phải tách khỏi trạng thái vận hành của ứng dụng.
-3. **Bảo vệ timeout bộ giải:** backend phải áp đặt giới hạn thời gian cấu hình được cho tiến trình bộ giải (ví dụ 60 giây) để tránh cạn kiệt luồng khi chạy tổ hợp phức tạp.
+1. **Ranh giới cục bộ:** mọi thành phần chạy cục bộ hoặc trong container nhẹ; CORS giới hạn qua `LOGIMIND_CORS_ORIGINS`.
+2. **Xác thực đầu vào:** mọi dataset (inline hoặc đã lưu) đi qua canonical TV2 schema/semantic validator trước khi giải hoặc ghi DB; dataset lỗi không được upsert.
+3. **Bảo vệ timeout bộ giải:** backend áp đặt `parameters.time_limit_seconds` (mặc định 30 giây) cho HiGHS; endpoint đồng bộ chạy trong process, chưa có rate limit/xác thực cho triển khai công khai.
+4. **Toàn vẹn dữ liệu:** SQLite dùng foreign key `ON DELETE CASCADE`, unique `(run_id, order_id)`, CHECK chi phí không âm; connection được đóng sau mỗi thao tác.
+
+## 6. Giới hạn đã biết
+
+- Chưa có E2E trình duyệt tự động (Playwright); luồng E2E hiện được kiểm chứng qua API + SQLite trong `tests/e2e/test_e2e_workflow.py` và build Vite.
+- Frontend dùng JavaScript/JSX, chưa chuyển sang TypeScript; chưa có unit test component frontend.
+- Chưa có xác thực người dùng, rate limit, coverage bắt buộc hay dependency/security scanning trong CI.
+- `src/logimind/algorithms/optimizer.py` vẫn nạp canonical validator từ `scripts/validate_dataset.py` trong repository checkout (phù hợp cách chạy editable install); cần giải quyết nếu đóng gói wheel độc lập.
+- `src/logimind/backend/schemas.py` mới chứa định nghĩa `TypedDict` tài liệu hóa payload, chưa được FastAPI dùng làm request/response model.

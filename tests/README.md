@@ -1,14 +1,20 @@
 # Test Suite: `tests/`
 
-TV2 automated tests for the Policy A dataset contract, generator, validator, and
-feasibility oracle. The suite uses the Python standard library `unittest` and is
-also collectable by `pytest`. TV3/TV5/TV6 tests are still planned.
+Automated tests for the Policy A dataset contract, optimization engine, backend
+API, SQLite persistence, and end-to-end workflow. TV2 contract tests use
+`unittest`; the full suite is collected by `pytest` (141 tests as of
+2026-12-21).
 
 ## Current suite
 
 | File | Tests | Scope |
 | :--- | ---: | :--- |
 | [`test_datasets.py`](test_datasets.py) | 60 | Schema/semantic validation, generator determinism and feasibility, exhaustive feasibility statuses, repository regressions. |
+| [`test_backend_api.py`](test_backend_api.py) | 3 | Original backend contract tests (`unittest`; skipped when FastAPI is absent). |
+| [`algorithms/`](algorithms/) | 54 | Baseline, MILP, constraints, objective, edge cases, timeout/status mapping, randomized exhaustive oracle comparison. |
+| [`integration/test_backend_extended.py`](integration/test_backend_extended.py) | 11 | Inline/stored datasets, validation errors, history endpoints, status/error mapping. |
+| [`integration/test_database.py`](integration/test_database.py) | 10 | SQLite transactions, foreign keys, unique constraint, connection closing, round-trip persistence. |
+| [`e2e/test_e2e_workflow.py`](e2e/test_e2e_workflow.py) | 3 | Full dataset → validate → optimize → verify → API → SQLite → history workflow. |
 
 ## Prerequisites
 
@@ -51,19 +57,18 @@ Expected fixture statuses are asserted in
 new fixture must be added to that table and to the catalogue in
 [`data/README.md`](../data/README.md).
 
-## Planned broader layout
-
-When TV3/TV5/TV6 add tests, use:
+## Layout
 
 ```text
 tests/
-├── unit/           # Fast, isolated tests (algorithms, validation, persistence)
-├── integration/    # API + database + solver interactions
-└── e2e/            # End-to-end benchmark and invariant scenarios
+├── algorithms/     # TV3 solver unit tests
+├── integration/    # API + database integration tests
+├── e2e/            # End-to-end API → solver → SQLite workflow
+├── test_datasets.py
+└── test_backend_api.py
 ```
 
-Create subdirectories only when they contain real tests. The methodology,
-invariants, and required edge cases are in
+The methodology, invariants, and required edge cases are in
 [`docs/testing-strategy.md`](../docs/testing-strategy.md) and
 [`docs/project-management/test-plan.md`](../docs/project-management/test-plan.md).
 
@@ -75,7 +80,10 @@ invariants, and required edge cases are in
   field involved.
 - A feasibility test expecting `INFEASIBLE` must never accept `UNKNOWN`. A
   search-limit result is reported separately and is not proof of infeasibility.
-- Tests do not require network access, a database, or a solver.
+- Tests do not require network access. Solver tests need `scipy`; backend/database
+  tests need `fastapi`, `httpx` and use temporary SQLite files. CI's TV2 job has
+  only `jsonschema`, so it runs `unittest discover` on top-level TV2/contract
+  tests; the full `pytest` job installs all extras and runs all 141 tests.
 
 ## Rules
 
@@ -92,7 +100,9 @@ invariants, and required edge cases are in
 ## Current verification and CI
 
 The TV2 job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) installs
-`jsonschema`, validates the ten canonical fixtures, runs this suite, asserts the
-expected feasibility status of every fixture, and verifies generator determinism.
-The repository-hygiene job also parses JSON fixtures, checks Markdown links,
-checks essential files, and smoke-runs the legacy prototype.
+`jsonschema`, validates the ten canonical fixtures, runs the TV2/contract suite,
+asserts the expected feasibility status of every fixture, and verifies generator
+determinism. The `python-tests` job installs all extras, runs ruff on `src` plus
+new tests, and runs the full pytest suite. The repository-hygiene job parses
+JSON fixtures, checks Markdown links, checks essential files, and smoke-runs the
+legacy prototype. The `frontend-build` job runs `vite build`.

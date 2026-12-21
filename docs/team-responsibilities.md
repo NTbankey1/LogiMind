@@ -59,7 +59,7 @@
 
 - **Phạm vi chính:**
   - Cài đặt thuật toán heuristic Baseline (ví dụ: kho gần nhất, tham lam một kho).
-  - Cài đặt mô hình tối ưu MILP bằng thư viện bộ giải Python (PuLP / OR-Tools / SciPy).
+  - Cài đặt mô hình tối ưu MILP bằng thư viện bộ giải Python (implementation dùng SciPy/HiGHS — ADR-005).
   - Đo thời gian chạy, khoảng cách tối ưu (optimality gap) và mức sử dụng kho.
 - **Hạng mục bàn giao chính:**
   - Module thuật toán trong `src/logimind/algorithms/`.
@@ -80,7 +80,7 @@
   - Cài đặt dashboard tổng hợp phân bổ (phân rã chi phí, mức sử dụng kho).
   - Trực quan hóa mức sử dụng công suất kho và tuyến gán đơn.
 - **Hạng mục bàn giao chính:**
-  - Ứng dụng web frontend trong `frontend/` (hoặc module UI).
+  - Ứng dụng web frontend trong `src/frontend/`.
   - Dashboard phân bổ và biểu đồ tương tác.
   - Bố cục responsive và phản hồi trạng thái lỗi rõ ràng.
 - **Phụ thuộc:** TV5 (endpoint API và phản hồi mock).

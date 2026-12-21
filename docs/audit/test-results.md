@@ -1,4 +1,6 @@
-# Test Results — LogiMind
+# Test Results — LogiMind (2026-12-07, lịch sử)
+
+> **Tài liệu lịch sử:** kết quả 86 test ngày 2026-12-07. Kết quả hiện hành (141 test) nằm tại [`reports/audit/TESTING_REPORT.md`](../../reports/audit/TESTING_REPORT.md).
 
 - **Ngày chạy:** 2026-12-07
 - **Môi trường:** Linux, Python 3.15.2 (`.venv`), Node.js + npm (`src/frontend`)
