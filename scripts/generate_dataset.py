@@ -11,7 +11,7 @@ import json
 import random
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 # Import local validator
 try:
@@ -61,8 +61,8 @@ def generate_dataset(
     )
 
     # 1. Generate SKU catalogue
-    skus: List[Dict[str, str]] = []
-    sku_ids: List[str] = []
+    skus: list[dict[str, str]] = []
+    sku_ids: list[str] = []
     for i in range(1, num_skus + 1):
         sid = f"SKU-{i:02d}"
         sku_ids.append(sid)
@@ -72,14 +72,14 @@ def generate_dataset(
         })
 
     # 2. Generate Warehouses skeleton
-    warehouse_ids: List[str] = [f"WH-{i:02d}" for i in range(1, num_warehouses + 1)]
-    assigned_order_counts: Dict[str, int] = {wid: 0 for wid in warehouse_ids}
-    warehouse_required_stock: Dict[str, Dict[str, int]] = {
+    warehouse_ids: list[str] = [f"WH-{i:02d}" for i in range(1, num_warehouses + 1)]
+    assigned_order_counts: dict[str, int] = {wid: 0 for wid in warehouse_ids}
+    warehouse_required_stock: dict[str, dict[str, int]] = {
         wid: {sid: 0 for sid in sku_ids} for wid in warehouse_ids
     }
 
     # 3. Generate Orders & construction assignment
-    orders: List[Dict[str, Any]] = []
+    orders: list[dict[str, Any]] = []
     for order_idx in range(1, num_orders + 1):
         oid = f"ORD-{order_idx:03d}"
 
@@ -90,7 +90,7 @@ def generate_dataset(
         # Pick 1 to min(3, num_skus) SKUs for this order
         num_items_in_order = rng.randint(1, min(3, num_skus))
         order_skus = rng.sample(sku_ids, num_items_in_order)
-        order_items: Dict[str, int] = {}
+        order_items: dict[str, int] = {}
 
         for sid in order_skus:
             qty = rng.randint(1, 5)
@@ -99,7 +99,7 @@ def generate_dataset(
 
         # Generate shipping costs
         # The assigned warehouse MUST have an available route
-        shipping_costs: Dict[str, float] = {}
+        shipping_costs: dict[str, float] = {}
         # Cost to assigned warehouse (reasonable baseline)
         assigned_cost = round(rng.uniform(2.0, 15.0), 2)
         shipping_costs[assigned_wh] = assigned_cost
@@ -121,7 +121,7 @@ def generate_dataset(
         })
 
     # 4. Finalize Warehouses with capacity and inventory (guaranteed sufficient)
-    warehouses: List[Dict[str, Any]] = []
+    warehouses: list[dict[str, Any]] = []
     for wid in warehouse_ids:
         # Capacity must be at least the number of assigned orders
         # Add a small buffer to avoid triviality while keeping realistic constraints
@@ -129,7 +129,7 @@ def generate_dataset(
         capacity_orders = assigned_order_counts[wid] + cap_buffer
 
         # Inventory must be at least required stock, plus buffer
-        inventory: Dict[str, int] = {}
+        inventory: dict[str, int] = {}
         for sid in sku_ids:
             req = warehouse_required_stock[wid][sid]
             stock_buffer = rng.randint(0, 10)
@@ -142,7 +142,7 @@ def generate_dataset(
             "inventory": inventory
         })
 
-    dataset: Dict[str, Any] = {
+    dataset: dict[str, Any] = {
         "schema_version": "1.0",
         "dataset_id": ds_id,
         "name": ds_name,

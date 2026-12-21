@@ -1,9 +1,9 @@
 import argparse
 import json
 import math
-from pathlib import Path
-from typing import List, Dict
 from dataclasses import dataclass
+from pathlib import Path
+
 
 @dataclass
 class Location:
@@ -29,7 +29,7 @@ class OrderItem:
 @dataclass
 class Order:
     order_id: str
-    items: List[OrderItem]
+    items: list[OrderItem]
     destination: Location
     
     @property
@@ -42,8 +42,8 @@ class LogisticsManager:
     
     def __init__(self, data_file: str):
         self.data_file = data_file
-        self.warehouses: Dict[str, Warehouse] = {}
-        self.orders: List[Order] = []
+        self.warehouses: dict[str, Warehouse] = {}
+        self.orders: list[Order] = []
 
     def load_data(self) -> bool:
         """Đọc và load dữ liệu từ file JSON."""
@@ -81,7 +81,7 @@ class LogisticsManager:
         except KeyError as e:
             print(f"❌ Lỗi: Thiếu trường dữ liệu bắt buộc {e}.")
             return False
-        except Exception as e:
+        except (OSError, ValueError, TypeError) as e:
             print(f"❌ Lỗi không xác định khi đọc file: {e}")
             return False
 

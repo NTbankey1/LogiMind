@@ -10,16 +10,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.validate_dataset import (
-    load_json_schema,
-    validate_dataset_data,
-    validate_file,
-)
-from scripts.generate_dataset import generate_dataset
 from scripts.check_feasibility import (
     FeasibilityStatus,
     check_dataset_feasibility,
     check_file,
+)
+from scripts.generate_dataset import generate_dataset
+from scripts.validate_dataset import (
+    load_json_schema,
+    validate_dataset_data,
+    validate_file,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -69,7 +69,7 @@ class TestDatasetSchemaAndValidation(unittest.TestCase):
         for req in required_fields:
             corrupt = copy.deepcopy(self.small_valid_data)
             del corrupt[req]
-            is_valid, errors = validate_dataset_data(corrupt, self.schema)
+            is_valid, _ = validate_dataset_data(corrupt, self.schema)
             self.assertFalse(is_valid, f"Missing '{req}' should fail")
 
     def test_unknown_top_level_field_fails(self):
@@ -82,18 +82,18 @@ class TestDatasetSchemaAndValidation(unittest.TestCase):
     def test_policy_b_fields_rejected(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["parameters"] = {"split_penalty": 10.0}
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
         corrupt2 = copy.deepcopy(self.small_valid_data)
         corrupt2["warehouses"][0]["daily_capacity"] = 10
-        is_valid2, errors2 = validate_dataset_data(corrupt2, self.schema)
+        is_valid2, _ = validate_dataset_data(corrupt2, self.schema)
         self.assertFalse(is_valid2)
 
     def test_policy_b_rejected_by_policy_field(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["policy"] = "B"
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
     def test_duplicate_sku_ids_fail(self):
@@ -143,19 +143,19 @@ class TestDatasetSchemaAndValidation(unittest.TestCase):
     def test_negative_stock_fails(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["warehouses"][0]["inventory"]["SKU-A"] = -5
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
     def test_negative_capacity_fails(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["warehouses"][0]["capacity_orders"] = -1
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
     def test_negative_shipping_cost_fails(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["orders"][0]["shipping_costs"]["WH-01"] = -4.0
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
     def test_boolean_values_rejected_for_integers_and_numbers(self):
@@ -312,7 +312,7 @@ class TestDatasetSchemaAndValidation(unittest.TestCase):
     def test_policy_b_penalty_field_rejected(self):
         corrupt = copy.deepcopy(self.small_valid_data)
         corrupt["orders"][0]["penalty"] = 100.0
-        is_valid, errors = validate_dataset_data(corrupt, self.schema)
+        is_valid, _ = validate_dataset_data(corrupt, self.schema)
         self.assertFalse(is_valid)
 
     def test_all_committed_fixtures_pass_structural_validation(self):
@@ -384,6 +384,7 @@ class TestDatasetGenerator(unittest.TestCase):
                     cwd=REPO_ROOT,
                     capture_output=True,
                     text=True,
+                    check=False,
                 )
                 self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
@@ -406,6 +407,7 @@ class TestDatasetGenerator(unittest.TestCase):
                 cwd=REPO_ROOT,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertNotEqual(completed.returncode, 0)
             self.assertIn("num_warehouses", completed.stderr)

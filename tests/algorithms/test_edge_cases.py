@@ -1,8 +1,11 @@
 import copy
-import pytest
-from logimind.algorithms import optimize
-from types import SimpleNamespace
 import importlib
+from types import SimpleNamespace
+
+import pytest
+
+from logimind.algorithms import optimize
+
 
 @pytest.mark.parametrize('field',['order_id','items','shipping_costs'])
 def test_invalid(small,field):

@@ -24,7 +24,7 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any
 
 try:
     import jsonschema
@@ -56,9 +56,9 @@ class DuplicateKeyError(ValueError):
     """Raised when a JSON object contains the same key more than once."""
 
 
-def _object_pairs_without_duplicates(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+def _object_pairs_without_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Build a dict from JSON pairs, rejecting duplicate object keys."""
-    result: Dict[str, Any] = {}
+    result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
             raise DuplicateKeyError(f"Duplicate object key: '{key}'")
@@ -80,24 +80,24 @@ def _require_jsonschema() -> None:
         raise RuntimeError(MISSING_JSONSCHEMA_MESSAGE)
 
 
-def _as_list(value: Any) -> List[Any]:
+def _as_list(value: Any) -> list[Any]:
     """Return ``value`` when it is a list, else an empty list."""
     return value if isinstance(value, list) else []
 
 
-def _as_dict(value: Any) -> Dict[str, Any]:
+def _as_dict(value: Any) -> dict[str, Any]:
     """Return ``value`` when it is a dict, else an empty dict."""
     return value if isinstance(value, dict) else {}
 
 
-def _check_no_booleans(data: Any, path: str = "") -> List[str]:
+def _check_no_booleans(data: Any, path: str = "") -> list[str]:
     """Ensure no boolean value is used in a numeric or integer field.
 
     JSON Schema type checks already exclude booleans for ``integer``/``number``
     under Draft 2020-12, but this explicit walk produces clearer field-level
     messages and protects the contract if the schema is ever relaxed.
     """
-    errors: List[str] = []
+    errors: list[str] = []
     if isinstance(data, dict):
         for key, value in data.items():
             current_path = f"{path}.{key}" if path else key
@@ -130,7 +130,7 @@ def _check_no_booleans(data: Any, path: str = "") -> List[str]:
     return errors
 
 
-def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, List[str]]:
+def validate_dataset_data(data: Any, schema: dict | None = None) -> tuple[bool, list[str]]:
     """Validate a parsed dataset against the schema and Policy A semantic rules.
 
     Args:
@@ -143,7 +143,7 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
         dataset satisfies both the structural schema and the semantic rules.
     """
     _require_jsonschema()
-    errors: List[str] = []
+    errors: list[str] = []
 
     if not isinstance(data, dict):
         return False, ["Dataset root must be a JSON object."]
@@ -197,7 +197,7 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
                 )
 
     # 4. Unique identifiers.
-    sku_ids: Set[str] = set()
+    sku_ids: set[str] = set()
     for idx, sku in enumerate(skus):
         if not isinstance(sku, dict):
             continue
@@ -207,7 +207,7 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
                 errors.append(f"Duplicate sku_id: '{sku_id}' at skus[{idx}]")
             sku_ids.add(sku_id)
 
-    warehouse_ids: Set[str] = set()
+    warehouse_ids: set[str] = set()
     for idx, warehouse in enumerate(warehouses):
         if not isinstance(warehouse, dict):
             continue
@@ -217,7 +217,7 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
                 errors.append(f"Duplicate warehouse_id: '{warehouse_id}' at warehouses[{idx}]")
             warehouse_ids.add(warehouse_id)
 
-    order_ids: Set[str] = set()
+    order_ids: set[str] = set()
     for idx, order in enumerate(orders):
         if not isinstance(order, dict):
             continue
@@ -263,12 +263,11 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
                     errors.append(f"Order '{order_id}' references undeclared SKU: '{sku}'")
                 if isinstance(qty, bool):
                     continue
-                if isinstance(qty, int):
-                    if qty <= 0:
-                        errors.append(
-                            f"Order '{order_id}' item '{sku}' has non-positive "
-                            f"quantity: {qty}"
-                        )
+                if isinstance(qty, int) and qty <= 0:
+                    errors.append(
+                        f"Order '{order_id}' item '{sku}' has non-positive "
+                        f"quantity: {qty}"
+                    )
 
         shipping_costs = order.get("shipping_costs")
         if isinstance(shipping_costs, dict):
@@ -295,7 +294,7 @@ def validate_dataset_data(data: Any, schema: dict | None = None) -> Tuple[bool, 
     return len(errors) == 0, errors
 
 
-def validate_file(file_path: Path, schema: dict | None = None) -> Tuple[bool, List[str]]:
+def validate_file(file_path: Path, schema: dict | None = None) -> tuple[bool, list[str]]:
     """Validate a single dataset JSON file.
 
     Returns:

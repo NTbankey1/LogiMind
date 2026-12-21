@@ -1,9 +1,12 @@
 import json
+from itertools import product
 from pathlib import Path
+
 import pytest
+
 from logimind.algorithms import optimize
 from logimind.algorithms.result import verify
-from itertools import product
+
 
 @pytest.mark.parametrize('path',sorted((Path(__file__).resolve().parents[2]/'data/samples').glob('*.json')))
 def test_tv2(path):
