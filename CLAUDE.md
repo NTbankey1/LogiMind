@@ -32,8 +32,8 @@ The root directory contains only repository-level files and directories:
 
 ```text
 .github/        CI, issue templates, PR template
-data/           curated fixtures (data/samples/) and future schemas (data/schema/)
-docs/           authoritative technical documentation
+data/           synthetic fixtures (data/samples/), real-world-derived datasets (data/real_world/), schemas (data/schema/); data/raw/ is local only
+docs/           authoritative technical documentation (data sources: docs/data-sources.md)
 scripts/        reusable maintenance/generation utilities and the legacy prototype
 src/            Python package (src/logimind/) and React + Vite frontend (src/frontend/)
 reports/        optimization benchmarks and audit reports (reports/audit/)
@@ -51,8 +51,20 @@ Placement rules:
   in `scripts/` and `data/`.)
 - The React frontend is a separate application under `src/frontend/`; never mix
   it into the Python package.
-- Benchmark datasets belong in `data/samples/`; machine-readable schemas belong
-  in `data/schema/`.
+- Synthetic benchmark datasets belong in `data/samples/`; machine-readable
+  schemas belong in `data/schema/`. Real-world-derived Policy A datasets belong
+  in `data/real_world/` (and `data/real_world/olist/`), never mixed into
+  `data/samples/`.
+- **Data provenance is mandatory.** The authoritative register of every data
+  source, license, raw-file hash, and observed/derived/simulated/assumed
+  classification is [`docs/data-sources.md`](docs/data-sources.md). Never
+  describe synthetic fixtures or derived/simulated fields as real observed data.
+  Raw downloads live only under git-ignored `data/raw/` and must not be
+  committed or uploaded to external services. Mandatory usage rules (PII,
+  attribution, observed/derived/simulated/assumed labels, Olist
+  non-commercial/share-alike restrictions) are in
+  [`docs/data-usage-policy.md`](docs/data-usage-policy.md), with third-party
+  notices in [`THIRD_PARTY_DATA_NOTICES.md`](THIRD_PARTY_DATA_NOTICES.md).
 - Reusable maintenance utilities belong in `scripts/`.
 - Automated tests belong in `tests/algorithms/`, `tests/integration/`, or
   `tests/e2e/`; TV2 dataset tests live in `tests/test_datasets.py` and the
@@ -76,13 +88,19 @@ Placement rules:
    modules) are unavailable, explicitly report that tests could not run.
 3. **Regression Prevention:** When fixing an issue or implementing a constraint,
    add or update a test under `tests/` to prevent regressions.
-4. **Current reality:** The repository has **141 automated tests** (`python -m
-   pytest -q`) covering datasets, solver, backend API, SQLite persistence, and
-   an end-to-end workflow (`tests/e2e/test_e2e_workflow.py`). Frontend has a
-   Vite build but no component/browser E2E tests yet. CI runs repository
-   hygiene, TV2 dataset/feasibility, ruff on `src` + new tests, pytest, and
-   frontend build. The legacy prototype still has no assertions. Always run the
-   relevant checks and report actual results.
+4. **Current reality:** The repository has **182 automated Python tests**
+   (`python -m pytest -q`) covering datasets, solver, backend API, resource
+   limits, health checks, SQLite persistence, and an API/SQLite workflow
+   (`tests/e2e/test_e2e_workflow.py`) and real-world data/API tests
+   (`tests/real_world/`), **13 Vitest frontend component/unit
+   tests** (`npm --prefix src/frontend run test:coverage`), and **11 Playwright
+   browser E2E tests** in `src/frontend/e2e/` (`npm --prefix src/frontend run
+   test:e2e`). The frontend is TypeScript with strict `tsc --noEmit`; bundle
+   chunks are split (no >500 kB warning). CI runs repository hygiene, TV2
+   dataset/feasibility, `ruff check src scripts tests`, pytest with a 75%
+   coverage gate, frontend coverage-gated tests + typecheck/build, and
+   Playwright E2E. The legacy prototype still has no assertions. Always run
+   the relevant checks and report actual results.
 
 ---
 

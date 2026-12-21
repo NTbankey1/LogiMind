@@ -1,7 +1,7 @@
 # Implementation Log — LogiMind Deep Audit
 
 > Session date: 2026-12-21
-> Branch: `feat/integration-audit` (base commit `b1ab218`; no commit/push made — working tree changes only)
+> Branch: `feat/integration-audit` (base commit `b1ab218`; final commit `90bd9f6`, pushed to `origin/feat/integration-audit`, merged into `main` via PR #21 at merge commit `3d25607`)
 > Policy A was preserved unchanged. No business rule was altered.
 
 ## 0. Starting state
@@ -75,6 +75,7 @@ Changes in `src/frontend/`:
   - markdown link walk skips `.git`, `.venv`, `node_modules`, `dist`, caches, `__pycache__`;
   - added ruff lint step (`src` + new tests) before pytest.
 - Ran local equivalents of hygiene checks (JSON validate, legacy smoke, link check after reports written).
+- GitHub Actions CI verified after push/merge: run `50841910227` for `90bd9f6` and run `50842174242` for `main` merge commit `3d25607` both completed with `success` (via `gh run list`).
 
 ## 6. Phase 9: Documentation sync
 
@@ -96,7 +97,7 @@ Updated:
 - **P1 fixed (10):** BE-003 history endpoint; BE-004 compare persistence; BE-005 connection leak; DB-001 constraints/indexes; DB-002 upsert raw KeyError; FE-001 wrong default dataset; FE-002 single-run/algorithm UI + cost fallback; FE-003 history page; TEST-001 solver regression tests; TEST-002 API/DB/E2E regression tests.
 - **P2 fixed (17):** BE-006 detail 404; API-001 compare diagnostics/reason contract; CODE-001 empty schemas; FE-004 proxy override; DOC-001..011 (ADR-001/002/003/005, API contract, architecture, project-status, README, requirements, data-dictionary, module docs, planning docs, historical audit pointers); CI-001 link scan; CI-002 lint step.
 - **P3 fixed (2):** FE-005 (title/aria/zero-percent label/detail title); DOC-012 (mathematical-model baseline wording aligned with unified status vocabulary).
-- **P3 open (5 non-blocking):** LINT-001 legacy tests/scripts ruff style warnings; PKG-001 optimizer validator path for non-editable wheel; FE-006 Vite chunk >500 kB; DOC-013 ui-demo not re-captured/docx not parsed; PERF-001 large-scale benchmark >60 orders not run.
+- **P3 open (5 non-blocking):** LINT-001 legacy tests/scripts ruff style warnings; PKG-001 optimizer validator path for non-editable wheel; FE-006 Vite chunk >500 kB; DOC-013 ui-demo re-captured 2026-12-22/docx not parsed; PERF-001 large-scale benchmark >60 orders not run.
 
 ### End-to-end verification performed
 
@@ -119,4 +120,4 @@ Updated:
 - Modified frontend: `src/frontend/src/{main.jsx,services/api.js}`, `src/frontend/vite.config.js`, `src/frontend/index.html`, `src/frontend/README.md`.
 - Tests added: `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/test_backend_extended.py`, `tests/integration/test_database.py`, `tests/e2e/test_e2e_workflow.py`.
 - CI/docs: `.github/workflows/ci.yml`, `README.md`, `CLAUDE.md`, ADRs, docs and reports listed above, `reports/optimization/{benchmark.md,benchmark_results.json}` refreshed.
-- No commits/pushes performed; no files deleted; no database tracked.
+- Changes were committed in `90bd9f6`, pushed to `origin/feat/integration-audit`, and merged into `main` via PR #21 (merge commit `3d25607`); no files were deleted and no database was tracked.

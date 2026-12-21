@@ -14,6 +14,9 @@ Chỉ mục tài liệu kỹ thuật và kiến trúc của hệ thống phân b
 | [Kiến trúc hệ thống](architecture.md) | Project Lead & TV5 | Kiến trúc thành phần, giao tiếp giữa các module, lộ trình công nghệ và sơ đồ luồng. |
 | [Hợp đồng API](api-contract.md) | TV2 | Schema yêu cầu/phản hồi Policy A, ngữ nghĩa trạng thái, quy tắc kiểm tra và mã lỗi. |
 | [Từ điển dữ liệu](data-dictionary.md) | TV2 | Định nghĩa thực thể, kiểu trường, ràng buộc và phụ lục prototype cũ. |
+| [Nguồn dữ liệu](data-sources.md) | TV2 | Đăng ký nguồn gốc, giấy phép, hash raw, và phân loại observed/derived/simulated/assumed. |
+| [Chuẩn sử dụng dữ liệu](data-usage-policy.md) | TV2 | Quy tắc bắt buộc: phân loại, PII, raw local-only, attribution, giới hạn thương mại và checklist. |
+| [Thông báo dữ liệu bên thứ ba](../THIRD_PARTY_DATA_NOTICES.md) | TV2 | Ghi công, giấy phép và thay đổi đối với UCI Online Retail và Olist. |
 | [Chiến lược kiểm thử](testing-strategy.md) | TV6 | Các bậc kiểm thử, kỳ vọng bao phủ, edge case và kiểm chứng tự động. |
 | [Hướng dẫn tích hợp](integration-guide.md) | TV6 & Project Lead | Checklist bàn giao, phụ thuộc giữa các module và đồng bộ mốc tiến độ. |
 | [Phân công thành viên](team-responsibilities.md) | Toàn nhóm | Vai trò TV1–TV6, hạng mục bàn giao, phụ thuộc và tiêu chí hoàn thành. |
@@ -37,7 +40,7 @@ Chỉ mục tài liệu kỹ thuật và kiến trúc của hệ thống phân b
 ## 2. Lộ trình đọc theo vai trò
 
 - **TV1 — Mô hình toán học:** bắt đầu tại [Mô hình toán học](mathematical-model.md) và [Yêu cầu hệ thống](requirements.md).
-- **TV2 — Dữ liệu:** bắt đầu tại [Từ điển dữ liệu](data-dictionary.md) và [Chiến lược kiểm thử](testing-strategy.md).
+- **TV2 — Dữ liệu:** bắt đầu tại [Từ điển dữ liệu](data-dictionary.md), [Nguồn dữ liệu](data-sources.md), [Chuẩn sử dụng dữ liệu](data-usage-policy.md) và [Chiến lược kiểm thử](testing-strategy.md).
 - **TV3 — Thuật toán:** bắt đầu tại [Mô hình toán học](mathematical-model.md), [Từ điển dữ liệu](data-dictionary.md) và [Hợp đồng API](api-contract.md).
 - **TV4 — Frontend:** bắt đầu tại [Hợp đồng API](api-contract.md) và [Kiến trúc hệ thống](architecture.md).
 - **TV5 — Backend:** bắt đầu tại [Kiến trúc hệ thống](architecture.md), [Hợp đồng API](api-contract.md) và [Từ điển dữ liệu](data-dictionary.md).

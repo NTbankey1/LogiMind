@@ -1,6 +1,7 @@
 # Frontend Audit — LogiMind
 
-> Audit date: 2026-12-21
+> Audit date: 2026-12-21 (pre-P3 snapshot of the JavaScript/JSX frontend)
+> **Cập nhật P3:** frontend đã chuyển sang TypeScript strict (`App.tsx`, `services/api.ts`), có 15 Vitest test với coverage gate, 10 Playwright E2E và bundle tách chunk. Xem [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md).
 > Scope: `src/frontend/` (React 18 + Vite 6, JavaScript/JSX), `src/frontend/src/services/api.js`, `vite.config.js`, `docs/api-contract.md`.
 
 ## 1. Architecture inspected
@@ -51,7 +52,7 @@ State is local React state (`useState`/`useMemo`/`useEffect`), no external state
 
 ## 5. Responsive layout & accessibility
 
-- CSS responsive breakpoints exist for <=1100px and <=760px (sidebar collapse, single-column grids, mobile topbar overflow handled in commit `520bd95`). Mobile screenshots exist in `docs/audit/ui-demo/` from 2026-12-07.
+- CSS responsive breakpoints exist for <=1100px and <=760px (sidebar collapse, single-column grids, mobile topbar overflow handled in commit `520bd95`). Mobile screenshots in `docs/audit/ui-demo/` were re-captured on 2026-12-22.
 - Buttons have visible labels; dataset selector and algorithm selector have `aria-label`; mobile menu button got `aria-label`. Tables have headers. No automated accessibility audit (axe/lighthouse) was run; no keyboard-only walkthrough test.
 - No automated browser rendering after the last small changes beyond the manual browser MCP verification above.
 
@@ -59,4 +60,4 @@ State is local React state (`useState`/`useMemo`/`useEffect`), no external state
 
 - Code is JavaScript/JSX with typed-ish JSDoc-free props; `api.js` is isolated so migration to TypeScript is straightforward, but **no TypeScript config, types, lint, or typecheck exists**.
 - No frontend unit/component tests and no automated browser E2E (Playwright) in repository. Vite production build passes (`npm --prefix src/frontend run build`), with a >500 kB chunk warning from `recharts`/`lucide-react` bundle.
-- Demo assets in `docs/audit/ui-demo/` predate the 2026-12-21 UI additions (algorithm selector, SQLite history) and were not re-captured.
+- Demo assets in `docs/audit/ui-demo/` were re-captured on 2026-12-22 for the integrated React 19 + Tailwind UI (22 screenshots: dashboard, real-world Olist/UCI, What-If feasible/infeasible, benchmark suite, history, backend error/recovery, infeasible, mobile; `demo.mp4`; reproducible via `npm --prefix src/frontend run demo:capture`).

@@ -1,6 +1,7 @@
 # Requirements & Policy A Audit — LogiMind
 
-> Audit date: 2026-12-21
+> Audit date: 2026-12-21 (audit snapshot)
+> **Cập nhật P3:** frontend hiện dùng TypeScript strict (`App.tsx`, `services/api.ts`), 15 Vitest test, 10 Playwright E2E; xem [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md).
 > Sources: `docs/requirements.md`, `docs/mathematical-model.md`, `docs/data-dictionary.md`, `docs/api-contract.md`, `docs/decisions/0004-allocation-policy-a.md`.
 > Policy A was **not** changed. No mathematical rule was altered to make tests pass.
 

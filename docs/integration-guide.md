@@ -1,6 +1,6 @@
 # Hướng dẫn tích hợp & bàn giao module: LogiMind
 
-> **Trạng thái cập nhật 2026-12-21:** Các module TV1–TV5 đã được triển khai trong repository và kiểm chứng bằng 141 test; xem [`reports/audit/`](../reports/audit/) và [`project-status.md`](project-management/project-status.md). Các mục đánh dấu `[ ]` còn lại dưới đây phản ánh phần chưa hoàn tất (E2E trình duyệt, sign-off ngoài repository).
+> **Trạng thái cập nhật 2026-12-22:** Các module TV1–TV5 đã được triển khai trong repository và kiểm chứng bằng 182 Python test + 13 Vitest frontend test + 11 Playwright browser E2E test; xem [`reports/audit/`](../reports/audit/) và [`project-status.md`](project-management/project-status.md). Các mục đánh dấu `[ ]` còn lại dưới đây phản ánh phần chưa hoàn tất (E2E đa trình duyệt/accessibility, sign-off ngoài repository, xác thực/rate limit).
 
 ## 1. Tổng quan & nguyên tắc bàn giao
 
@@ -84,14 +84,14 @@ Khi một vai trò hoàn thành mốc, họ phải kiểm tra và công bố che
 ### 3.4. TV4 (Frontend) $\to$ TV5 & TV6
 
 - [x] **Hạng mục:** dashboard UI trong `src/frontend/`.
-- [x] **API contract:** frontend gọi trực tiếp API thật (`services/api.js`), không dùng mock hardcoded; `VITE_API_BASE_URL`/Vite proxy cấu hình được.
+- [x] **API contract:** frontend gọi trực tiếp API thật (`src/api.ts`), không dùng mock hardcoded; `VITE_API_BASE_URL`/Vite proxy cấu hình được.
 - [x] **Thành phần trực quan:**
   - Chọn dataset và thuật toán (`COMPARE`/`BASELINE`/`MILP`).
   - Biểu đồ so sánh chi phí và bảng trạng thái Baseline/MILP.
   - Thống kê năng lực/công suất kho.
   - Chi tiết gán đơn cho kho và lịch sử từ SQLite.
 - [x] **Thiết kế responsive:** CSS breakpoint 1100px/760px; đã chụp demo mobile.
-- [x] **Phối hợp hạ nguồn:** gọi API thật của backend TV5; E2E trình duyệt tự động chưa có (`tests/e2e` hiện kiểm chứng qua API/DB).
+- [x] **Phối hợp hạ nguồn:** gọi API thật của backend TV5; có 13 Vitest component/unit test và 11 Playwright browser E2E test với backend thật + SQLite tạm (`src/frontend/e2e/`).
 
 ---
 
@@ -110,7 +110,7 @@ Khi một vai trò hoàn thành mốc, họ phải kiểm tra và công bố che
 ### 3.6. TV6 (Tích hợp, kiểm thử & báo cáo) $\to$ Nhóm & giảng viên
 
 - [ ] **Hạng mục:** bộ kiểm thử tự động (`tests/`), workflow kiểm chứng, báo cáo thuyết trình cuối kỳ.
-- [x] **Bộ E2E (API/DB):** `tests/e2e/test_e2e_workflow.py` chạy Seed Data → Backend API → Solver → kiểm chứng Database. E2E trình duyệt tự động vẫn chưa có.
+- [x] **Bộ E2E (API/DB + trình duyệt):** `tests/e2e/test_e2e_workflow.py` chạy Seed Data → Backend API → Solver → kiểm chứng Database; `src/frontend/e2e/` có 11 Playwright browser E2E test chạy với backend thật và SQLite tạm.
 - [x] **Test lỗi & không khả thi:** edge case trong `docs/testing-strategy.md` được bao phủ bởi `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/` và `tests/e2e/`.
-- [ ] **CI pass:** cấu hình 4 job đã có; trạng thái xanh trên GitHub cần xác nhận khi mở PR (không tự merge).
+- [ ] **CI pass:** cấu hình 5 job đã có (thêm Playwright E2E); trạng thái xanh trên GitHub cho nhánh post-audit cần xác nhận khi mở PR (không tự merge).
 - [x] **Hướng dẫn demo:** README §12 và `docs/audit/ui-demo/` (ảnh/video demo).

@@ -1,8 +1,9 @@
 # Final Completion Report — LogiMind
 
-> Completion date: 2026-12-21
-> Branch: `feat/integration-audit` (base `b1ab218`; changes are uncommitted in the working tree)
+> Completion date: 2026-12-21 (deep audit; status corrected 2026-12-21)
+> Branch: `feat/integration-audit` (base `b1ab218`; final commit `90bd9f6`, pushed to `origin/feat/integration-audit` and merged into `main` via PR #21, merge commit `3d2560747df8da2e5ecc7197c56e581a1d8b868c`)
 > Audit deliverables: `reports/audit/`
+> Post-audit follow-up: [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md) on branch `fix/post-audit-improvements` (based on `origin/main` at `3d25607`)
 
 ## Answers to required questions
 
@@ -31,7 +32,7 @@ Although the 86 existing tests passed, the deep audit found:
 
 ### 5. Which files changed?
 
-See detailed list in [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) §8 and `git status`/`git diff`. Summary:
+All changes from this audit are committed in `90bd9f6` and merged via PR #21 (merge commit `3d25607`). Detailed list: [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) §8. Summary:
 - Backend/engine: `src/logimind/algorithms/optimizer.py`, `result.py`, `milp/model.py`, package `__init__.py` files; `src/logimind/backend/{api,services,db,schemas}.py`.
 - Frontend: `src/frontend/src/main.jsx`, `src/frontend/src/services/api.js`, `src/frontend/vite.config.js`, `src/frontend/index.html`, `src/frontend/README.md`.
 - Tests added (55 new): `tests/algorithms/test_policy_a_edge_cases.py`, `tests/integration/test_backend_extended.py`, `tests/integration/test_database.py`, `tests/e2e/test_e2e_workflow.py`.
@@ -58,7 +59,8 @@ See detailed list in [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) §8 and `git
 - `npm --prefix src/frontend run build` -> success; clean-copy `npm ci` + build -> success.
 - Clean copy pytest -> 141 passed; fresh `uv` venv install of `.[dev,backend,optimization]` + pytest -> 141 passed.
 - Live Uvicorn + Vite proxy curl checks and Browser MCP manual E2E (compare on `sample-small` + SQLite history page) -> passed.
-- Not run: automated Playwright browser suite (not implemented), frontend unit tests (not implemented), coverage gate (not configured), actual GitHub Actions run (no commit/push).
+- GitHub Actions CI: **passed** on `90bd9f6` (run `50841910227`) and on the `main` merge commit `3d25607` (run `50842174242`), verified with `gh run list`.
+- Not run at this audit stage: automated Playwright browser suite (added in the post-audit follow-up; see [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md)), frontend unit tests (not implemented), coverage gate (not configured).
 
 ### 8. Test results?
 
@@ -79,7 +81,7 @@ All executed checks passed (see [TESTING_REPORT.md](TESTING_REPORT.md) for comma
 - React/Vite calls real FastAPI endpoints (`/health`, `/datasets`, `/allocations/compare`, `/allocations/run`, `/runs`, `/runs/{id}`), no mock/hardcoded data.
 - Live browser test (Browser MCP) confirmed: backend connected, default `sample-small` (3 orders/2 warehouses/2 SKUs), compare run produced Baseline FEASIBLE 12 and MILP OPTIMAL 12 with WH-01/WH-02 allocations, History page displayed both persisted runs from SQLite.
 - Vite dev proxy path checked with health/datasets/compare/runs/invalid-inline requests.
-- Limitation: no automated browser E2E suite; verification was manual via browser tool + API tests.
+- Limitation at this audit stage: no automated browser E2E suite; verification was manual via browser tool + API tests. Playwright E2E was added in the post-audit follow-up.
 
 ### 11. Can someone clone and run from a clean environment?
 
@@ -92,14 +94,14 @@ All executed checks passed (see [TESTING_REPORT.md](TESTING_REPORT.md) for comma
 
 ### 12. What limitations remain?
 
-- No automated browser E2E (Playwright) and no frontend component tests/TypeScript typecheck/coverage gate.
-- Original TV2 tests/scripts retain legacy ruff style warnings (new tests and `src/` are clean).
+- At this audit stage: no automated browser E2E (Playwright), no frontend component tests, TypeScript typecheck, or coverage gate. All were added in the post-audit/P3 follow-up: 10 Playwright E2E, 15 Vitest tests, strict TypeScript, and Python/frontend coverage gates — see [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md).
+- Original TV2 tests/scripts retained legacy ruff style warnings at this audit stage; resolved in the post-audit/P3 follow-up (`ruff check src scripts tests` is clean).
 - Optimizer loads canonical validator from repository `scripts/` (works in checkout/editable install; not a standalone non-editable wheel).
-- Vite build chunk > 500 kB warning.
-- No authentication/rate limit/load tests; synchronous solver blocks worker up to time limit.
-- Benchmark scale up to 60 orders / 8 warehouses; larger instances not benchmarked.
-- `docs/audit/ui-demo` screenshots/video predate the 2026-12-21 UI updates; `docs/reference/project-analysis.docx` not audited.
-- GitHub required status checks/CI actual run not verified from this session (no push/commit).
+- Vite build chunk > 500 kB warning (resolved in P3 follow-up via chunk splitting).
+- No authentication/rate limit/load tests; synchronous solver blocks worker up to time limit (resource limits added in post-audit follow-up).
+- Benchmark scale up to 60 orders / 8 warehouses; larger instances not benchmarked (300-order benchmark added in P3 follow-up).
+- `docs/audit/ui-demo` screenshots/video were re-captured on 2026-12-22 for the integrated UI; `docs/reference/project-analysis.docx` not audited.
+- GitHub required status checks are not configured; the CI workflow itself succeeded on `90bd9f6` (run `50841910227`) and merge commit `3d25607` (run `50842174242`).
 
 ### 13. Is the project ready for handover?
 
@@ -110,6 +112,6 @@ Rationale:
 - Business rules, mathematical model, baseline, MILP, backend, database, frontend and tests are consistent and verified with real executions.
 - Core end-to-end workflow (dataset -> validation -> solver -> result verification -> DB persistence -> API -> browser UI -> history) was executed and observed.
 - Clean-environment test and install passed.
-- CI configuration covers hygiene, TV2, lint + full tests, and frontend build (to be observed on GitHub once the working tree is committed and a PR is opened; commit/push was intentionally not performed).
+- CI ran successfully on GitHub Actions for `90bd9f6` (run `50841910227`) and for the `main` merge commit `3d25607` (run `50842174242`); at this audit stage it covered hygiene, TV2, lint + full tests, and frontend build. The post-audit follow-up adds a fifth browser E2E job.
 
-**Recommended next steps (P3):** add Playwright E2E + frontend unit tests/TypeScript, package the TV2 validator inside `logimind`, clean legacy lint warnings, add coverage gate, recapture UI demo media, and configure required CI status checks.
+**Recommended next steps (P3):** add frontend unit tests/TypeScript, package the TV2 validator inside `logimind`, clean legacy lint warnings, add a coverage gate, recapture UI demo media, and configure required CI status checks. (Playwright E2E was completed in the post-audit follow-up; see [POST_AUDIT_IMPROVEMENTS.md](POST_AUDIT_IMPROVEMENTS.md).)

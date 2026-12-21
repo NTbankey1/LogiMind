@@ -1,6 +1,6 @@
 # Test Results — LogiMind (2026-12-07, lịch sử)
 
-> **Tài liệu lịch sử:** kết quả 86 test ngày 2026-12-07. Kết quả hiện hành (141 test) nằm tại [`reports/audit/TESTING_REPORT.md`](../../reports/audit/TESTING_REPORT.md).
+> **Tài liệu lịch sử:** kết quả 86 test ngày 2026-12-07. Kết quả hiện hành (182 Python test + 13 Vitest + 11 Playwright E2E, coverage gate Python/frontend) được tổng hợp trong [`README.md`](../../README.md) và [`docs/project-management/project-status.md`](../project-management/project-status.md); báo cáo audit lịch sử nằm tại [`reports/audit/POST_AUDIT_IMPROVEMENTS.md`](../../reports/audit/POST_AUDIT_IMPROVEMENTS.md).
 
 - **Ngày chạy:** 2026-12-07
 - **Môi trường:** Linux, Python 3.15.2 (`.venv`), Node.js + npm (`src/frontend`)

@@ -110,20 +110,25 @@ Các kiểm tra đã triển khai và đã chạy ngày 2026-12-21:
 ```bash
 python scripts/validate_dataset.py data/samples/
 python -m unittest discover -s tests -v
-python -m pytest -q
-python -m ruff check src
+python -m pytest -q --cov=logimind --cov=scripts --cov-fail-under=75
+python -m ruff check src scripts tests
 python scripts/check_feasibility.py data/samples/sample_small.json --json
+python -m reports.optimization.large_benchmark
+npm --prefix src/frontend run typecheck
+npm --prefix src/frontend run test:coverage
 npm --prefix src/frontend run build
+npm --prefix src/frontend run test:e2e
 ```
 
 Kết quả thực tế:
 
 - TV2: 10 fixture chuẩn hợp lệ với 0 lỗi; 60 test dataset/validator/generator/feasibility pass.
 - TV3: 54 test solver (bao gồm edge case, timeout/status mapping, randomized đối chiếu vét cạn) pass.
-- TV5: 14 test backend API + 10 test SQLite persistence pass.
-- TV6: 3 test end-to-end workflow (dataset → validate → solver → API → SQLite → history) pass.
-- Tổng: **141 passed, 0 failed, 0 skipped**; `ruff check src` sạch; Vite build thành công.
+- TV5: 25 test backend API/health/resource limits + 10 test SQLite persistence pass.
+- TV6: 3 test end-to-end workflow (dataset → validate → solver → API → SQLite → history) + 11 Playwright browser E2E test pass (synthetic và real-world-derived).
+- Frontend: 13 Vitest component/unit test pass; coverage 85.3% statements / 82% branches / 73.52% functions / 86.72% lines (gate 80/75/70/80); `tsc --noEmit` thành công; bundle tách chunk, không còn cảnh báo >500 kB.
+- Tổng: **182 Python test passed, 0 failed, 0 skipped** (coverage 83.74%, gate 75%); **13 frontend tests passed**; **11 Playwright E2E passed**; `ruff check src scripts tests` sạch; `npm audit` 0 lỗ hổng; Vite build thành công.
 
 Bộ kiểm chứng khả thi là vét cạn cho bài toán nhỏ và trả `FEASIBLE`, `INFEASIBLE`, `UNKNOWN` hoặc `INVALID`.
 
-Chưa có: E2E trình duyệt tự động (Playwright), unit test component frontend, ngưỡng coverage bắt buộc. Chi tiết tại [`reports/audit/TESTING_REPORT.md`](../reports/audit/TESTING_REPORT.md).
+Đã có: E2E trình duyệt tự động (Playwright, hiện Chromium), TypeScript strict, unit/component test frontend và coverage gate Python/frontend. Chưa có: E2E đa trình duyệt/mobile/accessibility, kiểm thử tải, xác thực/rate limit và dependency/security scanning ngoài `npm audit`. Chi tiết tại [`reports/audit/POST_AUDIT_IMPROVEMENTS.md`](../reports/audit/POST_AUDIT_IMPROVEMENTS.md) và báo cáo audit ban đầu [`reports/audit/TESTING_REPORT.md`](../reports/audit/TESTING_REPORT.md).

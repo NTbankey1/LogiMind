@@ -1,6 +1,6 @@
 # Final Audit Report — LogiMind (2026-12-07, lịch sử)
 
-> **Tài liệu lịch sử:** báo cáo này phản ánh trạng thái ngày 2026-12-07. Báo cáo hoàn thành hiện hành nằm tại [`reports/audit/FINAL_COMPLETION_REPORT.md`](../../reports/audit/FINAL_COMPLETION_REPORT.md) và [`reports/audit/IMPLEMENTATION_LOG.md`](../../reports/audit/IMPLEMENTATION_LOG.md).
+> **Tài liệu lịch sử:** báo cáo này phản ánh trạng thái ngày 2026-12-07. Các đường dẫn frontend `api.js`/`main.jsx` sau đó đã được chuyển sang `api.ts`/`App.tsx` ở đợt P3; liên kết dưới đây trỏ tới file hiện hành. Báo cáo hoàn thành hiện hành nằm tại [`reports/audit/FINAL_COMPLETION_REPORT.md`](../../reports/audit/FINAL_COMPLETION_REPORT.md) và [`reports/audit/IMPLEMENTATION_LOG.md`](../../reports/audit/IMPLEMENTATION_LOG.md).
 
 Ngày hoàn thành: 2026-12-07
 
@@ -14,8 +14,8 @@ Ngày hoàn thành: 2026-12-07
 ## 3. Những module đã sửa / thêm mới
 - [pyproject.toml](../../pyproject.toml): Thêm `pythonpath = ["src"]` và các dependency groups `optimization` (`scipy`), `backend` (`fastapi`, `uvicorn`), `dev` (`httpx`, `pytest-cov`).
 - [src/frontend/vite.config.js](../../src/frontend/vite.config.js): Thêm proxy `/api` → `http://127.0.0.1:8000`.
-- [src/frontend/src/services/api.js](../../src/frontend/src/services/api.js): Thêm client gọi `/api/v1/health`, `/api/v1/datasets`, `/api/v1/datasets/{id}`, `/api/v1/allocations/compare`.
-- [src/frontend/src/main.jsx](../../src/frontend/src/main.jsx): Thay toàn bộ dữ liệu & thuật toán giả lập bằng API thật từ Backend, bổ sung loading/error/empty states.
+- [src/frontend/src/api.ts](../../src/frontend/src/api.ts) (trước là `api.js`): Thêm client gọi `/api/v1/health`, `/api/v1/datasets`, `/api/v1/datasets/{id}`, `/api/v1/allocations/compare`.
+- [src/frontend/src/App.tsx](../../src/frontend/src/App.tsx) (trước là `main.jsx`): Thay toàn bộ dữ liệu & thuật toán giả lập bằng API thật từ Backend, bổ sung loading/error/empty states.
 
 ## 4. Dependency đã thêm hoặc loại bỏ
 - Thêm vào `pyproject.toml`: `scipy>=1.11.0`, `fastapi>=0.110.0`, `uvicorn>=0.27.0`, `httpx>=0.26.0`, `pytest-cov>=4.0.0`.

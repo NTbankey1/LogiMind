@@ -29,7 +29,7 @@
 
 ## 3. Remaining documentation limitations
 
-- `docs/audit/ui-demo/` screenshots/video are from 2026-12-07 and not re-captured after the 2026-12-21 frontend changes (algorithm selector, SQLite history, title).
+- `docs/audit/ui-demo/` screenshots/video were re-captured on 2026-12-22 for the current integrated UI (22 screenshots, `demo.mp4`, `ui-check-report.json`; tái lập bằng `npm --prefix src/frontend run demo:capture`).
 - `docs/reference/project-analysis.docx` is a binary academic source document and was not parsed/audited.
 - Planning docs (`integration-plan.md`, `test-plan.md`, `repository-cleanup-plan.md`) retain some historical narrative with dated update notes rather than full rewrites; current status is authoritative in `project-status.md` and `reports/audit/`.
 - Original TV2 tests/scripts still contain legacy ruff style warnings (not documentation, but developer-experience note).
